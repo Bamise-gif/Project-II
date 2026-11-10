@@ -5,7 +5,11 @@ from tensorflow import keras
 from tensorflow.keras import layers
 import joblib
 
-df = pd.read_csv("sensor_data.csv")
+import os
+_csv = "sensor_data.csv"
+if not os.path.exists(_csv) and os.path.exists(os.path.join("..", "data", "sensor_data.csv")):
+    _csv = os.path.join("..", "data", "sensor_data.csv")
+df = pd.read_csv(_csv)
 
 features = ["temperature", "vibration", "current_draw"]
 
@@ -20,13 +24,18 @@ input_dim = normal_scaled.shape[1]
 
 autoencoder = keras.Sequential([
     layers.Input(shape=(input_dim,)),
-    layers.Dense(2, activation="relu"),   # compressed "bottleneck" layer
-    layers.Dense(input_dim, activation="linear")  # reconstruction back to original size
+    layers.Dense(8, activation="relu"),
+    layers.Dropout(0.1),
+    layers.Dense(2, activation="relu"),   # bottleneck
+    layers.Dense(8, activation="relu"),
+    layers.Dense(input_dim, activation="linear")
 ])
 
-autoencoder.compile(optimizer="adam", loss="mse")
+autoencoder.compile(optimizer=keras.optimizers.Adam(learning_rate=0.001), loss="mse")
 
-autoencoder.fit(normal_scaled, normal_scaled, epochs=30, batch_size=32, verbose=1)
+early_stop = keras.callbacks.EarlyStopping(monitor="val_loss", patience=5, restore_best_weights=True)
+autoencoder.fit(normal_scaled, normal_scaled, epochs=60, batch_size=64,
+                validation_split=0.2, callbacks=[early_stop], verbose=1)
 
 # Determine a reconstruction-error threshold using the normal data itself
 reconstructed = autoencoder.predict(normal_scaled)

@@ -31,7 +31,7 @@ function LiveMonitoringScreen({ predictions, equipmentList }) {
     ? (predictions.reduce((s, p) => s + p.vibration, 0) / predictions.length).toFixed(1) : 0
 
   const colors = ["#2563EB", "#D97706", "#DC2626", "#16A34A", "#7C3AED"]
-  const equipIds = ["AC-001", "GEN-001", "PUMP-001", "AC-002", "LIFT-001"]
+  const equipIds = ["FC-001", "GEN-001", "PUMP-001", "AC-001", "LIFT-001"]
 
   return (
     <div>

@@ -1,21 +1,22 @@
 import { useState, useEffect } from "react"
-import LoginScreen from "./LoginScreen"
-import DashboardScreen from "./DashboardScreen"
-import EquipmentScreen from "./EquipmentScreen"
-import LiveMonitoringScreen from "./LiveMonitoringScreen"
-import PredictionsScreen from "./PredictionsScreen"
-import AlertsScreen from "./AlertsScreen"
-import MaintenanceScreen from "./MaintenanceScreen"
-import ReportsScreen from "./ReportsScreen"
-import SettingsScreen from "./SettingsScreen"
-import ReporterScreen from "./ReporterScreen"
+import Sidebar from "./components/Sidebar"
+import Header from "./components/Header"
+import LoginScreen from "./components/LoginScreen"
+import DashboardScreen from "./components/DashboardScreen"
+import EquipmentScreen from "./components/EquipmentScreen"
+import LiveMonitoringScreen from "./components/LiveMonitoringScreen"
+import PredictionsScreen from "./components/PredictionsScreen"
+import AlertsScreen from "./components/AlertsScreen"
+import MaintenanceScreen from "./components/MaintenanceScreen"
+import ReportsScreen from "./components/ReportsScreen"
+import SettingsScreen from "./components/SettingsScreen"
 
 const equipmentMeta = [
-  { id: "AC-001", name: "Library AC Unit", location: "Main Library", age_years: 5, days_since_maintenance: 15 },
-  { id: "GEN-001", name: "Main Generator", location: "Power House", age_years: 14, days_since_maintenance: 45 },
-  { id: "PUMP-001", name: "Water Pump - Block A", location: "Block A Basement", age_years: 9, days_since_maintenance: 30 },
-  { id: "AC-002", name: "Science Lab AC", location: "Science Building", age_years: 11, days_since_maintenance: 60 },
-  { id: "LIFT-001", name: "Main Elevator", location: "Admin Building", age_years: 7, days_since_maintenance: 20 }
+  { id: "FC-001", name: "Ceiling Fans", location: "NLT 450(A)", age_years: 11, days_since_maintenance: 60 },
+  { id: "GEN-001", name: "Main Generator", location: "Comp. Sci Annex", age_years: 14, days_since_maintenance: 45 },
+  { id: "PUMP-001", name: "Water Pump", location: "Glass House", age_years: 9, days_since_maintenance: 30 },
+  { id: "AC-001", name: "Server AC", location: "Comp. Sci Annex", age_years: 5, days_since_maintenance: 15 },
+  { id: "LIFT-001", name: "Elevator", location: "Senate Building", age_years: 7, days_since_maintenance: 20 }
 ]
 
 function App() {
@@ -27,7 +28,18 @@ function App() {
   const [predictions, setPredictions] = useState([])
   const [sensorReadings, setSensorReadings] = useState([])
   const [equipmentList, setEquipmentList] = useState(equipmentMeta)
-  const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [isSidebarOpen, setIsSidebarOpen] = useState(() => window.innerWidth >= 1000)
+  const [theme, setTheme] = useState(() => {
+    const savedTheme = window.localStorage.getItem("theme")
+    return savedTheme === "dark" || savedTheme === "light" ? savedTheme : "light"
+  })
+  const isDarkMode = theme === "dark"
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", isDarkMode)
+    document.documentElement.setAttribute("data-theme", theme)
+    window.localStorage.setItem("theme", theme)
+  }, [theme, isDarkMode])
 
   useEffect(() => {
     if (!currentUser) return
@@ -144,13 +156,11 @@ function App() {
   }
 
   if (!currentUser) {
-    setCurrentUser({ username: "admin", role: "manager" })
-    return null
-  }
-  if (currentUser.role === "reporter") {
-    return <ReporterScreen currentUser={currentUser} onLogout={() => setCurrentUser(null)} />
-  }
-
+    return <LoginScreen onLogin={(user) => {
+      setCurrentUser(user)
+      setCurrentSection("dashboard")
+    }} />
+   }
   const sharedProps = {
     predictions: predictions,
     workOrders: workOrders,
@@ -194,65 +204,26 @@ function App() {
 
   function navigate(key) {
     setCurrentSection(key)
-    if (window.innerWidth < 1000) setSidebarOpen(false)
   }
 
   return (
-    <div className="app-shell">
-      <div className={"sidebar" + (sidebarOpen ? " open" : "")}>
-        <div className="brand">
-          <div className="brand-info">
-            <span style={{ fontSize: "22px" }}>🏛</span>
-            <div className="brand-text">
-              <div className="name">Smart University</div>
-              <div className="sub">Facility Predictive Maintenance</div>
-            </div>
-          </div>
-          <button className="sidebar-close-btn" onClick={() => setSidebarOpen(false)}>✕</button>
-        </div>
-
-        <div className="sidebar-nav">
-          {navItems.map((item) => (
-            <button
-              key={item.key}
-              className={currentSection === item.key ? "active" : ""}
-              onClick={() => navigate(item.key)}
-            >
-              <span className="nav-icon">{item.icon}</span>
-              {item.label}
-            </button>
-          ))}
-          <button
-            onClick={() => setCurrentUser(null)}
-            style={{ color: "#DC2626", marginTop: "8px" }}
-          >
-            <span className="nav-icon">🚪</span>
-            Logout
-          </button>
-        </div>
-        <div className="foot">© 2025 Smart University</div>
-      </div>
-
-      {sidebarOpen && window.innerWidth < 1000 && (
-        <div className="sidebar-overlay show" onClick={() => setSidebarOpen(false)} />
-      )}
-
-      <div className={"main-area" + (sidebarOpen ? " sidebar-open" : "")}>
-        <div className="topbar">
-          <button className="hamburger-btn" onClick={() => setSidebarOpen(!sidebarOpen)}>
-            ☰
-          </button>
-          <div className="page-title">
-            {navItems.find((n) => n.key === currentSection)?.label || "Dashboard"}
-          </div>
-          <div className="right">
-            <div className="notif-btn">🔔<span className="dot"></span></div>
-            <div className="admin-badge">
-              <div className="admin-avatar">A</div>
-              {currentUser.username} ▾
-            </div>
-          </div>
-        </div>
+    <div className={"app-shell" + (isSidebarOpen ? " sidebar-open" : "")}>
+      <Sidebar
+        currentSection={currentSection}
+        currentUser={currentUser}
+        onNavigate={navigate}
+        onLogout={() => setCurrentUser(null)}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+      />
+      <div className="main-area">
+        <Header
+          currentScreen={currentSection}
+          currentUser={currentUser}
+          onMenuOpen={() => setIsSidebarOpen((previous) => !previous)}
+          theme={theme}
+          onThemeToggle={() => setTheme((previous) => previous === "dark" ? "light" : "dark")}
+        />
         <div className="content">
           {renderSection()}
         </div>

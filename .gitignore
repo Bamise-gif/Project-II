@@ -7,6 +7,11 @@ backend/node_modules/
 # Database (too large for GitHub, regenerate locally)
 backend/campuspulse.db
 
+# Downloaded public datasets (several GB, re-download with the download script)
+data/external/*/
+# Prepared training tables (rebuilt by ml/prepare_*.py)
+data/processed/*.csv
+
 # Python cache
 __pycache__/
 *.pyc

@@ -2,11 +2,11 @@ const Database = require("better-sqlite3")
 const db = new Database("campuspulse.db")
 
 const equipment = [
-  { id: "AC-001", name: "Library AC Unit", baseTemp: 28, baseVib: 1.2, baseCurrent: 3.2, degrading: false },
+  { id: "AC-001", name: "Server AC", baseTemp: 28, baseVib: 1.2, baseCurrent: 3.2, degrading: false },
   { id: "GEN-001", name: "Main Generator", baseTemp: 52, baseVib: 2.8, baseCurrent: 7.8, degrading: true, degradeStart: 270 },
-  { id: "PUMP-001", name: "Water Pump - Block A", baseTemp: 41, baseVib: 2.1, baseCurrent: 5.1, degrading: true, degradeStart: 300 },
-  { id: "AC-002", name: "Science Lab AC", baseTemp: 35, baseVib: 1.8, baseCurrent: 6.0, degrading: true, degradeStart: 320 },
-  { id: "LIFT-001", name: "Main Elevator", baseTemp: 29, baseVib: 1.0, baseCurrent: 2.4, degrading: false }
+  { id: "PUMP-001", name: "Water Pump", baseTemp: 41, baseVib: 2.1, baseCurrent: 5.1, degrading: true, degradeStart: 300 },
+  { id: "FC-001", name: "Ceiling Fans", baseTemp: 35, baseVib: 1.8, baseCurrent: 6.0, degrading: true, degradeStart: 320 },
+  { id: "LIFT-001", name: "Elevator", baseTemp: 29, baseVib: 1.0, baseCurrent: 2.4, degrading: false }
 ]
 
 const DAYS = 365

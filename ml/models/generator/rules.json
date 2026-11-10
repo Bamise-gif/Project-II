@@ -1,0 +1,184 @@
+{
+  "equipment": "Main Generator (GEN-001, Mikano SP-20)",
+  "data_source": "Marine Engine Fault Dataset v1.0, Zenodo, doi:10.5281/zenodo.19857425, CC BY 4.0. Real test-bench data from a different (larger, marine) diesel engine.",
+  "method": "alarm when the 5-minute mean deviation from the machine's own healthy baseline exceeds the limit; limits are the 99.9th percentile of healthy calibration data, in units of healthy spread",
+  "baseline_note": "on a real generator the healthy mean and spread of each reading are learned from its first days of normal running",
+  "window_minutes": 5,
+  "limits": {
+    "dev_coolant_temp_in_c": 3.54,
+    "dev_coolant_temp_out_c": 3.0,
+    "dev_lube_oil_temp_c": 3.0,
+    "dev_lube_oil_pressure_v": 3.0,
+    "dev_coolant_pump_pressure_v": 3.0,
+    "dev_coolant_circuit_pressure_v": 3.0,
+    "dev_air_filter_dp_pa": 3.0,
+    "dev_exhaust_temp_c": 3.0,
+    "air_filter_clogging_limit": 2.63,
+    "coolant_pump_cavitation_limit": 1.96
+  },
+  "fault_rules": {
+    "air_filter_clogging": {
+      "reading": "air filter pressure drop",
+      "feature": "dev_air_filter_dp_pa",
+      "direction": "above"
+    },
+    "coolant_pump_cavitation": {
+      "reading": "coolant pump pressure",
+      "feature": "dev_coolant_pump_pressure_v",
+      "direction": "below"
+    }
+  },
+  "readings": {
+    "dev_coolant_temp_in_c": "coolant temperature (engine in)",
+    "dev_coolant_temp_out_c": "coolant temperature (engine out)",
+    "dev_lube_oil_temp_c": "lube oil temperature",
+    "dev_lube_oil_pressure_v": "lube oil pressure",
+    "dev_coolant_pump_pressure_v": "coolant pump pressure",
+    "dev_coolant_circuit_pressure_v": "coolant circuit pressure",
+    "dev_air_filter_dp_pa": "air filter pressure drop",
+    "dev_exhaust_temp_c": "exhaust temperature"
+  },
+  "not_covered": [
+    "injector_clogging (no healthy start in its runs)",
+    "vibration and electrical output (not in the dataset; to be generated)"
+  ],
+  "evaluation": {
+    "false_alarm_rate_heldout_healthy": {
+      "general": 0.0153,
+      "air_filter_clogging": 0.0,
+      "coolant_pump_cavitation": 0.0
+    },
+    "fault_runs": [
+      {
+        "run": "AC_Fouling_40_Load.csv",
+        "fault": "charge_air_cooler_fouling",
+        "rule": "general",
+        "detected_share": 0.922,
+        "detected_share_developed": 1.0,
+        "general_alarm_share": 0.922,
+        "minutes_to_first_alarm": 7.7,
+        "most_common_cause": "exhaust temperature"
+      },
+      {
+        "run": "AC_Fouling_60_Load.csv",
+        "fault": "charge_air_cooler_fouling",
+        "rule": "general",
+        "detected_share": 0.591,
+        "detected_share_developed": 1.0,
+        "general_alarm_share": 0.591,
+        "minutes_to_first_alarm": 49.2,
+        "most_common_cause": "exhaust temperature"
+      },
+      {
+        "run": "AC_Fouling_75_Load.csv",
+        "fault": "charge_air_cooler_fouling",
+        "rule": "general",
+        "detected_share": 0.836,
+        "detected_share_developed": 1.0,
+        "general_alarm_share": 0.836,
+        "minutes_to_first_alarm": 15.7,
+        "most_common_cause": "exhaust temperature"
+      },
+      {
+        "run": "AC_Fouling_85_Load.csv",
+        "fault": "charge_air_cooler_fouling",
+        "rule": "general",
+        "detected_share": 0.593,
+        "detected_share_developed": 1.0,
+        "general_alarm_share": 0.593,
+        "minutes_to_first_alarm": 49.3,
+        "most_common_cause": "exhaust temperature"
+      },
+      {
+        "run": "AF_Clogging_40_Load.csv",
+        "fault": "air_filter_clogging",
+        "rule": "specific",
+        "detected_share": 0.958,
+        "detected_share_developed": 1.0,
+        "general_alarm_share": 0.951,
+        "minutes_to_first_alarm": 4.0,
+        "most_common_cause": "air filter pressure drop"
+      },
+      {
+        "run": "AF_Clogging_60_Load.csv",
+        "fault": "air_filter_clogging",
+        "rule": "specific",
+        "detected_share": 0.993,
+        "detected_share_developed": 1.0,
+        "general_alarm_share": 0.991,
+        "minutes_to_first_alarm": 0.9,
+        "most_common_cause": "air filter pressure drop"
+      },
+      {
+        "run": "AF_Clogging_75_Load.csv",
+        "fault": "air_filter_clogging",
+        "rule": "specific",
+        "detected_share": 0.961,
+        "detected_share_developed": 1.0,
+        "general_alarm_share": 0.8,
+        "minutes_to_first_alarm": 3.7,
+        "most_common_cause": "air filter pressure drop"
+      },
+      {
+        "run": "AF_Clogging_85_Load.csv",
+        "fault": "air_filter_clogging",
+        "rule": "specific",
+        "detected_share": 0.957,
+        "detected_share_developed": 1.0,
+        "general_alarm_share": 0.951,
+        "minutes_to_first_alarm": 4.1,
+        "most_common_cause": "air filter pressure drop"
+      },
+      {
+        "run": "CW_Pump_Cavitation_60_Load.csv",
+        "fault": "coolant_pump_cavitation",
+        "rule": "specific",
+        "detected_share": 0.82,
+        "detected_share_developed": 1.0,
+        "general_alarm_share": 0.0,
+        "minutes_to_first_alarm": 11.2,
+        "most_common_cause": null
+      },
+      {
+        "run": "CW_Pump_Cavitation_85_Load.csv",
+        "fault": "coolant_pump_cavitation",
+        "rule": "specific",
+        "detected_share": 0.995,
+        "detected_share_developed": 1.0,
+        "general_alarm_share": 0.993,
+        "minutes_to_first_alarm": 0.6,
+        "most_common_cause": "coolant pump pressure"
+      },
+      {
+        "run": "Turbine_Degradation_40_Load.csv",
+        "fault": "turbocharger_degradation",
+        "rule": "general",
+        "detected_share": 0.296,
+        "detected_share_developed": 0.592,
+        "general_alarm_share": 0.296,
+        "minutes_to_first_alarm": 51.9,
+        "most_common_cause": "air filter pressure drop"
+      },
+      {
+        "run": "Turbine_Degradation_60_Load.csv",
+        "fault": "turbocharger_degradation",
+        "rule": "general",
+        "detected_share": 0.394,
+        "detected_share_developed": 0.788,
+        "general_alarm_share": 0.394,
+        "minutes_to_first_alarm": 41.7,
+        "most_common_cause": "air filter pressure drop"
+      },
+      {
+        "run": "Turbine_Degradation_85_Load.csv",
+        "fault": "turbocharger_degradation",
+        "rule": "general",
+        "detected_share": 0.634,
+        "detected_share_developed": 1.0,
+        "general_alarm_share": 0.634,
+        "minutes_to_first_alarm": 24.2,
+        "most_common_cause": "air filter pressure drop"
+      }
+    ]
+  }
+}

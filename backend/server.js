@@ -138,7 +138,7 @@ app.get("/api/reports/download/:type", (req, res) => {
 
 // GET latest sensor reading per equipment
 app.get("/api/sensors/latest", (req, res) => {
-  const equipment = ["AC-001", "GEN-001", "PUMP-001", "AC-002", "LIFT-001"]
+  const equipment = ["FC-001", "GEN-001", "PUMP-001", "AC-001", "LIFT-001"]
   const results = equipment.map((id) => {
     const row = db.prepare(
       "SELECT * FROM sensor_readings WHERE equipment_id = ? ORDER BY timestamp DESC LIMIT 1"
@@ -175,7 +175,7 @@ app.get("/api/sensors/trend/:equipment_id", (req, res) => {
 // GET aggregated trend for ALL equipment
 app.get("/api/sensors/trend-all", (req, res) => {
   const hours = parseInt(req.query.hours) || 1
-  const equipment = ["AC-001", "GEN-001", "PUMP-001", "AC-002", "LIFT-001"]
+  const equipment = ["FC-001", "GEN-001", "PUMP-001", "AC-001", "LIFT-001"]
   const latestRow = db.prepare("SELECT MAX(timestamp) as latest FROM sensor_readings").get()
   if (!latestRow || !latestRow.latest) return res.json([])
   const latest = latestRow.latest

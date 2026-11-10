@@ -32,7 +32,7 @@ function AlertsScreen({ predictions, workOrders }) {
     {
       id: "alert-info-1",
       title: "Sensor reconnected",
-      sub: "Main Elevator (LIFT-001)",
+      sub: "Elevator (LIFT-001)",
       type: "Info",
       icon: <Info size={16} />,
       iconColor: "blue",
