@@ -373,6 +373,7 @@ All rules below are from `(ml/generator_health.py)` and `(ml/models/generator/he
 | Pump, fan and AC have no baseline comparison. | "True. The baseline comparison was done on the generator, the main asset, where the twin beat Isolation Forest, F1 0.976 against 0.029." |
 | The fan's F1 0.995 looks too good. | "It is simulated data with clean faults. It shows the method works; it does not prove field accuracy." |
 | The PRD's vibration and temperature comparison for the generator is not done. | "The generator has no vibration or extra temperature sensor yet, so there was nothing to compare `(ml/reports/generator_evaluation.json, 'not_yet_compared')`." |
+| The dashboard never shows a fault unless you inject one. | "Normal mode replays only healthy runs of the test machines, so nobody mistakes a replayed fault for a real one. The faults are shown with Start demo, scored by the same models, and the full replay with its built-in faults is one setting away (`REPLAY_FAULTS=1`). The test results above use all test readings, faults included." |
 | The elevator has no model. | "Its make and model are still unknown, so it shows 'Not monitored'." |
 | The pump's real anchor levels used partly downloaded files. | "Three files covered July to December 2023 only at that time. The full files are now downloaded and the levels can be refreshed." |
 | Login: no change-password screen; admin password is a demo one. | "Admin approval controls who gets in. The demo password will be changed after the showcase." |

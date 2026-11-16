@@ -129,6 +129,12 @@ Useful settings for the generator service:
 - `GEN_REPLAY_START`: start the replay at a date, for example `2025-05-01T07:00`.
 - `GEN_OFF_TICKS`: how long the generator shows as off between outages.
 
+**Normal replay is healthy runs only.** Both model services replay only runs that stay healthy from start to finish, so a machine turns Attention or Critical **only when a fault is injected with Start demo**. To replay the whole simulated period, including its built-in fault episodes, start the services with `REPLAY_FAULTS=1`, for example in PowerShell:
+
+```
+$env:REPLAY_FAULTS = "1"; python ml/serve_generator.py
+```
+
 ## Accounts and roles
 
 - **Request access** on the sign-in page. Choose Student, Technician or Admin. Everyone gives a full name, an email and a password.

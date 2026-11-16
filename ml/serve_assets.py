@@ -28,6 +28,7 @@ from flask import Flask, jsonify, request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import asset_pipeline as P  # noqa: E402
+import generator_health as H  # noqa: E402  (healthy_view: normal replay without fault episodes)
 import live_readings as L  # noqa: E402  (real readings uploaded as CSV)
 from asset_specs import BY_ID, SPECS  # noqa: E402
 
@@ -46,10 +47,14 @@ for key, spec in SPECS.items():
     for f in [pack["replay"], *pack["demos"].values()]:
         ready_pos = np.where(f["ready"].to_numpy(), np.arange(len(f)), np.nan)
         f["last_ready"] = pd.Series(ready_pos).ffill().to_numpy()
-    A[key] = {"spec": spec, "art": art, "replay": pack["replay"], "demos": pack["demos"], "unit": pack["replay_unit"],
-              "cursor": {"i": spec["baseline_rows"] + 5, "demo": None, "demo_i": 0, "demo_started": None}}
-    print(f"{spec['asset']['id']}: replaying {pack['replay_unit']} ({len(pack['replay']):,} readings), "
-          f"{len(pack['demos'])} demo faults", flush=True)
+    full = pack["replay"]
+    # Normal replay = healthy runs only, so a machine only turns critical when a fault is injected with
+    # Start demo. REPLAY_FAULTS=1 replays everything, including the built-in fault episodes.
+    replay = full if os.environ.get("REPLAY_FAULTS", "0") == "1" else H.healthy_view(full, "run_id", full["ready"].to_numpy())
+    A[key] = {"spec": spec, "art": art, "replay": replay, "demos": pack["demos"], "unit": pack["replay_unit"],
+              "cursor": {"i": min(spec["baseline_rows"] + 5, len(replay) - 1), "demo": None, "demo_i": 0, "demo_started": None}}
+    print(f"{spec['asset']['id']}: replaying {pack['replay_unit']} ({len(replay):,} of {len(full):,} readings"
+          f"{'' if replay is full else ', healthy runs only'}), {len(pack['demos'])} demo faults", flush=True)
 _lock = threading.Lock()
 LIVE = L.LiveStore()
 for _aid in L.LIVE_SPECS:

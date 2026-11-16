@@ -125,6 +125,21 @@ def add_health(df: pd.DataFrame, settings: dict, classes: list[str]) -> pd.DataF
     return df
 
 
+def healthy_view(frame: pd.DataFrame, run_col: str, ready: np.ndarray) -> pd.DataFrame:
+    """Keep only whole runs that are healthy from start to finish: no simulated fault, no alert, and
+    no attention or critical reading. Used for the normal replay on the dashboard, so a machine only
+    turns critical when a fault is injected with Start demo (the full replay, with its fault episodes,
+    is still available with REPLAY_FAULTS=1). Rows are renumbered and last_ready recomputed."""
+    alert = frame["alert_state"].fillna("none").astype(str)
+    bad = (frame["fault_type"].astype(str) != "none") | (alert != "none") | frame["status"].isin(["attention", "critical"])
+    bad_runs = set(frame.loc[bad, run_col])
+    keep = ~frame[run_col].isin(bad_runs)
+    view = frame[keep.to_numpy()].reset_index(drop=True)
+    ready_kept = np.asarray(ready)[keep.to_numpy()]
+    view["last_ready"] = pd.Series(np.where(ready_kept, np.arange(len(view)), np.nan)).ffill().to_numpy()
+    return view
+
+
 RUL_DAY_ROWS = 288        # 24 running hours of 5-minute readings
 RUL_WEEK_ROWS = 2016      # 7 running days
 RUL_SMOOTH_ROWS = 12      # remaining life shown = median of the last hour of running estimates

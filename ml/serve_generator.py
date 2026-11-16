@@ -141,6 +141,14 @@ print(f"demo scenarios ready in {time.time() - t0:.1f} s: healthy run of {len(_r
       f"{_run.time.iloc[0]}; alert fires after (seconds): {_first_alert}; "
       f"fault size where health falls (start, zero): {DEMO_BANDS}", flush=True)
 
+# Normal replay = healthy runs only, so GEN-001 only turns critical when a fault is injected with
+# Start demo. REPLAY_FAULTS=1 replays the whole year, including its built-in fault episodes.
+FULL_REPLAY = REPLAY
+if os.environ.get("REPLAY_FAULTS", "0") != "1":
+    REPLAY = H.healthy_view(FULL_REPLAY, "run_segment", (FULL_REPLAY["pred"] != "warming_up").to_numpy())
+    print(f"normal replay: healthy runs only, {len(REPLAY):,} of {len(FULL_REPLAY):,} readings "
+          f"(set REPLAY_FAULTS=1 to include the built-in fault episodes)", flush=True)
+
 _start = os.environ.get("GEN_REPLAY_START")  # optional ISO time to start the replay at (rehearsals)
 _cursor = {"i": int(REPLAY.time.searchsorted(pd.Timestamp(_start))) % len(REPLAY) if _start else 0,
            "off": 0,                       # ticks left in the "generator off" pause between runs
