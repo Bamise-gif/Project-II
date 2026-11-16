@@ -26,17 +26,21 @@ HEALTHY_LEAD = 10       # healthy readings after warm-up, before the fault start
 RAMP = 45               # readings over which the fault grows (PRD: 30 to 60 seconds at 1 reading/s)
 RATED_KW, V_LN, REST_V = 16.0, 230.0, 12.65
 
-# label for the buttons, the part it affects, and the size the fault grows to (kept below the shutdown limit)
+# label for the buttons, the part it affects, and the size the fault grows to.
+# severity_max = 70 % of the smallest fault size at which a simulated generator actually shut down
+# (data/processed/generator_sim.csv.gz, rows with failure_event): clearly critical, but still inside
+# what the models were trained on. Larger sizes made the classifier name the wrong fault (a cooling
+# demo flipped to "lubrication" once the hot, thin oil also dropped the oil pressure).
 FAULTS = {
-    "cooling_system": {"label": "Cooling system", "part": "cooling", "severity_max": 0.55,
+    "cooling_system": {"label": "Cooling system", "part": "cooling", "severity_max": 0.29,
                        "what": "radiator clogging: coolant runs hotter, more at high load"},
-    "lubrication": {"label": "Lubrication", "part": "oil", "severity_max": 0.6,
+    "lubrication": {"label": "Lubrication", "part": "oil", "severity_max": 0.50,
                     "what": "worn oil pump / leak: oil pressure falls"},
-    "charging_alternator": {"label": "Charging alternator", "part": "battery", "severity_max": 0.65,
+    "charging_alternator": {"label": "Charging alternator", "part": "battery", "severity_max": 0.59,
                             "what": "worn belt / failing regulator: battery stops charging"},
-    "fuel_system": {"label": "Fuel system", "part": "engine", "severity_max": 0.6,
+    "fuel_system": {"label": "Fuel system", "part": "engine", "severity_max": 0.25,
                     "what": "clogged fuel filter: engine slows and cannot hold its load"},
-    "avr_voltage": {"label": "AVR voltage", "part": "alternator", "severity_max": 0.7,
+    "avr_voltage": {"label": "AVR voltage", "part": "alternator", "severity_max": 0.46,
                     "what": "failing voltage regulator: voltage drifts and becomes unstable"},
 }
 
