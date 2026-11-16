@@ -3,82 +3,51 @@ import logo from "../assets/images/logo.png"
 
 const HERO_IMAGE = "https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=2000&q=85"
 
-// The machines AAUA Keeper watches. Readings, faults and results come from the trained models
-// (ml/models/*/metrics.json, ml/reports/generator_evaluation.json): test units never used in training.
+// The machines AAUA Keeper watches. Results come from test machines the models never saw
+// (ml/models/*/metrics.json and ml/reports/generator_evaluation.json).
 const EQUIPMENT = [
   {
-    id: "GEN-001", name: "Main Generator", location: "Comp. Sci Annex", model: "Mikano SP-20 · 20 kVA / 16 kW",
-    icon: Zap, featured: true,
-    watches: ["Coolant temperature", "Oil pressure", "Battery voltage", "Frequency", "Voltage", "Load current"],
-    faults: ["Cooling system", "Lubrication", "Charging alternator", "Fuel system", "Voltage regulator (AVR)"],
-    result: "13 of 13 test faults caught, about 12 days before shutdown",
-    data: "Simulated readings anchored to the SP-20 datasheet, DSE alarm limits and a real marine-engine fault dataset",
+    id: "GEN-001", name: "Main Generator", place: "Comp. Sci Annex", icon: Zap, featured: true,
+    text: "Coolant, oil pressure, battery and output are checked against what a healthy Mikano SP-20 should read at the same load.",
+    result: "Caught 13 of 13 test faults, about 12 days before shutdown.",
   },
   {
-    id: "PUMP-001", name: "Water Pump", location: "Glass House", model: "Atlas centrifugal pump · 3-phase, ~7.5 kW",
-    icon: Droplets,
-    watches: ["Flow", "Discharge pressure", "Motor current", "Motor temperature", "Vibration"],
-    faults: ["Bearing wear", "Dry running", "Impeller blockage", "Seal leak"],
-    result: "80 of 84 test faults caught, about 17 days ahead",
-    data: "Simulated readings anchored to a year of real university water-pump data",
+    id: "PUMP-001", name: "Water Pump", place: "Glass House", icon: Droplets,
+    text: "Flow, pressure, motor current, temperature and vibration on the Atlas pump that supplies the building.",
+    result: "Caught 80 of 84 test faults, about 17 days ahead.",
   },
   {
-    id: "AC-001", name: "Server AC", location: "Comp. Sci Annex", model: "Haier Thermocool split unit · 2 HP, R410A",
-    icon: Snowflake,
-    watches: ["Supply air", "Return air", "Compressor current", "Suction pressure", "Discharge pressure", "Fan current"],
-    faults: ["Low refrigerant", "Dirty filter", "Compressor wear", "Condenser fan failure"],
-    result: "19 of 22 test faults caught, about 15 days ahead",
-    data: "Simulated readings; the refrigerant fault is sized on real LBNL field measurements",
+    id: "AC-001", name: "Server AC", place: "Comp. Sci Annex", icon: Snowflake,
+    text: "Air temperatures, refrigerant pressures and compressor current on the split unit that cools the server room.",
+    result: "Caught 19 of 22 test faults, about 15 days ahead.",
   },
   {
-    id: "FAN-001", name: "Ceiling Fans", location: "NLT 450(A)", model: "Thermocool 56-inch · ~75 W, 5 speeds",
-    icon: Fan,
-    watches: ["Motor current", "Speed", "Motor temperature", "Vibration", "High-frequency vibration"],
-    faults: ["Bearing wear", "Blade imbalance", "Motor overheating"],
-    result: "26 of 26 test faults caught, about 17 days ahead",
-    data: "Simulated readings; fault sizes follow a real lab vibration dataset",
+    id: "FAN-001", name: "Ceiling Fans", place: "NLT 450(A)", icon: Fan,
+    text: "Speed, motor current, temperature and vibration, so a wobbling blade or a worn bearing shows up early.",
+    result: "Caught 26 of 26 test faults, about 17 days ahead.",
   },
   {
-    id: "LIFT-001", name: "Elevator", location: "Senate Building", model: "Model to be confirmed",
-    icon: Building2, upcoming: true,
-    watches: ["Motor current", "Door cycles", "Ride vibration"],
-    faults: [],
-    result: "Next on the list: no model yet",
-    data: "Waiting for the lift's make and model",
+    id: "LIFT-001", name: "Elevator", place: "Senate Building", icon: Building2, upcoming: true,
+    text: "Next on the list. We are waiting for the lift's make and model before building its twin.",
+    result: "No model yet.",
   },
 ]
 
-function EquipmentCard({ item }) {
+function EquipmentCard({ item, onOpen }) {
   const Icon = item.icon
   return (
-    <article className={"landing-equip" + (item.featured ? " landing-equip-featured" : "") + (item.upcoming ? " landing-equip-upcoming" : "")}>
-      <header className="landing-equip-head">
-        <div className="landing-equip-icon"><Icon size={20} /></div>
-        <div className="landing-equip-title">
-          <span className="landing-equip-id">{item.id} · {item.location}</span>
-          <h3>{item.name}</h3>
-          <p className="landing-equip-model">{item.model}</p>
-        </div>
-        <span className={"landing-equip-status" + (item.upcoming ? " is-upcoming" : "")}>
-          <i aria-hidden="true" />{item.upcoming ? "Coming next" : "Monitored"}
-        </span>
-      </header>
-      <div className="landing-equip-body">
-        <div className="landing-equip-block">
-          <span>Watches</span>
-          <div className="landing-chips">{item.watches.map((w) => <i key={w}>{w}</i>)}</div>
-        </div>
-        {item.faults.length > 0 && (
-          <div className="landing-equip-block">
-            <span>Detects</span>
-            <div className="landing-chips landing-chips-fault">{item.faults.map((f) => <i key={f}>{f}</i>)}</div>
-          </div>
-        )}
+    <article className={"machine-card" + (item.featured ? " is-featured" : "") + (item.upcoming ? " is-upcoming" : "")}>
+      <div className="machine-card-top">
+        <span className="machine-card-icon"><Icon size={20} strokeWidth={1.6} /></span>
+        <span className="machine-card-id">{item.id}</span>
       </div>
-      <footer className="landing-equip-foot">
-        <p className="landing-equip-result"><Activity size={15} /> {item.result}</p>
-        <p className="landing-equip-data">{item.data}</p>
-      </footer>
+      <h3>{item.name}</h3>
+      <p className="machine-card-place">{item.place}</p>
+      <p className="machine-card-text">{item.text}</p>
+      <p className="machine-card-result">{item.result}</p>
+      {item.upcoming
+        ? <span className="machine-card-btn is-disabled">Coming soon</span>
+        : <button className="machine-card-btn" onClick={onOpen}>View live</button>}
     </article>
   )
 }
@@ -161,11 +130,11 @@ function LandingScreen({ onSignIn, onStudentSignUp }) {
           <h2>One digital twin per machine.</h2>
           <p>Each machine has its own twin that learns its normal behaviour, its own fault list and its own health score. Results below come from test machines the models never saw during training.</p>
         </div>
-        <div className="landing-equip-grid">
-          {EQUIPMENT.map((item) => <EquipmentCard key={item.id} item={item} />)}
+        <div className="machine-grid">
+          {EQUIPMENT.map((item) => <EquipmentCard key={item.id} item={item} onOpen={onSignIn} />)}
         </div>
         <p className="landing-equip-note">
-          None of these machines has sensors yet, so the readings are simulated and anchored to the real datasets named on each card. Every screen in the workspace says which data is real and which is simulated.
+          None of these machines has sensors yet, so the readings are simulated and anchored to real public datasets and the manufacturers' specifications. Every screen in the workspace says which data is real and which is simulated.
         </p>
       </section>
 
