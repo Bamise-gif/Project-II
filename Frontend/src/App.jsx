@@ -43,8 +43,12 @@ function generatorToPrediction(h, id = "GEN-001") {
     ...meta,
     status: STATUS_LABEL[h.status] || "Unknown",
     healthScore: h.health_score,
+    // generator: fault probability averaged over 30 minutes. Other machines only send the classifier's
+    // single-reading guess, which flickers; it is shown only once the model has confirmed something
+    // (an alert, or attention / critical), otherwise 0.
     failureRisk: engine ? Math.round(engine.fault_probability_30m * 100)
-      : (h.confidence !== null && h.confidence !== undefined && h.predicted_fault && h.predicted_fault !== "none" ? Math.round(h.confidence * 100) : 0),
+      : ((h.alert || (h.status && h.status !== "healthy")) && h.confidence != null && h.predicted_fault && h.predicted_fault !== "none"
+          ? Math.round(h.confidence * 100) : 0),
     predictedDays: h.remaining_life_days,
     life: h.remaining_life,
     classification: h.alert || h.predicted_fault,
@@ -55,6 +59,11 @@ function generatorToPrediction(h, id = "GEN-001") {
     phase: h.phase,
     demo: h.demo,
     time: h.time,
+    // full model answer for the machine detail panel (Equipment and Predictions pages)
+    parts: h.parts || null,
+    readings: h.readings || {},
+    expected: h.expected || {},
+    partInfo: h.part_info || null,
     temperature: r.coolant_c ?? r.motor_temp_c ?? r.supply_c ?? null,
     current_draw: r.current_a ?? r.comp_current_a ?? null,
     vibration: r.vibration_mms ?? r.vib_1x_mms ?? null
@@ -113,8 +122,7 @@ function App() {
   const [generatorHealth, setGeneratorHealth] = useState(null)
   const [generatorError, setGeneratorError] = useState(null)
   const [workOrderPrefill, setWorkOrderPrefill] = useState(null)
-  const [sensorReadings, setSensorReadings] = useState([])
-  const [equipmentList, setEquipmentList] = useState(equipmentMeta)
+  const equipmentList = equipmentMeta
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => window.innerWidth >= 1000)
   const [theme, setTheme] = useState(() => {
     const savedTheme = window.localStorage.getItem("theme")
@@ -143,30 +151,8 @@ function App() {
       .then(setReports)
   }, [currentUser])
 
-  useEffect(() => {
-    if (!currentUser) return
-    function loadSensors() {
-      fetch("http://localhost:3000/api/sensors/latest")
-        .then((r) => r.json())
-        .then((data) => {
-          setSensorReadings(data)
-          const merged = equipmentMeta.map((eq) => {
-            const reading = data.find((r) => r.equipment_id === eq.id)
-            return {
-              ...eq,
-              temperature: reading ? reading.temperature : 0,
-              vibration: reading ? reading.vibration : 0,
-              current_draw: reading ? reading.current_draw : 0,
-              dbStatus: reading ? reading.status : "Unknown"
-            }
-          })
-          setEquipmentList(merged)
-        })
-    }
-    loadSensors()
-    const interval = setInterval(loadSensors, 30000)
-    return () => clearInterval(interval)
-  }, [currentUser])
+  // The machine list (names and places for the Maintenance form) is the five real campus machines.
+  // The old random sensor table (backend sensor_readings) is no longer read by any screen.
 
   // GEN-001 is the only monitored asset in this release (PRD scope). Its health comes from the
   // generator model service through the backend, polled about once per second.
@@ -340,7 +326,6 @@ function App() {
     workOrders: workOrders,
     reports: reports,
     equipmentList: equipmentList,
-    sensorReadings: sensorReadings,
     addWorkOrder: addWorkOrder,
     completeWorkOrder: completeWorkOrder,
     updateWorkOrder: updateWorkOrder,

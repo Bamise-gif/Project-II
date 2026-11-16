@@ -1,26 +1,23 @@
 import { useState } from "react"
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts"
-import { Thermometer, Activity, Zap, Clock } from "lucide-react"
+import MachineDetail from "./MachineDetail"
+import { lifeText } from "../machineSignals"
 
-function EquipmentScreen({ predictions, workOrders, onViewEquipment, selectedEquipment, addWorkOrder }) {
-  const [selected, setSelected] = useState(selectedEquipment || null)
+function EquipmentScreen({ predictions, selectedEquipment, addWorkOrder }) {
+  // remember only which machine is open; its data is always the latest from the model service
+  const [selectedId, setSelectedId] = useState(selectedEquipment ? selectedEquipment.id : null)
+  const selected = selectedId ? predictions.find((p) => p.id === selectedId) : null
 
   function handleSelect(eq) {
-    setSelected(eq)
+    setSelectedId(eq.id)
   }
 
   function handleCreateWorkOrder(eq) {
     addWorkOrder({
       asset: eq.name,
-      detail: eq.classification + " · " + eq.failureRisk + "% fault risk · est. " + eq.predictedDays + " days until failure"
+      detail: `${eq.id}: ${eq.reason || eq.status} (health ${eq.healthScore ?? "—"}%, ${lifeText(eq).long})`,
+      priority: eq.status === "Critical" || eq.alert ? "High" : "Medium",
     })
-    alert("Work order created for " + eq.name)
   }
-
-  const trendData = selected ? Array.from({ length: 14 }, (_, i) => ({
-    day: "D" + (i + 1),
-    temperature: Math.round((selected.temperature - 10 + (i / 14) * 15 + (Math.random() * 4 - 2)) * 10) / 10
-  })) : []
 
   return (
     <div>
@@ -41,7 +38,7 @@ function EquipmentScreen({ predictions, workOrders, onViewEquipment, selectedEqu
                 <th>Name</th>
                 <th>Location</th>
                 <th>Health</th>
-                <th>Failure Risk</th>
+                <th>Fault probability</th>
                 <th>Status</th>
                 <th>Action</th>
               </tr>
@@ -50,7 +47,7 @@ function EquipmentScreen({ predictions, workOrders, onViewEquipment, selectedEqu
               {predictions.map((p) => (
                 <tr key={p.id} style={{ cursor: "pointer" }} onClick={() => handleSelect(p)}>
                   <td style={{ color: "#6B7280", fontSize: "12px" }}>{p.id}</td>
-                  <td style={{ fontWeight: 600 }}>{p.name}</td>
+                  <td style={{ fontWeight: 600 }}>{p.name} {p.demo && <span className="pill pill-attention" style={{ marginLeft: 4, fontSize: 10 }}>DEMO</span>}</td>
                   <td style={{ color: "#6B7280" }}>{p.location}</td>
                   <td>
                     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
@@ -67,7 +64,7 @@ function EquipmentScreen({ predictions, workOrders, onViewEquipment, selectedEqu
                     <span style={{
                       fontWeight: 700,
                       color: p.failureRisk > 60 ? "#DC2626" : p.failureRisk > 30 ? "#D97706" : "#16A34A"
-                    }}>{p.failureRisk}%</span>
+                    }}>{p.failureRisk ?? 0}%</span>
                   </td>
                   <td>
                     <span className={
@@ -87,80 +84,7 @@ function EquipmentScreen({ predictions, workOrders, onViewEquipment, selectedEqu
         </div>
 
         {selected ? (
-          <div>
-            <div className="card">
-              <div className="card-header">
-                <div>
-                  <div className="card-title">{selected.name}</div>
-                  <div className="card-sub">{selected.id} · {selected.location}</div>
-                </div>
-                <span className={
-                  selected.status === "Healthy" ? "pill pill-healthy" :
-                  selected.status === "Critical" ? "pill pill-critical" : "pill pill-attention"
-                }>{selected.status}</span>
-              </div>
-
-              <div className="kpi-grid" style={{ gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "14px" }}>
-                <div className="kpi-card" style={{ padding: "12px" }}>
-                  <div className="kpi-icon blue" style={{ width: 32, height: 32, fontSize: 14 }}><Thermometer size={18} /></div>
-                  <div>
-                    <div className="kpi-label">Temperature</div>
-                    <div className="kpi-value" style={{ fontSize: "18px" }}>{selected.temperature}°C</div>
-                  </div>
-                </div>
-                <div className="kpi-card" style={{ padding: "12px" }}>
-                  <div className="kpi-icon amber" style={{ width: 32, height: 32, fontSize: 14 }}><Activity size={18} /></div>
-                  <div>
-                    <div className="kpi-label">Vibration</div>
-                    <div className="kpi-value" style={{ fontSize: "18px" }}>{selected.vibration}</div>
-                  </div>
-                </div>
-                <div className="kpi-card" style={{ padding: "12px" }}>
-                  <div className="kpi-icon green" style={{ width: 32, height: 32, fontSize: 14 }}><Zap size={18} /></div>
-                  <div>
-                    <div className="kpi-label">Current</div>
-                    <div className="kpi-value" style={{ fontSize: "18px" }}>{selected.current_draw}A</div>
-                  </div>
-                </div>
-                <div className="kpi-card" style={{ padding: "12px" }}>
-                  <div className="kpi-icon red" style={{ width: 32, height: 32, fontSize: 14 }}><Clock size={18} /></div>
-                  <div>
-                    <div className="kpi-label">Est. Failure</div>
-                    <div className="kpi-value" style={{ fontSize: "18px" }}>{selected.predictedDays}d</div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="card-title" style={{ marginBottom: "10px", fontSize: "13px" }}>Temperature Trend</div>
-              <ResponsiveContainer width="100%" height={140}>
-                <LineChart data={trendData}>
-                  <XAxis dataKey="day" tick={{ fontSize: 10 }} />
-                  <YAxis tick={{ fontSize: 10 }} />
-                  <Tooltip />
-                  <Line type="monotone" dataKey="temperature" stroke="#2563EB" strokeWidth={2} dot={false} />
-                </LineChart>
-              </ResponsiveContainer>
-
-              <div style={{ marginTop: "14px" }}>
-                <div style={{ fontSize: "13px", fontWeight: 600, marginBottom: "8px" }}>Contributing Factors</div>
-                {[
-                  { label: "High Vibration", level: selected.vibration > 3 ? "High" : "Normal", color: selected.vibration > 3 ? "#DC2626" : "#16A34A" },
-                  { label: "High Temperature", level: selected.temperature > 50 ? "High" : "Normal", color: selected.temperature > 50 ? "#D97706" : "#16A34A" },
-                  { label: "Operating Hours", level: selected.age_years > 10 ? "High" : "Normal", color: selected.age_years > 10 ? "#DC2626" : "#16A34A" }
-                ].map((f, i) => (
-                  <div key={i} style={{ display: "flex", justifyContent: "space-between", fontSize: "12.5px", padding: "5px 0", borderBottom: "1px solid #F3F4F6" }}>
-                    <span>{f.label}</span>
-                    <span style={{ fontWeight: 600, color: f.color }}>{f.level}</span>
-                  </div>
-                ))}
-              </div>
-
-              <button className="btn btn-primary" style={{ width: "100%", justifyContent: "center", marginTop: "14px" }}
-                onClick={() => handleCreateWorkOrder(selected)}>
-                + Create Work Order
-              </button>
-            </div>
-          </div>
+          <MachineDetail machine={selected} onClose={() => setSelectedId(null)} onCreateWorkOrder={handleCreateWorkOrder} />
         ) : (
           <div className="card" style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "200px", color: "#6B7280", fontSize: "13px" }}>
             Click any equipment row to view details

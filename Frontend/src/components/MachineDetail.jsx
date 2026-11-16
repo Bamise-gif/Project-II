@@ -13,11 +13,12 @@ const STATUS_PILL = { Healthy: "pill pill-healthy", Attention: "pill pill-attent
 // factors), remaining life, and the real recent history of one reading (actual vs expected).
 function MachineDetail({ machine: p, onClose, onCreateWorkOrder }) {
   const signals = signalsOf(p.id, p.partInfo)
-  const [chartKey, setChartKey] = useState(signals[0]?.key)
+  // the reading shown in the chart; falls back to the first reading when another machine is opened
+  const [pick, setPick] = useState({ id: p.id, key: signals[0]?.key })
+  const chartKey = pick.id === p.id ? pick.key : signals[0]?.key
+  const setChartKey = (key) => setPick({ id: p.id, key })
   const [trend, setTrend] = useState([])
   const [trendError, setTrendError] = useState(null)
-
-  useEffect(() => { setChartKey(signalsOf(p.id, p.partInfo)[0]?.key) }, [p.id])   // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     let cancelled = false
