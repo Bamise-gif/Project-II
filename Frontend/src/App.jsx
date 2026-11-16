@@ -116,6 +116,7 @@ function App() {
   const [selectedEquipment, setSelectedEquipment] = useState(null)
   const [workOrders, setWorkOrders] = useState([])
   const [reports, setReports] = useState([])
+  const [openThread, setOpenThread] = useState(null)   // conversation to open on the Help desk page
   const [assetHealth, setAssetHealth] = useState({})
   const [assetErrors, setAssetErrors] = useState({})
   const [selectedAssetId, setSelectedAssetId] = useState(null)
@@ -136,19 +137,31 @@ function App() {
     window.localStorage.setItem("theme", theme)
   }, [theme, isDarkMode])
 
+  // work orders and reports refresh every 15 s, so a new assignment shows up without reloading the page
   useEffect(() => {
     if (!currentUser || currentUser.role === "student") return   // students do not see work orders
-    fetch("http://localhost:3000/api/workorders")
-      .then((r) => r.json())
-      .then((d) => setWorkOrders(Array.isArray(d) ? d : []))   // students are not allowed to see work orders
-      .catch(() => setWorkOrders([]))
+    function load() {
+      fetch("http://localhost:3000/api/workorders")
+        .then((r) => r.json())
+        .then((d) => setWorkOrders(Array.isArray(d) ? d : []))
+        .catch(() => {})
+    }
+    load()
+    const t = setInterval(load, 15000)
+    return () => clearInterval(t)
   }, [currentUser])
 
   useEffect(() => {
     if (!currentUser) return
-    fetch("http://localhost:3000/api/reports")
-      .then((r) => r.json())
-      .then(setReports)
+    function load() {
+      fetch("http://localhost:3000/api/reports")
+        .then((r) => r.json())
+        .then((d) => setReports(Array.isArray(d) ? d : []))
+        .catch(() => {})
+    }
+    load()
+    const t = setInterval(load, 15000)
+    return () => clearInterval(t)
   }, [currentUser])
 
   // The machine list (names and places for the Maintenance form) is the five real campus machines.
@@ -282,6 +295,29 @@ function App() {
       })
     }
   }
+  // a technician is told about student reports and work orders assigned to them
+  if (viewUser?.role === "technician") {
+    reports.filter((r) => r.assigned_to === viewUser.username && r.status !== "Resolved").forEach((r) => {
+      notifications.push({
+        id: `report-assigned-${r.id}`,
+        title: "A student report was assigned to you",
+        message: `${r.category || "Report"} at ${r.location}: ${r.description || ""}`,
+        time: r.created_at,
+        kind: "work",
+        audience: ["technician"]
+      })
+    })
+    workOrders.filter((w) => w.assigned_to === viewUser.username && String(w.status).toLowerCase() !== "done").forEach((w) => {
+      notifications.push({
+        id: `workorder-assigned-${w.id}`,
+        title: "A work order was assigned to you",
+        message: `${w.asset || "Equipment"}: ${w.detail || ""}`,
+        time: w.created_at,
+        kind: "work",
+        audience: ["technician"]
+      })
+    })
+  }
   if (["admin", "manager", "technician"].includes(viewUser?.role)) {
     workOrders.filter((order) => String(order.status).toLowerCase() !== "done").slice(0, 4).forEach((order) => {
       notifications.push({
@@ -332,6 +368,11 @@ function App() {
     setWorkOrderAssignee: setWorkOrderAssignee,
     addReport: addReport,
     onNavigate: setCurrentSection,
+    // open one conversation on the Help desk / Messages page
+    onOpenThread: function(type, id) {
+      setOpenThread({ type, id, at: Date.now() })
+      setCurrentSection("helpdesk")
+    },
     onOpenAsset: function(id) {
       if (id === "GEN-001") { setCurrentSection("generator"); return }
       if (MODEL_ASSETS.includes(id)) { setSelectedAssetId(id); setCurrentSection("asset") }
@@ -364,7 +405,7 @@ function App() {
     )
     if (currentSection === "users" && viewUser.role === "admin") return <UsersScreen {...sharedProps} />
     if (currentSection === "workorders") return <TechnicianScreen {...sharedProps} />
-    if (currentSection === "helpdesk") return <HelpDeskScreen {...sharedProps} />
+    if (currentSection === "helpdesk") return <HelpDeskScreen {...sharedProps} key={openThread ? openThread.at : "inbox"} openThread={openThread} />
     if (currentSection === "reports") return <ReportsScreen {...sharedProps} />
     if (currentSection === "settings") return <SettingsScreen {...sharedProps} currentUser={viewUser} />
     return <DashboardScreen {...sharedProps} />

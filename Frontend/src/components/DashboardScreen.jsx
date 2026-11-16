@@ -210,6 +210,26 @@ function DashboardScreen({ predictions, equipmentStatus, generatorHealth, genera
 
       <DemoPanel generatorHealth={generatorHealth} currentUser={currentUser} />
 
+      {currentUser?.role === "technician" && (() => {
+        const myReports = (reports || []).filter((x) => x.assigned_to === currentUser.username && x.status !== "Resolved")
+        const myOrders = (workOrders || []).filter((w) => w.assigned_to === currentUser.username && String(w.status).toLowerCase() !== "done")
+        return (
+          <div className="card" style={{ marginBottom: 16, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", borderLeft: "4px solid var(--blue)" }}>
+            <div>
+              <div className="card-title">Assigned to you</div>
+              <p style={{ fontSize: 13, color: "#6B7280", margin: "4px 0 0" }}>
+                {myReports.length + myOrders.length === 0
+                  ? "Nothing is assigned to you right now."
+                  : `${myReports.length} student report${myReports.length === 1 ? "" : "s"} and ${myOrders.length} work order${myOrders.length === 1 ? "" : "s"} waiting for you.`}
+              </p>
+            </div>
+            <button className="btn btn-primary" onClick={() => onNavigate("workorders")}>
+              <Wrench size={16} style={{ marginRight: 8 }} />Open my work
+            </button>
+          </div>
+        )
+      })()}
+
       {currentUser?.role === "student" && (
         <div className="card" style={{ marginBottom: 16, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", borderLeft: "4px solid var(--blue)" }}>
           <div>

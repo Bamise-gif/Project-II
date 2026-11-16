@@ -83,7 +83,9 @@ function OrderCard({ order, machine, onSave, currentUser, onAssigned }) {
   )
 }
 
-function TechnicianScreen({ workOrders, predictions, updateWorkOrder, currentUser, setWorkOrderAssignee }) {
+function TechnicianScreen({ workOrders, predictions, updateWorkOrder, currentUser, setWorkOrderAssignee, reports = [], onOpenThread }) {
+  // student reports the admin assigned to this technician, still open
+  const myReports = reports.filter((x) => x.assigned_to === currentUser?.username && x.status !== "Resolved")
   const mineAll = workOrders.filter((w) => w.status !== "Done" && w.assigned_to === currentUser?.username)
   const [show, setShow] = useState(mineAll.length ? "mine" : "open")
   const byId = Object.fromEntries((predictions || []).map((p) => [p.id, p]))
@@ -100,6 +102,30 @@ function TechnicianScreen({ workOrders, predictions, updateWorkOrder, currentUse
         <h1>Work orders</h1>
         <p>{currentUser?.full_name ? `Hello ${currentUser.full_name.split(" ")[0]}. ` : ""}Update each job's status and record what you found and did.</p>
       </div>
+      {myReports.length > 0 && (
+        <div className="card" style={{ marginBottom: 16, borderLeft: "4px solid var(--blue, #2563EB)" }}>
+          <div className="card-title" style={{ marginBottom: 10 }}>
+            <MessageSquare size={15} style={{ verticalAlign: -2, marginRight: 6 }} />Student reports assigned to me ({myReports.length})
+          </div>
+          {myReports.map((x) => (
+            <div key={x.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", padding: "10px 0", borderTop: "1px solid var(--border)" }}>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div style={{ fontWeight: 600, fontSize: 13.5 }}>
+                  {x.category || "Report"} · {x.location}
+                  <span className={STATUS_PILL[x.status] || "pill"} style={{ marginLeft: 8 }}>{x.status}</span>
+                  {x.urgency && <span style={{ marginLeft: 8, fontSize: 11.5, color: x.urgency.startsWith("Urgent") ? "#DC2626" : "#6B7280" }}>{x.urgency}</span>}
+                </div>
+                <div style={{ fontSize: 12.5, color: "#374151", margin: "3px 0" }}>{x.description}</div>
+                <div style={{ fontSize: 11.5, color: "#6B7280" }}>Reported by {x.reporter_name || x.reporter_username} · #{x.id} · {String(x.created_at || "").slice(0, 16)}</div>
+              </div>
+              <button className="btn btn-primary btn-sm" onClick={() => onOpenThread && onOpenThread("report", x.id)}>
+                <MessageSquare size={14} style={{ marginRight: 5 }} />Open conversation
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
       <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
         <button className={"btn btn-sm " + (show === "mine" ? "btn-primary" : "btn-secondary")} onClick={() => setShow("mine")}>
           Assigned to me ({mine.length})

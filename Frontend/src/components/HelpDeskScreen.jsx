@@ -10,11 +10,11 @@ const STATUS_PILL = { Pending: "pill pill-pending", "In Progress": "pill pill-at
 
 // PRD "Messaging": students report a problem ("Connect To Technician"), which opens a thread on that report;
 // technicians reply there and discuss work orders on their own threads; admins read all threads.
-function HelpDeskScreen({ currentUser }) {
+function HelpDeskScreen({ currentUser, openThread }) {
   const isStudent = currentUser?.role === "student"
   const canSetStatus = ["technician", "admin", "manager"].includes(currentUser?.role)
   const [threads, setThreads] = useState([])
-  const [selected, setSelected] = useState(null)       // {type, id}
+  const [selected, setSelected] = useState(openThread ? { type: openThread.type, id: openThread.id } : null)   // {type, id}
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState({ location: "", category: CATEGORIES[0], urgency: "Soon", description: "" })
   const [error, setError] = useState(null)
