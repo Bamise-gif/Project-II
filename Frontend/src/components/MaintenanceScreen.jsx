@@ -1,8 +1,9 @@
 import { useState } from "react"
+import AssignSelect from "./AssignSelect"
 import { Wrench, CheckCircle2, Hourglass, AlertTriangle, AlertOctagon, Info, XCircle } from "lucide-react"
 
 // prefill (optional): { asset, task, priority, description } from the generator page
-function MaintenanceScreen({ workOrders, completeWorkOrder, equipmentList, addWorkOrder, prefill }) {
+function MaintenanceScreen({ workOrders, completeWorkOrder, equipmentList, addWorkOrder, prefill, currentUser, setWorkOrderAssignee }) {
   const [activeTab, setActiveTab] = useState(prefill ? "schedule" : "tasks")
   const [equipmentSelect, setEquipmentSelect] = useState(prefill ? prefill.asset : "")
   const [taskSelect, setTaskSelect] = useState(prefill ? prefill.task : "")
@@ -115,6 +116,7 @@ function MaintenanceScreen({ workOrders, completeWorkOrder, equipmentList, addWo
                 <th>Task</th>
                 <th>Priority</th>
                 <th>Status</th>
+                <th>Assigned to</th>
                 <th>Action</th>
               </tr>
             </thead>
@@ -129,6 +131,10 @@ function MaintenanceScreen({ workOrders, completeWorkOrder, equipmentList, addWo
                     </span>
                   </td>
                   <td><span className={statusClass(w.status)}>{w.status}</span></td>
+                  <td>
+                    <AssignSelect type="workorder" id={w.id} value={w.assigned_to} currentUser={currentUser} compact
+                      onAssigned={(t) => setWorkOrderAssignee && setWorkOrderAssignee(w.id, t)} />
+                  </td>
                   <td>
                     <button className="btn btn-secondary btn-sm" onClick={() => completeWorkOrder(w.id, "real_issue")}>
                       Mark Done

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { Headset, MessageSquare, Plus, X } from "lucide-react"
 import MessageThread from "./MessageThread"
+import AssignSelect from "./AssignSelect"
 
 const API = "http://localhost:3000"
 const CATEGORIES = ["Electrical", "Generator / power", "Water / plumbing", "Air conditioning", "Ceiling fan", "Lift", "Other"]
@@ -99,7 +100,10 @@ function HelpDeskScreen({ currentUser }) {
                 <b>{t.title}</b>
                 {t.status && <span className={STATUS_PILL[t.status] || "pill"}>{t.status}</span>}
               </div>
-              <small>{t.type === "report" ? (isStudent ? "Your report" : `Reported by ${t.from || "—"}`) : "Work-order discussion"}{t.last ? ` · ${t.last.count} message${t.last.count === 1 ? "" : "s"}` : ""}</small>
+              <small>{t.type === "report" ? (isStudent ? "Your report" : `Reported by ${t.from || "—"}`) : "Work-order discussion"}{t.last ? ` · ${t.last.count} message${t.last.count === 1 ? "" : "s"}` : ""}
+                {t.type === "report" && (t.assigned_to
+                  ? (t.assigned_to === currentUser?.username ? " · assigned to you" : " · technician assigned")
+                  : " · not assigned yet")}</small>
               {t.last && <span className="helpdesk-preview">{t.last.sender_name}: {t.last.body}</span>}
             </button>
           ))}
@@ -113,6 +117,10 @@ function HelpDeskScreen({ currentUser }) {
                 <div>
                   <div className="card-title">{current.title}</div>
                   <small style={{ color: "#6B7280" }}>{current.type === "report" ? `Report #${current.id}` : "Work order"} · {current.status}</small>
+                  <div style={{ marginTop: 6, fontSize: 12, display: "flex", alignItems: "center", gap: 6 }}>
+                    <span style={{ color: "#6B7280" }}>Technician:</span>
+                    <AssignSelect type={current.type} id={current.id} value={current.assigned_to} currentUser={currentUser} compact onAssigned={() => load()} />
+                  </div>
                 </div>
                 {current.type === "report" && canSetStatus && (
                   <select value={current.status} onChange={(e) => setStatus(current.id, e.target.value)}

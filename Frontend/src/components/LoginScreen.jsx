@@ -7,11 +7,11 @@ const API = "http://localhost:3000"
 // Who can request an account, and the ID each one signs in with (PRD "Sign-up and login").
 const ROLES = [
   { id: "student", label: "Student", icon: GraduationCap, idField: "matric_no", idLabel: "Matric number", idHint: "e.g. AAUA/CSC/21/0123",
-    blurb: "Report a problem and follow campus service updates." },
-  { id: "technician", label: "Technician", icon: HardHat, idField: "staff_id", idLabel: "Staff ID", idHint: "Your university staff number",
-    blurb: "See open work orders, update their status and record the outcome." },
+    blurb: "Report a problem straight away. No waiting for approval." },
+  { id: "technician", label: "Technician", icon: HardHat, idField: "staff_id", idLabel: "Staff ID from the admin", idHint: "e.g. AAUA/TECH/2026/001. Ask the facilities admin for yours",
+    blurb: "Use the staff ID the facilities admin generated for you. Your account works at once." },
   { id: "admin", label: "Admin", icon: ShieldCheck, idField: "staff_id", idLabel: "Staff ID", idHint: "Your university staff number",
-    blurb: "Facility managers: dashboard, alerts, reports, settings and user approvals." },
+    blurb: "Facility managers. An existing admin must approve admin accounts." },
 ]
 
 function Field({ label, hint, children }) {
@@ -74,7 +74,11 @@ function LoginScreen({ onLogin, onBack, initialMode = "login" }) {
     e.preventDefault()
     if (form.password !== form.confirm) { setError("The two passwords do not match"); return }
     post("/api/signup", { role, full_name: form.full_name, email: form.email, password: form.password, [roleInfo.idField]: form.id })
-      .then((res) => { if (res) setSent({ name: form.full_name.split(" ")[0], id: form.id.toUpperCase(), role: roleInfo.label }) })
+      .then((res) => {
+        if (!res) return
+        if (res.token) { onLogin(res); return }   // students and technicians with a valid staff ID go straight in
+        setSent({ name: form.full_name.split(" ")[0], id: form.id.toUpperCase(), role: roleInfo.label })
+      })
   }
 
   return (
@@ -87,7 +91,7 @@ function LoginScreen({ onLogin, onBack, initialMode = "login" }) {
         </div>
         <div className="auth-aside-copy">
           <h1>Facilities monitoring for Adekunle Ajasin University.</h1>
-          <p>Every account is checked by the facilities office before it can sign in. Students sign in with their matric number, staff with their staff ID; your email works too.</p>
+          <p>Students can report a problem as soon as they sign up. Technicians join with a staff ID from the facilities admin. Sign in with your matric number, staff ID or email.</p>
         </div>
         <small className="auth-aside-foot">Predictive maintenance prototype · Department of Computer Science</small>
       </aside>
@@ -127,7 +131,7 @@ function LoginScreen({ onLogin, onBack, initialMode = "login" }) {
           {mode === "signup" && !sent && (
             <form onSubmit={requestAccess} className="auth-form">
               <h2>Request access</h2>
-              <p className="auth-sub">An administrator approves every new account.</p>
+              <p className="auth-sub">Students start at once. Technicians need the staff ID from the admin. Admin accounts are approved by an existing admin.</p>
               <div className="auth-roles" role="radiogroup" aria-label="I am a">
                 {ROLES.map((r) => {
                   const Icon = r.icon
@@ -160,7 +164,7 @@ function LoginScreen({ onLogin, onBack, initialMode = "login" }) {
                 </Field>
               </div>
               {error && <p className="auth-error" role="alert">{error}</p>}
-              <button className="auth-submit" disabled={busy}>{busy ? "Sending…" : "Send request"}</button>
+              <button className="auth-submit" disabled={busy}>{busy ? "Creating…" : role === "admin" ? "Send request" : "Create account"}</button>
               <p className="auth-switch">Already approved? <button type="button" onClick={() => switchMode("login")}>Sign in</button></p>
             </form>
           )}

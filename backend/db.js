@@ -128,6 +128,24 @@ if (settingsCount.count === 0) {
   db.prepare("INSERT INTO settings (id) VALUES (1)").run()
 }
 
+// ---- technician staff codes: the admin generates one per new technician (format AAUA/TECH/2026/001);
+// the technician signs up with it and is active at once. Each code works once.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS staff_codes (
+    code TEXT PRIMARY KEY,
+    role TEXT NOT NULL DEFAULT 'technician',
+    note TEXT,
+    created_by TEXT,
+    created_at TEXT DEFAULT (datetime('now')),
+    used_by TEXT,
+    used_at TEXT,
+    revoked INTEGER DEFAULT 0
+  )
+`)
+// ---- assignment: the admin assigns a technician (username) to a report or a work order ----
+try { db.exec("ALTER TABLE work_orders ADD COLUMN assigned_to TEXT") } catch (e) { /* exists */ }
+try { db.exec("ALTER TABLE reports ADD COLUMN assigned_to TEXT") } catch (e) { /* exists */ }
+
 // ---- messaging (PRD "Messaging"): one thread per report or work order ----
 // thread_type: 'report' | 'workorder'; thread_id: the report's or work order's id
 db.exec(`

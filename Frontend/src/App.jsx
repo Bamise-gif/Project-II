@@ -252,6 +252,11 @@ function App() {
       .catch(() => false)
   }
 
+  // the admin picked a technician for a work order (AssignSelect already saved it)
+  function setWorkOrderAssignee(id, technician) {
+    setWorkOrders((list) => list.map((w) => (w.id === id ? { ...w, assigned_to: technician } : w)))
+  }
+
   function completeWorkOrder(id, outcome) {
     return updateWorkOrder(id, "Done", outcome)
   }
@@ -339,6 +344,7 @@ function App() {
     addWorkOrder: addWorkOrder,
     completeWorkOrder: completeWorkOrder,
     updateWorkOrder: updateWorkOrder,
+    setWorkOrderAssignee: setWorkOrderAssignee,
     addReport: addReport,
     onNavigate: setCurrentSection,
     onOpenAsset: function(id) {

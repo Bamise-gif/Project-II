@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Wrench, AlertTriangle, CheckCircle2, Save, MessageSquare } from "lucide-react"
 import MessageThread from "./MessageThread"
+import AssignSelect from "./AssignSelect"
 
 // PRD "Technician page": work orders with asset, detail, priority, due date and status; the technician
 // changes the status and writes the outcome (existing update endpoint); the machine's own alert is shown.
@@ -18,7 +19,7 @@ function machineFor(order) {
   return fromDetail ? fromDetail[0] : ASSET_IDS[text] || null
 }
 
-function OrderCard({ order, machine, onSave, currentUser }) {
+function OrderCard({ order, machine, onSave, currentUser, onAssigned }) {
   const [talk, setTalk] = useState(false)
   const [status, setStatus] = useState(order.status || "Pending")
   const [outcome, setOutcome] = useState(order.outcome || "")
@@ -40,6 +41,7 @@ function OrderCard({ order, machine, onSave, currentUser }) {
             {machine && <span style={{ color: "#6B7280", fontSize: 12 }}>{machine.id}</span>}
             <span className={PRIORITY_PILL[order.priority] || "pill"}>{order.priority || "Medium"} priority</span>
             <span className={STATUS_PILL[order.status] || "pill"}>{order.status}</span>
+            <span style={{ marginLeft: 4 }}><AssignSelect type="workorder" id={order.id} value={order.assigned_to} currentUser={currentUser} compact onAssigned={onAssigned} /></span>
           </div>
           <p style={{ fontSize: 13, margin: "8px 0 4px", lineHeight: 1.5 }}>{order.detail}</p>
           <p style={{ fontSize: 12, color: "#6B7280", margin: 0 }}>
@@ -81,12 +83,14 @@ function OrderCard({ order, machine, onSave, currentUser }) {
   )
 }
 
-function TechnicianScreen({ workOrders, predictions, updateWorkOrder, currentUser }) {
-  const [show, setShow] = useState("open")
+function TechnicianScreen({ workOrders, predictions, updateWorkOrder, currentUser, setWorkOrderAssignee }) {
+  const mineAll = workOrders.filter((w) => w.status !== "Done" && w.assigned_to === currentUser?.username)
+  const [show, setShow] = useState(mineAll.length ? "mine" : "open")
   const byId = Object.fromEntries((predictions || []).map((p) => [p.id, p]))
   const open = workOrders.filter((w) => w.status !== "Done")
   const done = workOrders.filter((w) => w.status === "Done")
-  const list = show === "open" ? open : done
+  const mine = mineAll
+  const list = show === "mine" ? mine : show === "open" ? open : done
   const rank = { High: 0, Medium: 1, Low: 2 }
   const sorted = [...list].sort((a, b) => (rank[a.priority] ?? 1) - (rank[b.priority] ?? 1) || b.id - a.id)
 
@@ -97,17 +101,21 @@ function TechnicianScreen({ workOrders, predictions, updateWorkOrder, currentUse
         <p>{currentUser?.full_name ? `Hello ${currentUser.full_name.split(" ")[0]}. ` : ""}Update each job's status and record what you found and did.</p>
       </div>
       <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+        <button className={"btn btn-sm " + (show === "mine" ? "btn-primary" : "btn-secondary")} onClick={() => setShow("mine")}>
+          Assigned to me ({mine.length})
+        </button>
         <button className={"btn btn-sm " + (show === "open" ? "btn-primary" : "btn-secondary")} onClick={() => setShow("open")}>
-          <Wrench size={14} style={{ marginRight: 5 }} />Open ({open.length})
+          <Wrench size={14} style={{ marginRight: 5 }} />All open ({open.length})
         </button>
         <button className={"btn btn-sm " + (show === "done" ? "btn-primary" : "btn-secondary")} onClick={() => setShow("done")}>
           <CheckCircle2 size={14} style={{ marginRight: 5 }} />Done ({done.length})
         </button>
       </div>
-      {sorted.length === 0 && <div className="card" style={{ color: "#6B7280", fontSize: 13 }}>{show === "open" ? "No open work orders." : "Nothing closed yet."}</div>}
+      {sorted.length === 0 && <div className="card" style={{ color: "#6B7280", fontSize: 13 }}>{show === "mine" ? "Nothing is assigned to you right now. See All open." : show === "open" ? "No open work orders." : "Nothing closed yet."}</div>}
       {sorted.map((w) => {
         const id = machineFor(w)
-        return <OrderCard key={w.id + ":" + w.status + ":" + (w.outcome || "")} order={w} machine={id ? (byId[id] || { id, status: "Not monitored" }) : null} onSave={updateWorkOrder} currentUser={currentUser} />
+        return <OrderCard key={w.id + ":" + w.status + ":" + (w.outcome || "")} order={w} machine={id ? (byId[id] || { id, status: "Not monitored" }) : null} onSave={updateWorkOrder} currentUser={currentUser}
+          onAssigned={(t) => setWorkOrderAssignee && setWorkOrderAssignee(w.id, t)} />
       })}
     </div>
   )
