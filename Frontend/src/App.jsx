@@ -10,22 +10,109 @@ import AlertsScreen from "./components/AlertsScreen"
 import MaintenanceScreen from "./components/MaintenanceScreen"
 import ReportsScreen from "./components/ReportsScreen"
 import SettingsScreen from "./components/SettingsScreen"
+import GeneratorScreen from "./components/GeneratorScreen"
+import AssetScreen from "./components/AssetScreen"
+import LandingScreen from "./components/LandingScreen"
+import UsersScreen from "./components/UsersScreen"
+import TechnicianScreen from "./components/TechnicianScreen"
+import HelpDeskScreen from "./components/HelpDeskScreen"
+import { loadSession, saveSession, clearSession } from "./auth"
+
+// where each role lands after signing in (PRD: technicians on their work orders, everyone else on the dashboard)
+const HOME_SECTION = { technician: "workorders" }
 
 const equipmentMeta = [
-  { id: "FC-001", name: "Ceiling Fans", location: "NLT 450(A)", age_years: 11, days_since_maintenance: 60 },
+  { id: "FAN-001", name: "Ceiling Fans", location: "NLT 450(A)", age_years: 11, days_since_maintenance: 60 },
   { id: "GEN-001", name: "Main Generator", location: "Comp. Sci Annex", age_years: 14, days_since_maintenance: 45 },
   { id: "PUMP-001", name: "Water Pump", location: "Glass House", age_years: 9, days_since_maintenance: 30 },
   { id: "AC-001", name: "Server AC", location: "Comp. Sci Annex", age_years: 5, days_since_maintenance: 15 },
   { id: "LIFT-001", name: "Elevator", location: "Senate Building", age_years: 7, days_since_maintenance: 20 }
 ]
 
+const STATUS_LABEL = { healthy: "Healthy", attention: "Attention", critical: "Critical", starting: "Starting" }
+
+// PUMP-001, AC-001 and FAN-001 come from the asset model service (port 5001) through the backend.
+const MODEL_ASSETS = ["PUMP-001", "AC-001", "FAN-001"]
+
+// Shape a health response (generator or asset service, same shape) like the rows the existing screens draw.
+function generatorToPrediction(h, id = "GEN-001") {
+  const meta = equipmentMeta.find((e) => e.id === id)
+  const r = h.readings || {}
+  const engine = h.parts ? h.parts.engine : null
+  return {
+    ...meta,
+    status: STATUS_LABEL[h.status] || "Unknown",
+    healthScore: h.health_score,
+    failureRisk: engine ? Math.round(engine.fault_probability_30m * 100)
+      : (h.confidence !== null && h.confidence !== undefined && h.predicted_fault && h.predicted_fault !== "none" ? Math.round(h.confidence * 100) : 0),
+    predictedDays: h.remaining_life_days,
+    life: h.remaining_life,
+    classification: h.alert || h.predicted_fault,
+    reason: h.reason,
+    alert: h.alert,
+    // GEN-001 is labelled "Hybrid data" on its own page (simulated readings anchored to real data)
+    dataOrigin: id === "GEN-001" && h.data_origin === "simulated" ? "hybrid" : h.data_origin,
+    phase: h.phase,
+    demo: h.demo,
+    time: h.time,
+    temperature: r.coolant_c ?? r.motor_temp_c ?? r.supply_c ?? null,
+    current_draw: r.current_a ?? r.comp_current_a ?? null,
+    vibration: r.vibration_mms ?? r.vib_1x_mms ?? null
+  }
+}
+
 function App() {
-  const [currentUser, setCurrentUser] = useState({ username: "admin", role: "admin" })
-  const [currentSection, setCurrentSection] = useState("dashboard")
+  const [currentUser, setCurrentUser] = useState(() => loadSession())   // remembered until logout
+  const [authView, setAuthView] = useState("landing")
+  const [currentSection, setCurrentSection] = useState(() => HOME_SECTION[loadSession()?.role] || "dashboard")
+
+  // a remembered session is checked with the backend: expired or disabled accounts are signed out
+  useEffect(() => {
+    if (!currentUser) return
+    fetch("http://localhost:3000/api/me")
+      .then((r) => {
+        if (r.status === 401) { clearSession(); setCurrentUser(null); setAuthView("login") }
+        // only replace the user when something changed, so the data polling below is not restarted
+        else if (r.ok) r.json().then((me) => setCurrentUser((u) => {
+          if (!u) return u
+          const merged = { ...u, ...me }
+          return JSON.stringify(merged) === JSON.stringify(u) ? u : merged
+        }))
+      })
+      .catch(() => { /* backend down: keep the session, screens show their own errors */ })
+  }, [currentUser?.token])   // eslint-disable-line react-hooks/exhaustive-deps
+
+  function signIn(user) {
+    saveSession(user)
+    setCurrentUser(user)
+    setCurrentSection(HOME_SECTION[user.role] || "dashboard")
+  }
+
+  function signOut() {
+    clearSession()
+    setCurrentUser(null)
+    setViewAs(null)
+    setAuthView("landing")
+  }
+
+  // Admin preview: "View as" another role to check its screens and menu with one login. Only the screens
+  // change: the backend still sees the admin's own login, so permissions do not change.
+  const [viewAs, setViewAsState] = useState(() => { try { return window.localStorage.getItem("aaua_view_as") || null } catch { return null } })
+  function setViewAs(role) {
+    const value = role && role !== "admin" ? role : null
+    setViewAsState(value)
+    try { value ? window.localStorage.setItem("aaua_view_as", value) : window.localStorage.removeItem("aaua_view_as") } catch { /* ignore */ }
+    setCurrentSection(HOME_SECTION[value] || "dashboard")
+  }
   const [selectedEquipment, setSelectedEquipment] = useState(null)
   const [workOrders, setWorkOrders] = useState([])
   const [reports, setReports] = useState([])
-  const [predictions, setPredictions] = useState([])
+  const [assetHealth, setAssetHealth] = useState({})
+  const [assetErrors, setAssetErrors] = useState({})
+  const [selectedAssetId, setSelectedAssetId] = useState(null)
+  const [generatorHealth, setGeneratorHealth] = useState(null)
+  const [generatorError, setGeneratorError] = useState(null)
+  const [workOrderPrefill, setWorkOrderPrefill] = useState(null)
   const [sensorReadings, setSensorReadings] = useState([])
   const [equipmentList, setEquipmentList] = useState(equipmentMeta)
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => window.innerWidth >= 1000)
@@ -42,10 +129,11 @@ function App() {
   }, [theme, isDarkMode])
 
   useEffect(() => {
-    if (!currentUser) return
+    if (!currentUser || currentUser.role === "student") return   // students do not see work orders
     fetch("http://localhost:3000/api/workorders")
       .then((r) => r.json())
-      .then(setWorkOrders)
+      .then((d) => setWorkOrders(Array.isArray(d) ? d : []))   // students are not allowed to see work orders
+      .catch(() => setWorkOrders([]))
   }, [currentUser])
 
   useEffect(() => {
@@ -80,46 +168,62 @@ function App() {
     return () => clearInterval(interval)
   }, [currentUser])
 
+  // GEN-001 is the only monitored asset in this release (PRD scope). Its health comes from the
+  // generator model service through the backend, polled about once per second.
   useEffect(() => {
     if (!currentUser) return
-    if (sensorReadings.length === 0) return
-    const list = equipmentMeta.map((eq) => {
-      const reading = sensorReadings.find((r) => r.equipment_id === eq.id)
-      return {
-        ...eq,
-        temperature: reading ? reading.temperature : 0,
-        vibration: reading ? reading.vibration : 0,
-        current_draw: reading ? reading.current_draw : 0
-      }
-    })
-    if (list[0].temperature === 0) return
-    Promise.all(
-      list.map((e) =>
-        fetch("http://localhost:3000/api/predict", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(e)
-        }).then((r) => r.json())
-      )
-    ).then((results) => {
-      const merged = list.map((e, i) => {
-        const r = results[i]
-        let status = "Healthy"
-        if (r.classification === "Emergency Fault") status = "Critical"
-        else if (r.classification === "Routine Anomaly") status = "Attention"
-        else if (r.classification === "Long-term RUL Warning") status = "Attention"
-        return {
-          ...e,
-          healthScore: Math.max(10, Math.round(100 - r.emergency_fault_probability)),
-          failureRisk: r.emergency_fault_probability,
-          predictedDays: r.predicted_days_until_failure,
-          classification: r.classification,
-          status
-        }
+    let cancelled = false
+    function loadGenerator() {
+      fetch("http://localhost:3000/api/generator/health")
+        .then((r) => r.json().then((body) => ({ ok: r.ok, body })))
+        .then(({ ok, body }) => {
+          if (cancelled) return
+          if (!ok) {
+            setGeneratorError(body.error || "Generator model service unavailable")
+            return
+          }
+          setGeneratorError(null)
+          setGeneratorHealth(body)
+        })
+        .catch(() => { if (!cancelled) setGeneratorError("Backend on port 3000 is not reachable") })
+    }
+    loadGenerator()
+    const interval = setInterval(loadGenerator, 1000)
+    return () => { cancelled = true; clearInterval(interval) }
+  }, [currentUser])
+
+  useEffect(() => {
+    if (!currentUser) return
+    let cancelled = false
+    function loadAssets() {
+      // GEN-001 is asked too: it answers only when real (live) readings have been uploaded and switched on
+      ;[...MODEL_ASSETS, "GEN-001"].forEach((id) => {
+        fetch(`http://localhost:3000/api/assets/${id}/health`)
+          .then((r) => r.json().then((body) => ({ ok: r.ok, body })))
+          .then(({ ok, body }) => {
+            if (cancelled) return
+            if (id === "GEN-001") {
+              setAssetHealth((a) => { if (ok && body.mode === "live") return { ...a, [id]: body }; const { [id]: _drop, ...rest } = a; return rest })
+              return
+            }
+            setAssetErrors((e) => ({ ...e, [id]: ok ? null : (body.error || "Asset model service unavailable") }))
+            if (ok) setAssetHealth((a) => ({ ...a, [id]: body }))
+          })
+          .catch(() => { if (!cancelled) setAssetErrors((e) => ({ ...e, [id]: "Backend on port 3000 is not reachable" })) })
       })
-      setPredictions(merged)
-    })
-  }, [sensorReadings])
+    }
+    loadAssets()
+    const interval = setInterval(loadAssets, 1000)
+    return () => { cancelled = true; clearInterval(interval) }
+  }, [currentUser])
+
+  // one row per monitored asset, same shape for the generator and the other assets
+  const genLive = assetHealth["GEN-001"] && assetHealth["GEN-001"].mode === "live"
+  const predictions = [
+    genLive ? generatorToPrediction(assetHealth["GEN-001"], "GEN-001")
+      : (generatorHealth ? generatorToPrediction(generatorHealth, "GEN-001") : null),
+    ...MODEL_ASSETS.map((id) => (assetHealth[id] ? generatorToPrediction(assetHealth[id], id) : null))
+  ].filter(Boolean)
 
   function addWorkOrder(newOrder) {
     fetch("http://localhost:3000/api/workorders", {
@@ -133,14 +237,23 @@ function App() {
       })
   }
 
-  function completeWorkOrder(id, outcome) {
-    fetch("http://localhost:3000/api/workorders/" + id, {
+  // change a work order's status and outcome; resolves true when the backend accepted it
+  function updateWorkOrder(id, status, outcome) {
+    return fetch("http://localhost:3000/api/workorders/" + id, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status: "Done", outcome: outcome })
-    }).then(() => {
-      setWorkOrders(workOrders.map((w) => w.id === id ? { ...w, status: "Done", outcome: outcome } : w))
+      body: JSON.stringify({ status, outcome })
     })
+      .then((r) => {
+        if (!r.ok) return false
+        setWorkOrders((list) => list.map((w) => w.id === id ? { ...w, status, outcome } : w))
+        return true
+      })
+      .catch(() => false)
+  }
+
+  function completeWorkOrder(id, outcome) {
+    return updateWorkOrder(id, "Done", outcome)
   }
 
   function addReport(newReport) {
@@ -155,22 +268,83 @@ function App() {
       })
   }
 
+  // the user the screens are drawn for: the admin's chosen preview role, or the real user
+  const viewUser = currentUser && currentUser.role === "admin" && viewAs
+    ? { ...currentUser, role: viewAs, previewOf: "admin" }
+    : currentUser
+
+  const notifications = []
+  if (generatorHealth) {
+    const status = String(generatorHealth.status || "healthy").toLowerCase()
+    const alertName = typeof generatorHealth.alert === "string" ? generatorHealth.alert : generatorHealth.predicted_fault
+    const hasCampusUpdate = Boolean(generatorHealth.anomaly || generatorHealth.alert || status === "critical" || status === "attention")
+    if (hasCampusUpdate) {
+      notifications.push({
+        id: `generator-${alertName && alertName !== "none" ? alertName : status}-${status}`,
+        title: status === "critical" ? "Generator needs attention now" : "Generator health update",
+        message: viewUser?.role === "student"
+          ? "Facilities is reviewing a generator reading. No action is needed from students."
+          : generatorHealth.reason || "Review the latest generator reading.",
+        time: generatorHealth.result_time || generatorHealth.time,
+        kind: status === "critical" ? "critical" : "attention",
+        audience: viewUser?.role === "student" ? ["student"] : ["admin", "manager", "technician", "executive"]
+      })
+    }
+  }
+  if (["admin", "manager", "technician"].includes(viewUser?.role)) {
+    workOrders.filter((order) => String(order.status).toLowerCase() !== "done").slice(0, 4).forEach((order) => {
+      notifications.push({
+        id: `work-order-${order.id}`,
+        title: "Maintenance work is still open",
+        message: `${order.asset || "Equipment"}: ${order.detail || order.task || "Review work order"}`,
+        time: order.created_at,
+        kind: "work",
+        audience: ["admin", "manager", "technician"]
+      })
+    })
+  }
+
   if (!currentUser) {
-    return <LoginScreen onLogin={(user) => {
-      setCurrentUser(user)
-      setCurrentSection("dashboard")
-    }} />
+    if (authView === "landing") {
+      return <LandingScreen onSignIn={() => setAuthView("login")} onStudentSignUp={() => setAuthView("student-signup")} />
+    }
+    return <LoginScreen
+      initialMode={authView === "student-signup" ? "signup" : "login"}
+      onBack={() => setAuthView("landing")}
+      onLogin={signIn}
+    />
    }
+  // All five assets for the dashboard table. Only GEN-001 has a trained model in this release;
+  // the others are listed honestly as not monitored instead of showing invented health numbers.
+  const hasModel = (eqId) => eqId === "GEN-001" || MODEL_ASSETS.includes(eqId)
+  const equipmentStatus = equipmentMeta.map((eq) =>
+    predictions.find((p) => p.id === eq.id) ||
+    (hasModel(eq.id)
+      // a machine with a model whose first answer has not arrived yet (or whose service is down)
+      ? { ...eq, status: "Loading", healthScore: null, predictedDays: null, monitored: false,
+          reason: (eq.id === "GEN-001" ? generatorError : assetErrors[eq.id]) || "Waiting for the model service" }
+      : { ...eq, status: "Not monitored", healthScore: null, predictedDays: null, monitored: false, reason: "No model for this equipment yet" })
+  )
+
   const sharedProps = {
+    currentUser: viewUser,
     predictions: predictions,
+    equipmentStatus: equipmentStatus,
+    generatorHealth: generatorHealth,
+    generatorError: generatorError,
     workOrders: workOrders,
     reports: reports,
     equipmentList: equipmentList,
     sensorReadings: sensorReadings,
     addWorkOrder: addWorkOrder,
     completeWorkOrder: completeWorkOrder,
+    updateWorkOrder: updateWorkOrder,
     addReport: addReport,
     onNavigate: setCurrentSection,
+    onOpenAsset: function(id) {
+      if (id === "GEN-001") { setCurrentSection("generator"); return }
+      if (MODEL_ASSETS.includes(id)) { setSelectedAssetId(id); setCurrentSection("asset") }
+    },
     onViewEquipment: function(eq) {
       setSelectedEquipment(eq)
       setCurrentSection("equipment")
@@ -183,9 +357,25 @@ function App() {
     if (currentSection === "monitoring") return <LiveMonitoringScreen {...sharedProps} />
     if (currentSection === "predictions") return <PredictionsScreen {...sharedProps} />
     if (currentSection === "alerts") return <AlertsScreen {...sharedProps} />
-    if (currentSection === "maintenance") return <MaintenanceScreen {...sharedProps} />
+    if (currentSection === "maintenance") return <MaintenanceScreen {...sharedProps} key={workOrderPrefill ? workOrderPrefill.id : "none"} prefill={workOrderPrefill} />
+    if (currentSection === "generator" && genLive) return (
+      <AssetScreen {...sharedProps} key="GEN-001-live" assetId="GEN-001" assetHealth={assetHealth["GEN-001"]} assetError={null}
+        onCreateWorkOrder={(p) => { setWorkOrderPrefill({ ...p, id: Date.now() }); setCurrentSection("maintenance") }} />
+    )
+    if (currentSection === "generator") return (
+      <GeneratorScreen {...sharedProps}
+        onCreateWorkOrder={(p) => { setWorkOrderPrefill({ ...p, id: Date.now() }); setCurrentSection("maintenance") }} />
+    )
+    if (currentSection === "asset" && selectedAssetId) return (
+      <AssetScreen {...sharedProps} key={selectedAssetId} assetId={selectedAssetId}
+        assetHealth={assetHealth[selectedAssetId]} assetError={assetErrors[selectedAssetId]}
+        onCreateWorkOrder={(p) => { setWorkOrderPrefill({ ...p, id: Date.now() }); setCurrentSection("maintenance") }} />
+    )
+    if (currentSection === "users" && viewUser.role === "admin") return <UsersScreen {...sharedProps} />
+    if (currentSection === "workorders") return <TechnicianScreen {...sharedProps} />
+    if (currentSection === "helpdesk") return <HelpDeskScreen {...sharedProps} />
     if (currentSection === "reports") return <ReportsScreen {...sharedProps} />
-    if (currentSection === "settings") return <SettingsScreen {...sharedProps} currentUser={currentUser} />
+    if (currentSection === "settings") return <SettingsScreen {...sharedProps} currentUser={viewUser} />
     return <DashboardScreen {...sharedProps} />
   }
 
@@ -200,7 +390,7 @@ function App() {
     { key: "settings", icon: "⚙️", label: "Settings", roles: ["manager", "executive", "admin"] }
   ]
 
-  const navItems = allNavItems.filter((item) => item.roles.includes(currentUser.role))
+  const navItems = allNavItems.filter((item) => item.roles.includes(viewUser.role))
 
   function navigate(key) {
     setCurrentSection(key)
@@ -210,21 +400,31 @@ function App() {
     <div className={"app-shell" + (isSidebarOpen ? " sidebar-open" : "")}>
       <Sidebar
         currentSection={currentSection}
-        currentUser={currentUser}
+        currentUser={viewUser}
         onNavigate={navigate}
-        onLogout={() => setCurrentUser(null)}
+        onLogout={signOut}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
       />
       <div className="main-area">
         <Header
           currentScreen={currentSection}
-          currentUser={currentUser}
+          currentUser={viewUser}
+          realRole={currentUser.role}
+          viewAs={viewAs || "admin"}
+          onViewAs={setViewAs}
+          notifications={notifications}
           onMenuOpen={() => setIsSidebarOpen((previous) => !previous)}
           theme={theme}
           onThemeToggle={() => setTheme((previous) => previous === "dark" ? "light" : "dark")}
         />
         <div className="content">
+          {viewUser.previewOf && (
+            <div className="preview-banner">
+              <span>Previewing the <b>{viewUser.role}</b> view as admin. Data and permissions are still the admin's.</span>
+              <button onClick={() => setViewAs(null)}>Back to admin view</button>
+            </div>
+          )}
           {renderSection()}
         </div>
       </div>

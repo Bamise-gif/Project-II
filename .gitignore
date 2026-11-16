@@ -29,3 +29,19 @@ Frontend/dist/
 # OS files
 .DS_Store
 Thumbs.db
+
+# ---- added when version control was set up (Nov 2026) ----
+# large generated data (rebuilt by the ml/ scripts; see README "Rebuild the GEN-001 models")
+data/processed/*.pkl
+data/processed/*.gz
+data/external/*.csv
+# replays scored at build time by ml/asset_pipeline.py
+ml/models/*/replay.pkl
+# stray empty database in the project root (the real one is backend/campuspulse.db)
+/campuspulse.db
+# root build output
+/dist/
+# Python virtual environments, editor and log files
+.venv/
+venv/
+*.log

@@ -1,13 +1,14 @@
 import { useState } from "react"
 import { Wrench, CheckCircle2, Hourglass, AlertTriangle, AlertOctagon, Info, XCircle } from "lucide-react"
 
-function MaintenanceScreen({ workOrders, completeWorkOrder, equipmentList, addWorkOrder }) {
-  const [activeTab, setActiveTab] = useState("tasks")
-  const [equipmentSelect, setEquipmentSelect] = useState("")
-  const [taskSelect, setTaskSelect] = useState("")
-  const [priority, setPriority] = useState("")
+// prefill (optional): { asset, task, priority, description } from the generator page
+function MaintenanceScreen({ workOrders, completeWorkOrder, equipmentList, addWorkOrder, prefill }) {
+  const [activeTab, setActiveTab] = useState(prefill ? "schedule" : "tasks")
+  const [equipmentSelect, setEquipmentSelect] = useState(prefill ? prefill.asset : "")
+  const [taskSelect, setTaskSelect] = useState(prefill ? prefill.task : "")
+  const [priority, setPriority] = useState(prefill ? prefill.priority : "")
   const [dueDate, setDueDate] = useState("")
-  const [description, setDescription] = useState("")
+  const [description, setDescription] = useState(prefill ? prefill.description : "")
 
   const total = workOrders.length
   const completed = workOrders.filter((w) => w.status === "Done").length
@@ -202,6 +203,9 @@ function MaintenanceScreen({ workOrders, completeWorkOrder, equipmentList, addWo
                 <option>Gas Level Check</option>
                 <option>Safety Inspection</option>
                 <option>General Maintenance</option>
+                {prefill && !["Filter Cleaning", "Oil Change", "Bearing Inspection", "Gas Level Check", "Safety Inspection", "General Maintenance"].includes(prefill.task) && (
+                  <option>{prefill.task}</option>
+                )}
               </select>
             </div>
             <div className="field">

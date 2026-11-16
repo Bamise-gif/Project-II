@@ -2,7 +2,7 @@ const Database = require("better-sqlite3")
 const fs = require("fs")
 const path = require("path")
 
-const db = new Database("campuspulse.db")
+const db = new Database(require("path").join(__dirname, "campuspulse.db"))  // fixed path: works from any folder
 
 // Map CSV asset_id (1-5) to our equipment IDs
 const equipmentMap = {

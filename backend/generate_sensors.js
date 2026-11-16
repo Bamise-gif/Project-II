@@ -1,5 +1,5 @@
 const Database = require("better-sqlite3")
-const db = new Database("campuspulse.db")
+const db = new Database(require("path").join(__dirname, "campuspulse.db"))  // fixed path: works from any folder
 
 const equipment = [
   { id: "AC-001", name: "Server AC", baseTemp: 28, baseVib: 1.2, baseCurrent: 3.2, degrading: false },

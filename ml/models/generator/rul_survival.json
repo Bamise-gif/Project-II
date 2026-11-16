@@ -1,0 +1,104 @@
+{
+  "method": "survival range from past alerts of the same fault + shutdown headroom rule",
+  "data": "SIMULATED fleet (ml/simulate_generator.py); 32 training generators, 8 test generators",
+  "alert_to_shutdown_days": {
+    "avr_voltage": [
+      3.95,
+      6.11,
+      6.89,
+      7.24,
+      7.56,
+      9.06,
+      11.36
+    ],
+    "charging_alternator": [
+      2.62,
+      4.16,
+      5.78,
+      5.96,
+      6.89,
+      8.41,
+      9.18,
+      10.0,
+      10.55,
+      10.9,
+      11.93,
+      13.64,
+      17.45
+    ],
+    "cooling_system": [
+      4.97,
+      6.86,
+      8.7,
+      9.49,
+      11.39,
+      12.27,
+      13.17,
+      13.65,
+      13.96,
+      16.92
+    ],
+    "fuel_system": [
+      2.06,
+      4.93,
+      6.92,
+      9.16,
+      10.26,
+      10.67,
+      11.59,
+      11.7,
+      15.73,
+      20.89
+    ],
+    "lubrication": [
+      8.11,
+      14.03,
+      16.11,
+      17.63,
+      18.03,
+      20.47,
+      22.05,
+      27.69,
+      29.57
+    ]
+  },
+  "headroom_imminent": 0.25,
+  "evaluation_unseen_generators": {
+    "test_alert_readings": 6291,
+    "test_alert_episodes": 13,
+    "shutdown_after_cautious_date": 0.85,
+    "typical_mean_error_days": 3.71,
+    "headroom_rule": {
+      "share_of_last_3_days_flagged": 0.424,
+      "flags_that_were_within_3_days": 0.813,
+      "flags_that_were_within_7_days": 0.999
+    },
+    "by_true_days_left": {
+      "0-3": {
+        "readings": 1646,
+        "cautious_shown_mean": 0.9,
+        "typical_mean": 4.6,
+        "shutdown_after_cautious_date": 0.8
+      },
+      "3-7": {
+        "readings": 2292,
+        "cautious_shown_mean": 2.5,
+        "typical_mean": 6.1,
+        "shutdown_after_cautious_date": 0.87
+      },
+      "7-14": {
+        "readings": 2044,
+        "cautious_shown_mean": 4.1,
+        "typical_mean": 7.5,
+        "shutdown_after_cautious_date": 0.85
+      },
+      "14-99": {
+        "readings": 309,
+        "cautious_shown_mean": 3.2,
+        "typical_mean": 7.5,
+        "shutdown_after_cautious_date": 1.0
+      }
+    }
+  },
+  "earlier_versions": "v1/v2 regression models were tested and rejected: see docstring"
+}

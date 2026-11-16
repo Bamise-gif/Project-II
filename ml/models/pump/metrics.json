@@ -1,0 +1,752 @@
+{
+  "asset": {
+    "id": "PUMP-001",
+    "name": "Water Pump",
+    "location": "Glass House",
+    "model": "Atlas centrifugal pump, 3-phase (about 7.5 kW class)"
+  },
+  "data_origin": "hybrid",
+  "origin_note": "Simulated pump readings anchored to the real university Water Pump Dataset (Zenodo 13808085): run lengths, start times, motor current, vibration and temperature levels",
+  "signals": {
+    "flow_m3h": {
+      "label": "Flow",
+      "unit": "m\u00b3/h"
+    },
+    "discharge_bar": {
+      "label": "Discharge pressure",
+      "unit": "bar"
+    },
+    "current_a": {
+      "label": "Motor current",
+      "unit": "A"
+    },
+    "motor_temp_c": {
+      "label": "Motor temperature",
+      "unit": "\u00b0C"
+    },
+    "vibration_mms": {
+      "label": "Vibration",
+      "unit": "mm/s"
+    }
+  },
+  "parts": {
+    "motor": {
+      "label": "Motor",
+      "signals": [
+        "current_a",
+        "motor_temp_c"
+      ]
+    },
+    "bearings": {
+      "label": "Bearings",
+      "signals": [
+        "vibration_mms"
+      ]
+    },
+    "impeller": {
+      "label": "Impeller",
+      "signals": [
+        "flow_m3h"
+      ]
+    },
+    "seal": {
+      "label": "Seal",
+      "signals": [
+        "discharge_bar"
+      ]
+    }
+  },
+  "conditions": [
+    "tank_level",
+    "ambient_c",
+    "minutes_running"
+  ],
+  "split": {
+    "train": [
+      "PUMP-SIM-05",
+      "PUMP-SIM-06",
+      "PUMP-SIM-07",
+      "PUMP-SIM-08",
+      "PUMP-SIM-09",
+      "PUMP-SIM-12",
+      "PUMP-SIM-13",
+      "PUMP-SIM-14",
+      "PUMP-SIM-15",
+      "PUMP-SIM-16",
+      "PUMP-SIM-19",
+      "PUMP-SIM-21",
+      "PUMP-SIM-25",
+      "PUMP-SIM-29",
+      "PUMP-SIM-31",
+      "PUMP-SIM-32",
+      "PUMP-SIM-33",
+      "PUMP-SIM-35",
+      "PUMP-SIM-36",
+      "PUMP-SIM-39"
+    ],
+    "calibration": [
+      "PUMP-SIM-00",
+      "PUMP-SIM-10",
+      "PUMP-SIM-17",
+      "PUMP-SIM-20",
+      "PUMP-SIM-22",
+      "PUMP-SIM-26",
+      "PUMP-SIM-28",
+      "PUMP-SIM-30",
+      "PUMP-SIM-37",
+      "PUMP-SIM-38"
+    ],
+    "test": [
+      "PUMP-SIM-01",
+      "PUMP-SIM-02",
+      "PUMP-SIM-03",
+      "PUMP-SIM-04",
+      "PUMP-SIM-11",
+      "PUMP-SIM-18",
+      "PUMP-SIM-23",
+      "PUMP-SIM-24",
+      "PUMP-SIM-27",
+      "PUMP-SIM-34"
+    ]
+  },
+  "limits": {
+    "flow_m3h": {
+      "amber": 0.954,
+      "red": 1.908
+    },
+    "discharge_bar": {
+      "amber": 0.624,
+      "red": 1.249
+    },
+    "current_a": {
+      "amber": 0.585,
+      "red": 1.171
+    },
+    "motor_temp_c": {
+      "amber": 1.42,
+      "red": 2.841
+    },
+    "vibration_mms": {
+      "amber": 0.871,
+      "red": 1.742
+    }
+  },
+  "evaluation_test_units": {
+    "test_readings": 24393,
+    "healthy_readings": 14619,
+    "healthy_wrongly_flagged_pct": 0.0,
+    "healthy_any_part_not_green_pct": 2.73,
+    "false_alerts_per_1000_h": 0.0,
+    "fault_episodes": 84,
+    "caught_right_type": "80/84",
+    "caught_any_alert": "80/84",
+    "median_warning_days": 16.8,
+    "classifier_macro_f1": 0.848,
+    "episodes": [
+      {
+        "unit": "PUMP-SIM-01",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 1.25
+      },
+      {
+        "unit": "PUMP-SIM-01",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.0
+      },
+      {
+        "unit": "PUMP-SIM-01",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 1.43
+      },
+      {
+        "unit": "PUMP-SIM-01",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 25.21
+      },
+      {
+        "unit": "PUMP-SIM-01",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 2.01
+      },
+      {
+        "unit": "PUMP-SIM-01",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.9
+      },
+      {
+        "unit": "PUMP-SIM-01",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 32.12
+      },
+      {
+        "unit": "PUMP-SIM-01",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 49.29
+      },
+      {
+        "unit": "PUMP-SIM-01",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 2.13
+      },
+      {
+        "unit": "PUMP-SIM-01",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.21
+      },
+      {
+        "unit": "PUMP-SIM-02",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 18.24
+      },
+      {
+        "unit": "PUMP-SIM-02",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 40.55
+      },
+      {
+        "unit": "PUMP-SIM-02",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 7.29
+      },
+      {
+        "unit": "PUMP-SIM-02",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 17.26
+      },
+      {
+        "unit": "PUMP-SIM-02",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 45.98
+      },
+      {
+        "unit": "PUMP-SIM-02",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 4.46
+      },
+      {
+        "unit": "PUMP-SIM-02",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 18.38
+      },
+      {
+        "unit": "PUMP-SIM-03",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 32.62
+      },
+      {
+        "unit": "PUMP-SIM-03",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.85
+      },
+      {
+        "unit": "PUMP-SIM-03",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 16.34
+      },
+      {
+        "unit": "PUMP-SIM-03",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 6.33
+      },
+      {
+        "unit": "PUMP-SIM-03",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 15.1
+      },
+      {
+        "unit": "PUMP-SIM-03",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.93
+      },
+      {
+        "unit": "PUMP-SIM-03",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 21.65
+      },
+      {
+        "unit": "PUMP-SIM-03",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 19.44
+      },
+      {
+        "unit": "PUMP-SIM-04",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 26.22
+      },
+      {
+        "unit": "PUMP-SIM-04",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 12.75
+      },
+      {
+        "unit": "PUMP-SIM-04",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 34.87
+      },
+      {
+        "unit": "PUMP-SIM-04",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 37.6
+      },
+      {
+        "unit": "PUMP-SIM-04",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 7.57
+      },
+      {
+        "unit": "PUMP-SIM-04",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 19.45
+      },
+      {
+        "unit": "PUMP-SIM-04",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.33
+      },
+      {
+        "unit": "PUMP-SIM-04",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 1.54
+      },
+      {
+        "unit": "PUMP-SIM-04",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.24
+      },
+      {
+        "unit": "PUMP-SIM-04",
+        "fault": "seal_leak",
+        "caught_right_type": false,
+        "caught_any_alert": false,
+        "warning_days": NaN
+      },
+      {
+        "unit": "PUMP-SIM-11",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 7.9
+      },
+      {
+        "unit": "PUMP-SIM-11",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 49.17
+      },
+      {
+        "unit": "PUMP-SIM-11",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 13.17
+      },
+      {
+        "unit": "PUMP-SIM-11",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 59.22
+      },
+      {
+        "unit": "PUMP-SIM-11",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 25.12
+      },
+      {
+        "unit": "PUMP-SIM-11",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 22.51
+      },
+      {
+        "unit": "PUMP-SIM-11",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 8.95
+      },
+      {
+        "unit": "PUMP-SIM-11",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 1.13
+      },
+      {
+        "unit": "PUMP-SIM-18",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 15.28
+      },
+      {
+        "unit": "PUMP-SIM-18",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.76
+      },
+      {
+        "unit": "PUMP-SIM-18",
+        "fault": "dry_running",
+        "caught_right_type": false,
+        "caught_any_alert": false,
+        "warning_days": NaN
+      },
+      {
+        "unit": "PUMP-SIM-18",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 1.27
+      },
+      {
+        "unit": "PUMP-SIM-18",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 56.3
+      },
+      {
+        "unit": "PUMP-SIM-18",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 6.21
+      },
+      {
+        "unit": "PUMP-SIM-18",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 10.2
+      },
+      {
+        "unit": "PUMP-SIM-18",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.17
+      },
+      {
+        "unit": "PUMP-SIM-23",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 23.96
+      },
+      {
+        "unit": "PUMP-SIM-23",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 31.78
+      },
+      {
+        "unit": "PUMP-SIM-23",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 20.3
+      },
+      {
+        "unit": "PUMP-SIM-23",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.53
+      },
+      {
+        "unit": "PUMP-SIM-23",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 31.26
+      },
+      {
+        "unit": "PUMP-SIM-23",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 20.9
+      },
+      {
+        "unit": "PUMP-SIM-23",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.0
+      },
+      {
+        "unit": "PUMP-SIM-23",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 11.56
+      },
+      {
+        "unit": "PUMP-SIM-24",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 17.94
+      },
+      {
+        "unit": "PUMP-SIM-24",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 8.18
+      },
+      {
+        "unit": "PUMP-SIM-24",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 13.27
+      },
+      {
+        "unit": "PUMP-SIM-24",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 18.3
+      },
+      {
+        "unit": "PUMP-SIM-24",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 24.35
+      },
+      {
+        "unit": "PUMP-SIM-24",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 26.26
+      },
+      {
+        "unit": "PUMP-SIM-24",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.8
+      },
+      {
+        "unit": "PUMP-SIM-24",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 57.01
+      },
+      {
+        "unit": "PUMP-SIM-27",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 25.36
+      },
+      {
+        "unit": "PUMP-SIM-27",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 2.26
+      },
+      {
+        "unit": "PUMP-SIM-27",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 27.17
+      },
+      {
+        "unit": "PUMP-SIM-27",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 1.83
+      },
+      {
+        "unit": "PUMP-SIM-27",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 17.8
+      },
+      {
+        "unit": "PUMP-SIM-27",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 15.29
+      },
+      {
+        "unit": "PUMP-SIM-27",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.0
+      },
+      {
+        "unit": "PUMP-SIM-27",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 26.43
+      },
+      {
+        "unit": "PUMP-SIM-27",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.29
+      },
+      {
+        "unit": "PUMP-SIM-27",
+        "fault": "impeller_blockage",
+        "caught_right_type": false,
+        "caught_any_alert": false,
+        "warning_days": NaN
+      },
+      {
+        "unit": "PUMP-SIM-34",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 23.22
+      },
+      {
+        "unit": "PUMP-SIM-34",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 27.84
+      },
+      {
+        "unit": "PUMP-SIM-34",
+        "fault": "dry_running",
+        "caught_right_type": false,
+        "caught_any_alert": false,
+        "warning_days": NaN
+      },
+      {
+        "unit": "PUMP-SIM-34",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 26.16
+      },
+      {
+        "unit": "PUMP-SIM-34",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 50.31
+      },
+      {
+        "unit": "PUMP-SIM-34",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 18.78
+      },
+      {
+        "unit": "PUMP-SIM-34",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 19.99
+      }
+    ],
+    "twin_mean_error": {
+      "flow_m3h": 0.491,
+      "discharge_bar": 0.084,
+      "current_a": 0.195,
+      "motor_temp_c": 0.468,
+      "vibration_mms": 0.056
+    },
+    "remaining_life_shutdown_after_cautious_pct": 84.8,
+    "replay_unit": "PUMP-SIM-01",
+    "demo_first_alert_reading": {
+      "bearing_wear": 19,
+      "impeller_blockage": 25,
+      "seal_leak": 21,
+      "dry_running": 19
+    }
+  },
+  "seconds": 53
+}

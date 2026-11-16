@@ -1,0 +1,72 @@
+{
+  "asset": "GEN-001 (Mikano SP-20 class)",
+  "data": "SIMULATED fleet (ml/simulate_generator.py), physics anchored to the SP-20 datasheet, DSE alarm limits and the real Marine Engine Fault dataset; NOT readings from the university generator",
+  "test_set": "8 held-out generators never used for training, tuning or calibration: [np.str_('SIM-00'), np.str_('SIM-01'), np.str_('SIM-02'), np.str_('SIM-09'), np.str_('SIM-11'), np.str_('SIM-17'), np.str_('SIM-21'), np.str_('SIM-28')]",
+  "anomaly_per_reading": {
+    "Baseline: Isolation Forest": {
+      "precision": 0.453,
+      "recall": 0.015,
+      "f1": 0.029,
+      "confusion": {
+        "healthy_ok": 125629,
+        "false_alarm": 116,
+        "missed_fault": 6227,
+        "fault_caught": 96
+      }
+    },
+    "Our model: digital twin + classifier": {
+      "precision": 0.974,
+      "recall": 0.978,
+      "f1": 0.976,
+      "confusion": {
+        "healthy_ok": 125579,
+        "false_alarm": 166,
+        "missed_fault": 141,
+        "fault_caught": 6182
+      }
+    }
+  },
+  "anomaly_per_episode": {
+    "Baseline: Isolation Forest": {
+      "faults_caught": "5/13",
+      "median_warning_hours": 193.3,
+      "median_warning_days": 8.1,
+      "false_alerts_per_1000_running_hours": 1.15
+    },
+    "Our model: digital twin + classifier": {
+      "faults_caught": "13/13",
+      "median_warning_hours": 297.2,
+      "median_warning_days": 12.4,
+      "false_alerts_per_1000_running_hours": 0.86
+    }
+  },
+  "remaining_life_hours": {
+    "readings_with_alert": 6291,
+    "baseline_always_training_median": {
+      "mae_hours": 123.8,
+      "rmse_hours": 144.0
+    },
+    "our_model_survival_typical": {
+      "mae_hours": 89.0,
+      "rmse_hours": 110.9
+    },
+    "our_cautious_date_held_pct": 75.8,
+    "note": "RUL is calendar hours until the controller shutdown; the generator only runs during outages"
+  },
+  "baseline_details": {
+    "model": "IsolationForest(n_estimators=200)",
+    "features": [
+      "coolant_c",
+      "oil_bar",
+      "battery_v",
+      "freq_hz",
+      "v_avg",
+      "load_frac",
+      "ambient_c",
+      "minutes_running"
+    ],
+    "threshold": "flags 0.63 % of healthy training readings",
+    "alarm": "6 readings in a row (30 minutes)"
+  },
+  "not_yet_compared": "with vs without vibration and temperature features: the generator has no vibration or extra temperature sensor data yet"
+}

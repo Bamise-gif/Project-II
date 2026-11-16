@@ -1,187 +1,172 @@
 import { useState } from "react"
+import { ArrowLeft, Eye, EyeOff, GraduationCap, HardHat, ShieldCheck, CheckCircle2 } from "lucide-react"
+import logo from "../assets/images/logo.png"
 
-function LoginScreen({ onLogin }) {
-  const [username, setUsername] = useState("")
+const API = "http://localhost:3000"
+
+// Who can request an account, and the ID each one signs in with (PRD "Sign-up and login").
+const ROLES = [
+  { id: "student", label: "Student", icon: GraduationCap, idField: "matric_no", idLabel: "Matric number", idHint: "e.g. AAUA/CSC/21/0123",
+    blurb: "Report a problem and follow campus service updates." },
+  { id: "technician", label: "Technician", icon: HardHat, idField: "staff_id", idLabel: "Staff ID", idHint: "Your university staff number",
+    blurb: "See open work orders, update their status and record the outcome." },
+  { id: "admin", label: "Admin", icon: ShieldCheck, idField: "staff_id", idLabel: "Staff ID", idHint: "Your university staff number",
+    blurb: "Facility managers: dashboard, alerts, reports, settings and user approvals." },
+]
+
+function Field({ label, hint, children }) {
+  return (
+    <label className="auth-field">
+      <span>{label}</span>
+      {children}
+      {hint && <small>{hint}</small>}
+    </label>
+  )
+}
+
+function PasswordInput({ value, onChange, placeholder, autoComplete }) {
+  const [show, setShow] = useState(false)
+  return (
+    <div className="auth-password">
+      <input type={show ? "text" : "password"} value={value} onChange={onChange} placeholder={placeholder} autoComplete={autoComplete} required />
+      <button type="button" onClick={() => setShow(!show)} aria-label={show ? "Hide password" : "Show password"}>
+        {show ? <EyeOff size={16} /> : <Eye size={16} />}
+      </button>
+    </div>
+  )
+}
+
+function LoginScreen({ onLogin, onBack, initialMode = "login" }) {
+  const [mode, setMode] = useState(initialMode === "signup" ? "signup" : "login")
+  const [identifier, setIdentifier] = useState("")
   const [password, setPassword] = useState("")
-  const [showPassword, setShowPassword] = useState(false)
+  const [role, setRole] = useState("student")
+  const [form, setForm] = useState({ full_name: "", email: "", id: "", password: "", confirm: "" })
   const [error, setError] = useState("")
+  const [busy, setBusy] = useState(false)
+  const [sent, setSent] = useState(null)
 
-  function handleSubmit() {
-    fetch("http://localhost:3000/api/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, password })
-    })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Invalid login")
-        }
-        return response.json()
-      })
-      .then((data) => {
-        onLogin(data)
-      })
-      .catch(() => {
-        setError("Incorrect username or password.")
-      })
+  const roleInfo = ROLES.find((r) => r.id === role)
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
+
+  function switchMode(next) {
+    setMode(next)
+    setError("")
+    setSent(null)
+  }
+
+  function post(path, body) {
+    setBusy(true)
+    setError("")
+    return fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then((r) => r.json().then((data) => { if (!r.ok) throw new Error(data.error || "Something went wrong"); return data }))
+      .catch((e) => { setError(e.message === "Failed to fetch" ? "Cannot reach the server. Is the backend running on port 3000?" : e.message); return null })
+      .finally(() => setBusy(false))
+  }
+
+  function signIn(e) {
+    e.preventDefault()
+    if (!identifier.trim() || !password) { setError("Enter your sign-in ID and password"); return }
+    post("/api/login", { username: identifier.trim(), password }).then((user) => { if (user) onLogin(user) })
+  }
+
+  function requestAccess(e) {
+    e.preventDefault()
+    if (form.password !== form.confirm) { setError("The two passwords do not match"); return }
+    post("/api/signup", { role, full_name: form.full_name, email: form.email, password: form.password, [roleInfo.idField]: form.id })
+      .then((res) => { if (res) setSent({ name: form.full_name.split(" ")[0], id: form.id.toUpperCase(), role: roleInfo.label }) })
   }
 
   return (
-    <div style={{
-      minHeight: "100vh",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      background: "linear-gradient(160deg, #1a1530 0%, #2b1f4a 50%, #1a1530 100%)",
-      fontFamily: "'Inter', sans-serif"
-    }}>
-      <div style={{
-        background: "rgba(255,255,255,0.06)",
-        backdropFilter: "blur(12px)",
-        border: "1px solid rgba(255,255,255,0.1)",
-        borderRadius: "20px",
-        padding: "36px 32px",
-        width: "340px",
-        boxShadow: "0 0 60px rgba(124, 92, 255, 0.15)"
-      }}>
-        <div style={{ display: "flex", justifyContent: "center", marginBottom: "20px" }}>
-          <div style={{
-            width: "84px",
-            height: "84px",
-            borderRadius: "20px",
-            background: "linear-gradient(135deg, #6E5BFF, #8E6CFF)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            color: "white",
-            fontWeight: "700",
-            fontSize: "15px",
-            textAlign: "center",
-            lineHeight: "1.2",
-            boxShadow: "0 8px 24px rgba(110, 91, 255, 0.4)"
-          }}>
-            CAMPUS<br/>PULSE
+    <main className="auth-page">
+      <aside className="auth-aside">
+        <button className="auth-back" onClick={onBack}><ArrowLeft size={15} /> Back to AAUA Keeper</button>
+        <div className="auth-brand">
+          <img src={logo} alt="Adekunle Ajasin University crest" />
+          <div><strong>AAUA KEEPER</strong><small>University Predictive Maintenance</small></div>
+        </div>
+        <div className="auth-aside-copy">
+          <h1>Facilities monitoring for Adekunle Ajasin University.</h1>
+          <p>Every account is checked by the facilities office before it can sign in. Students sign in with their matric number, staff with their staff ID; your email works too.</p>
+        </div>
+        <small className="auth-aside-foot">Predictive maintenance prototype · Department of Computer Science</small>
+      </aside>
+
+      <section className="auth-panel">
+        <div className="auth-card">
+          <div className="auth-tabs" role="tablist">
+            <button role="tab" aria-selected={mode === "login"} className={mode === "login" ? "is-active" : ""} onClick={() => switchMode("login")}>Sign in</button>
+            <button role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "is-active" : ""} onClick={() => switchMode("signup")}>Request access</button>
           </div>
+
+          {mode === "login" && (
+            <form onSubmit={signIn} className="auth-form">
+              <h2>Welcome back</h2>
+              <p className="auth-sub">Sign in to the AAUA Keeper workspace.</p>
+              <Field label="Email, staff ID or matric number">
+                <input value={identifier} onChange={(e) => setIdentifier(e.target.value)} autoComplete="username" placeholder="name@aaua.edu.ng" required />
+              </Field>
+              <Field label="Password">
+                <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" autoComplete="current-password" />
+              </Field>
+              {error && <p className="auth-error" role="alert">{error}</p>}
+              <button className="auth-submit" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
+              <p className="auth-switch">New to AAUA Keeper? <button type="button" onClick={() => switchMode("signup")}>Request access</button></p>
+            </form>
+          )}
+
+          {mode === "signup" && sent && (
+            <div className="auth-form auth-sent">
+              <CheckCircle2 size={34} />
+              <h2>Request sent</h2>
+              <p className="auth-sub">Thank you, {sent.name}. Your {sent.role.toLowerCase()} account is waiting for an administrator to approve it. Once approved, sign in with <b>{sent.id}</b> or your email.</p>
+              <button className="auth-submit" onClick={() => switchMode("login")}>Back to sign in</button>
+            </div>
+          )}
+
+          {mode === "signup" && !sent && (
+            <form onSubmit={requestAccess} className="auth-form">
+              <h2>Request access</h2>
+              <p className="auth-sub">An administrator approves every new account.</p>
+              <div className="auth-roles" role="radiogroup" aria-label="I am a">
+                {ROLES.map((r) => {
+                  const Icon = r.icon
+                  return (
+                    <button type="button" key={r.id} role="radio" aria-checked={role === r.id}
+                      className={role === r.id ? "is-active" : ""} onClick={() => { setRole(r.id); setError("") }}>
+                      <Icon size={17} /> {r.label}
+                    </button>
+                  )
+                })}
+              </div>
+              <p className="auth-role-blurb">{roleInfo.blurb}</p>
+              <Field label="Full name">
+                <input value={form.full_name} onChange={set("full_name")} autoComplete="name" placeholder="As on your university ID" required />
+              </Field>
+              <div className="auth-row">
+                <Field label="Email">
+                  <input type="email" value={form.email} onChange={set("email")} autoComplete="email" placeholder="name@aaua.edu.ng" required />
+                </Field>
+                <Field label={roleInfo.idLabel} hint={roleInfo.idHint}>
+                  <input value={form.id} onChange={set("id")} placeholder={roleInfo.idLabel} required />
+                </Field>
+              </div>
+              <div className="auth-row">
+                <Field label="Password" hint="At least 8 characters">
+                  <PasswordInput value={form.password} onChange={set("password")} placeholder="Create a password" autoComplete="new-password" />
+                </Field>
+                <Field label="Confirm password">
+                  <PasswordInput value={form.confirm} onChange={set("confirm")} placeholder="Repeat it" autoComplete="new-password" />
+                </Field>
+              </div>
+              {error && <p className="auth-error" role="alert">{error}</p>}
+              <button className="auth-submit" disabled={busy}>{busy ? "Sending…" : "Send request"}</button>
+              <p className="auth-switch">Already approved? <button type="button" onClick={() => switchMode("login")}>Sign in</button></p>
+            </form>
+          )}
         </div>
-
-        <h2 style={{ color: "white", textAlign: "center", fontSize: "20px", marginBottom: "4px" }}>
-          Welcome back
-        </h2>
-        <p style={{ color: "rgba(255,255,255,0.5)", textAlign: "center", fontSize: "12.5px", marginBottom: "24px" }}>
-          Sign in to continue to your account
-        </p>
-
-        <div style={{ marginBottom: "16px" }}>
-          <label style={{ color: "rgba(255,255,255,0.7)", fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.05em", display: "block", marginBottom: "6px" }}>
-            Username
-          </label>
-          <input
-            type="text"
-            placeholder="Enter your username"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            style={{
-              width: "100%",
-              padding: "12px 14px",
-              borderRadius: "10px",
-              border: "1px solid rgba(255,255,255,0.15)",
-              background: "rgba(255,255,255,0.05)",
-              color: "white",
-              fontSize: "14px",
-              boxSizing: "border-box"
-            }}
-          />
-        </div>
-
-        <div style={{ marginBottom: "20px" }}>
-          <label style={{ color: "rgba(255,255,255,0.7)", fontSize: "11px", textTransform: "uppercase", letterSpacing: "0.05em", display: "block", marginBottom: "6px" }}>
-            Password
-          </label>
-          <div style={{ position: "relative" }}>
-            <input
-              type={showPassword ? "text" : "password"}
-              placeholder="Enter your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              style={{
-                width: "100%",
-                padding: "12px 40px 12px 14px",
-                borderRadius: "10px",
-                border: "1px solid rgba(255,255,255,0.15)",
-                background: "rgba(255,255,255,0.05)",
-                color: "white",
-                fontSize: "14px",
-                boxSizing: "border-box"
-              }}
-            />
-            <span
-              onClick={() => setShowPassword(!showPassword)}
-              style={{
-                position: "absolute",
-                right: "14px",
-                top: "50%",
-                transform: "translateY(-50%)",
-                cursor: "pointer",
-                color: "rgba(255,255,255,0.5)",
-                fontSize: "16px"
-              }}
-            >
-              {showPassword ? "🙈" : "👁"}
-            </span>
-          </div>
-        </div>
-
-        {error && (
-          <p style={{ color: "#FF8A8A", fontSize: "12px", marginBottom: "12px" }}>{error}</p>
-        )}
-
-        <button
-          onClick={handleSubmit}
-          style={{
-            width: "100%",
-            padding: "13px",
-            borderRadius: "10px",
-            border: "none",
-            background: "linear-gradient(135deg, #6E5BFF, #8E6CFF)",
-            color: "white",
-            fontWeight: "600",
-            fontSize: "14.5px",
-            cursor: "pointer",
-            marginBottom: "12px"
-          }}
-        >
-          Log in →
-        </button>
-
-        <button
-          style={{
-            width: "100%",
-            padding: "13px",
-            borderRadius: "10px",
-            border: "1px solid rgba(255,255,255,0.15)",
-            background: "rgba(255,255,255,0.05)",
-            color: "rgba(255,255,255,0.7)",
-            fontWeight: "500",
-            fontSize: "14px",
-            cursor: "pointer",
-            marginBottom: "20px"
-          }}
-        >
-          Reset
-        </button>
-
-        <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "16px" }}>
-          <div style={{ flex: 1, height: "1px", background: "rgba(255,255,255,0.1)" }}></div>
-          <span style={{ color: "rgba(255,255,255,0.4)", fontSize: "11px" }}>or</span>
-          <div style={{ flex: 1, height: "1px", background: "rgba(255,255,255,0.1)" }}></div>
-        </div>
-
-        <p style={{ textAlign: "center", fontSize: "12.5px", color: "rgba(255,255,255,0.5)" }}>
-          Don't have an account?{" "}
-          <span style={{ color: "#9B8CFF", fontWeight: "600", cursor: "pointer" }}>Create one</span>
-        </p>
-      </div>
-    </div>
+      </section>
+    </main>
   )
 }
 

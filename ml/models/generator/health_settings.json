@@ -1,0 +1,179 @@
+{
+  "limits": {
+    "coolant_c": {
+      "amber": 1.39,
+      "red": 2.77
+    },
+    "oil_bar": {
+      "amber": 0.53,
+      "red": 1.06
+    },
+    "battery_v": {
+      "amber": 0.61,
+      "red": 1.22
+    },
+    "freq_hz": {
+      "amber": 0.81,
+      "red": 1.62
+    },
+    "v_avg": {
+      "amber": 1.14,
+      "red": 2.29
+    }
+  },
+  "alarm_prob": 0.6,
+  "alarm_rows": 6,
+  "clear_p_none": 0.9,
+  "baseline_rows": 288,
+  "evaluation": {
+    "test_units": [
+      "SIM-00",
+      "SIM-01",
+      "SIM-02",
+      "SIM-09",
+      "SIM-11",
+      "SIM-17",
+      "SIM-21",
+      "SIM-28"
+    ],
+    "calibration_units": [
+      "SIM-04",
+      "SIM-07",
+      "SIM-16",
+      "SIM-19",
+      "SIM-27",
+      "SIM-33",
+      "SIM-34",
+      "SIM-38"
+    ],
+    "healthy_running_hours": 10479,
+    "old": {
+      "healthy_rows_flagged": 0.7383,
+      "healthy_rows_health_below_80": 0.7383,
+      "alerts_per_1000h_healthy": 129.79,
+      "episodes_caught": "13/13"
+    },
+    "new": {
+      "healthy_rows_flagged": 0.0063,
+      "healthy_rows_health_below_80": 0.0381,
+      "healthy_rows_health_below_50": 0.0131,
+      "healthy_median_health": 100.0,
+      "healthy_rows_all_green": 0.9185,
+      "alerts_per_1000h_healthy": 3.44,
+      "developed_fault_rows_flagged": 1.0,
+      "developed_fault_median_health": {
+        "avr_voltage": 0.0,
+        "charging_alternator": 0.0,
+        "cooling_system": 0.0,
+        "fuel_system": 0.0,
+        "lubrication": 0.0
+      },
+      "episodes_caught": "13/13",
+      "median_warning_days": 12.6,
+      "episodes": [
+        {
+          "unit": "SIM-00",
+          "fault": "charging_alternator",
+          "caught": true,
+          "warning_days": 11.8
+        },
+        {
+          "unit": "SIM-00",
+          "fault": "fuel_system",
+          "caught": true,
+          "warning_days": 12.4
+        },
+        {
+          "unit": "SIM-01",
+          "fault": "lubrication",
+          "caught": true,
+          "warning_days": 14.2
+        },
+        {
+          "unit": "SIM-01",
+          "fault": "charging_alternator",
+          "caught": true,
+          "warning_days": 9.5
+        },
+        {
+          "unit": "SIM-01",
+          "fault": "fuel_system",
+          "caught": true,
+          "warning_days": 21.5
+        },
+        {
+          "unit": "SIM-11",
+          "fault": "fuel_system",
+          "caught": true,
+          "warning_days": 17.9
+        },
+        {
+          "unit": "SIM-11",
+          "fault": "avr_voltage",
+          "caught": true,
+          "warning_days": 14.0
+        },
+        {
+          "unit": "SIM-11",
+          "fault": "cooling_system",
+          "caught": true,
+          "warning_days": 9.7
+        },
+        {
+          "unit": "SIM-17",
+          "fault": "avr_voltage",
+          "caught": true,
+          "warning_days": 19.8
+        },
+        {
+          "unit": "SIM-21",
+          "fault": "fuel_system",
+          "caught": true,
+          "warning_days": 13.9
+        },
+        {
+          "unit": "SIM-21",
+          "fault": "charging_alternator",
+          "caught": true,
+          "warning_days": 6.6
+        },
+        {
+          "unit": "SIM-28",
+          "fault": "fuel_system",
+          "caught": true,
+          "warning_days": 12.6
+        },
+        {
+          "unit": "SIM-28",
+          "fault": "cooling_system",
+          "caught": true,
+          "warning_days": 10.5
+        }
+      ],
+      "healthy_alert_sources": {
+        "lubrication": 568,
+        "part:oil": 95,
+        "charging_alternator": 68,
+        "part:battery": 54,
+        "part:alternator": 3,
+        "fuel_system": 2
+      }
+    }
+  },
+  "method": "deviation = 30-minute twin deviation minus the generator's own median over its first 288 running readings; amber = 99.5th percentile of healthy deviation on calibration units, red = 2.0 x amber; alert = same fault p >= 0.6 for 30 min, or a part red for 30 min",
+  "confirm_with_part": true,
+  "evaluation_confirm_with_part": {
+    "current rule": {
+      "false_alerts_per_1000_h": 3.44,
+      "healthy_readings_with_alert": "0.63%",
+      "faults_caught_right_type": "13/13",
+      "median_warning_days": 11.1
+    },
+    "part must agree": {
+      "false_alerts_per_1000_h": 0.86,
+      "healthy_readings_with_alert": "0.13%",
+      "faults_caught_right_type": "13/13",
+      "median_warning_days": 10.7
+    }
+  }
+}

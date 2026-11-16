@@ -1,7 +1,7 @@
 const Database = require("better-sqlite3")
 const bcrypt = require("bcryptjs")
 
-const db = new Database("campuspulse.db")
+const db = new Database(require("path").join(__dirname, "campuspulse.db"))  // fixed path: works from any folder
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS reports (
@@ -74,6 +74,25 @@ db.exec(`
   )
 `)
 
+// ---- accounts (PRD "Sign-up and login"): who the person is, how they sign in, and approval status ----
+// status: 'pending' (signed up, waiting for an admin), 'active' (can log in), 'rejected'
+// Students sign in with a matric number, staff (technician / admin) with a staff ID; email works for everyone.
+for (const column of [
+  "full_name TEXT",
+  "email TEXT",
+  "staff_id TEXT",
+  "matric_no TEXT",
+  "status TEXT DEFAULT 'active'",
+  "created_at TEXT",
+  "approved_by TEXT",
+]) {
+  try { db.exec(`ALTER TABLE users ADD COLUMN ${column}`) } catch (e) { /* column already exists */ }
+}
+db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users (lower(email)) WHERE email IS NOT NULL")
+db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_staff ON users (upper(staff_id)) WHERE staff_id IS NOT NULL")
+db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_matric ON users (upper(matric_no)) WHERE matric_no IS NOT NULL")
+db.exec("UPDATE users SET status = 'active' WHERE status IS NULL")   // accounts made before approvals existed
+
 db.exec(`
   CREATE TABLE IF NOT EXISTS settings (
     id INTEGER PRIMARY KEY,
@@ -109,71 +128,48 @@ if (settingsCount.count === 0) {
   db.prepare("INSERT INTO settings (id) VALUES (1)").run()
 }
 
-const existing = db.prepare("SELECT COUNT(*) as count FROM buildings").get()
-if (existing.count === 0) {
-  const insert = db.prepare("INSERT INTO buildings (name, health, status) VALUES (?, ?, ?)")
-  insert.run("Hartwell Engineering Hall", 62, "Critical")
-  insert.run("Linden Residence Tower B", 78, "Watch")
-  insert.run("Meridian Library", 94, "Healthy")
-}
-
-const equipmentCount = db.prepare("SELECT COUNT(*) as count FROM equipment").get()
-if (equipmentCount.count === 0) {
-  const insertEquipment = db.prepare(
-    "INSERT INTO equipment (equipment_id, name, location, status, health_score, category) VALUES (?, ?, ?, ?, ?, ?)"
+// ---- messaging (PRD "Messaging"): one thread per report or work order ----
+// thread_type: 'report' | 'workorder'; thread_id: the report's or work order's id
+db.exec(`
+  CREATE TABLE IF NOT EXISTS messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    thread_type TEXT NOT NULL,
+    thread_id INTEGER NOT NULL,
+    sender_username TEXT NOT NULL,
+    sender_name TEXT,
+    sender_role TEXT,
+    body TEXT NOT NULL,
+    created_at TEXT DEFAULT (datetime('now'))
   )
+`)
+db.exec("CREATE INDEX IF NOT EXISTS idx_messages_thread ON messages (thread_type, thread_id, id)")
+// who filed a report (students may only see their own reports and threads)
+try { db.exec("ALTER TABLE reports ADD COLUMN reporter_username TEXT") } catch (e) { /* exists */ }
+try { db.exec("ALTER TABLE reports ADD COLUMN reporter_name TEXT") } catch (e) { /* exists */ }
 
-  const categories = [
-    { type: "AC", name: "AC Unit" },
-    { type: "GEN", name: "Generator" },
-    { type: "PUMP", name: "Water Pump" },
-    { type: "LIFT", name: "Elevator" },
-    { type: "HVAC", name: "HVAC Unit" },
-    { type: "BOILER", name: "Boiler" },
-    { type: "FAN", name: "Exhaust Fan" },
-    { type: "PANEL", name: "Electrical Panel" },
-    { type: "CHILL", name: "Chiller" },
-    { type: "COMP", name: "Compressor" }
-  ]
-
-  const locations = [
-    "Main Library",
-    "Science Building",
-    "Admin Building",
-    "Power House",
-    "Block A Basement",
-    "Student Center",
-    "Engineering Hall",
-    "Residence Tower A",
-    "Auditorium",
-    "Gymnasium"
-  ]
-
-  const zones = [
-    "North Wing",
-    "South Wing",
-    "Roof",
-    "Basement",
-    "East Unit",
-    "West Unit",
-    "Central Unit",
-    "Tower",
-    "Lab",
-    "Annex"
-  ]
-
-  for (let i = 1; i <= 150; i += 1) {
-    const category = categories[i % categories.length]
-    const location = locations[i % locations.length]
-    const suffix = zones[i % zones.length]
-    const equipmentId = `${category.type}-${String(i).padStart(3, "0")}`
-    const name = `${suffix} ${category.name}`
-    const healthScore = Math.max(10, Math.min(99, Math.round(100 - ((i * 3) % 90))))
-    const status = healthScore > 80 ? "Healthy" : healthScore > 55 ? "Attention" : "Critical"
-    insertEquipment.run(equipmentId, name, location, status, healthScore, category.name)
-  }
-  console.log("Seeded 150 equipment records.")
+// ---- equipment: the five real campus machines (PRD cleanup) ----
+// Earlier versions seeded 3 invented buildings and 150 invented machines (boilers, chillers, panels...)
+// that do not exist at AAUA and that no screen used. They are removed here and replaced by the real list.
+const REAL_EQUIPMENT = [
+  ["GEN-001", "Main Generator", "Comp. Sci Annex", "Generator"],
+  ["PUMP-001", "Water Pump", "Glass House", "Water Pump"],
+  ["AC-001", "Server AC", "Comp. Sci Annex", "Air Conditioner"],
+  ["FAN-001", "Ceiling Fans", "NLT 450(A)", "Ceiling Fan"],
+  ["LIFT-001", "Elevator", "Senate Building", "Elevator"],
+]
+const invented = db.prepare(
+  "SELECT COUNT(*) as count FROM equipment WHERE category IN ('Boiler','Chiller','Compressor','Electrical Panel','HVAC Unit','Exhaust Fan','AC Unit')"
+).get()
+if (invented.count > 0) {
+  db.prepare("DELETE FROM equipment").run()
+  console.log(`Removed ${invented.count}+ invented equipment records.`)
 }
+const insertReal = db.prepare("INSERT OR IGNORE INTO equipment (equipment_id, name, location, status, health_score, category) VALUES (?, ?, ?, NULL, NULL, ?)")
+REAL_EQUIPMENT.forEach(([id, name, location, category]) => insertReal.run(id, name, location, category))
+const fakeBuildings = db.prepare(
+  "DELETE FROM buildings WHERE name IN ('Hartwell Engineering Hall', 'Linden Residence Tower B', 'Meridian Library')"
+).run()
+if (fakeBuildings.changes) console.log(`Removed ${fakeBuildings.changes} invented building records.`)
 
 const userCount = db.prepare("SELECT COUNT(*) as count FROM users").get()
 if (userCount.count === 0) {
@@ -189,6 +185,15 @@ if (userCount.count === 0) {
     insertUser.run(acc.username, hash, acc.role)
   })
   console.log("Seeded default user accounts.")
+}
+
+// There must always be one admin (facility manager with full rights, sees the demo panel).
+// Created once with a demo password: change it after the showcase.
+const adminCount = db.prepare("SELECT COUNT(*) as count FROM users WHERE role = 'admin'").get()
+if (adminCount.count === 0) {
+  db.prepare("INSERT OR IGNORE INTO users (username, password_hash, role) VALUES (?, ?, ?)")
+    .run("admin", bcrypt.hashSync("admin123", 10), "admin")
+  console.log("Created the admin account (username admin). Change its password after the showcase.")
 }
 
 module.exports = db

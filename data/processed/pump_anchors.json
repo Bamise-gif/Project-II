@@ -1,0 +1,68 @@
+{
+  "source": "Water Pump Dataset, Zenodo 13808085 (CC BY-SA 4.0), NeWater Pump 2",
+  "signals": {
+    "vibration_x_mms": {
+      "file": "Vibration Sensor - NeWater Pump 2 X-Axis Speed.csv",
+      "complete": true,
+      "from": "2023-07-05 15:53:00",
+      "to": "2024-06-30 23:59:00",
+      "minutes_matched": 231002,
+      "running_median": 0.133,
+      "running_p95": 3.875,
+      "stopped_median": 0.1,
+      "failure_day_running_median": 4.767
+    },
+    "vibration_y_mms": {
+      "file": "Vibration Sensor - NeWater Pump 2 Y-Axis Speed.csv",
+      "complete": true,
+      "from": "2023-07-05 15:53:00",
+      "to": "2024-06-30 23:59:00",
+      "minutes_matched": 231002,
+      "running_median": 0.167,
+      "running_p95": 1.55,
+      "stopped_median": 0.1,
+      "failure_day_running_median": 5.3
+    },
+    "vibration_z_mms": {
+      "file": "Vibration Sensor - NeWater Pump 2 Z-Axis Speed.csv.part",
+      "complete": false,
+      "from": "2023-07-05 15:53:00",
+      "to": "2023-12-07 10:17:00",
+      "minutes_matched": 74766,
+      "running_median": 1.5,
+      "running_p95": 2.4,
+      "stopped_median": 0.1,
+      "failure_day_running_median": 1.6
+    },
+    "sensor_temp_c": {
+      "file": "Vibration Sensor - NeWater Pump 2 Temperature.csv.part",
+      "complete": false,
+      "from": "2023-07-05 15:53:00",
+      "to": "2023-12-07 10:17:00",
+      "minutes_matched": 74766,
+      "running_median": 30.0,
+      "running_p95": 31.7,
+      "stopped_median": 30.2,
+      "failure_day_running_median": 30.2
+    },
+    "incoming_pressure": {
+      "file": "Pressure Sensor - NeWater Incoming Pump 2.csv.part",
+      "complete": false,
+      "from": "2023-07-05 15:31:00",
+      "to": "2023-12-07 10:28:00",
+      "minutes_matched": 65040,
+      "running_median": 0.12,
+      "running_p95": 4.08,
+      "stopped_median": 4.277,
+      "failure_day_running_median": null
+    }
+  },
+  "steady_vibration": {
+    "healthy_nov_dec_2023_median": 0.6,
+    "failure_days_median": 5.2,
+    "jul_oct_2023_non_failure_median": 2.1,
+    "minutes": 3321
+  },
+  "vibration_mms": 0.6,
+  "vibration_failure_ratio": 8.67
+}
