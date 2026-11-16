@@ -52,27 +52,33 @@ function EquipmentCard({ item }) {
   const Icon = item.icon
   return (
     <article className={"landing-equip" + (item.featured ? " landing-equip-featured" : "") + (item.upcoming ? " landing-equip-upcoming" : "")}>
-      <div className="landing-equip-head">
-        <div className="landing-feature-icon"><Icon size={20} /></div>
-        <div>
-          <span className="landing-feature-index">{item.id} · {item.location}</span>
+      <header className="landing-equip-head">
+        <div className="landing-equip-icon"><Icon size={20} /></div>
+        <div className="landing-equip-title">
+          <span className="landing-equip-id">{item.id} · {item.location}</span>
           <h3>{item.name}</h3>
-          <small>{item.model}</small>
+          <p className="landing-equip-model">{item.model}</p>
         </div>
-        <span className={"landing-equip-status" + (item.upcoming ? " is-upcoming" : "")}>{item.upcoming ? "Coming next" : "Monitored"}</span>
-      </div>
-      <div className="landing-equip-block">
-        <span>Watches</span>
-        <div className="landing-chips">{item.watches.map((w) => <i key={w}>{w}</i>)}</div>
-      </div>
-      {item.faults.length > 0 && (
+        <span className={"landing-equip-status" + (item.upcoming ? " is-upcoming" : "")}>
+          <i aria-hidden="true" />{item.upcoming ? "Coming next" : "Monitored"}
+        </span>
+      </header>
+      <div className="landing-equip-body">
         <div className="landing-equip-block">
-          <span>Detects</span>
-          <div className="landing-chips landing-chips-fault">{item.faults.map((f) => <i key={f}>{f}</i>)}</div>
+          <span>Watches</span>
+          <div className="landing-chips">{item.watches.map((w) => <i key={w}>{w}</i>)}</div>
         </div>
-      )}
-      <p className="landing-equip-result"><Activity size={14} /> {item.result}</p>
-      <p className="landing-equip-data">{item.data}</p>
+        {item.faults.length > 0 && (
+          <div className="landing-equip-block">
+            <span>Detects</span>
+            <div className="landing-chips landing-chips-fault">{item.faults.map((f) => <i key={f}>{f}</i>)}</div>
+          </div>
+        )}
+      </div>
+      <footer className="landing-equip-foot">
+        <p className="landing-equip-result"><Activity size={15} /> {item.result}</p>
+        <p className="landing-equip-data">{item.data}</p>
+      </footer>
     </article>
   )
 }

@@ -72,9 +72,50 @@ GEN-001 model service        PUMP / AC / FAN model service
 
 The UI talks only to the backend. The backend asks the model services, which are the only place health is calculated. If a model service is down, the backend returns a clear error and the UI shows it.
 
+## Project structure
+
+```
+Project-II/
+├── Frontend/               React web app (Vite), port 5173
+│   └── src/
+│       ├── App.jsx         sign-in, roles, data polling, page switching
+│       ├── auth.js         remembered login + token on every backend request
+│       ├── styles.css      all styles
+│       └── components/     one file per page (Dashboard, GeneratorScreen, LiveMonitoring, HelpDesk, …)
+├── backend/                Express API + SQLite (campuspulse.db), port 3000
+│   ├── server.js           routes, role checks, messaging, automatic work orders
+│   ├── db.js               tables, migrations, seed accounts, the five real machines
+│   └── check_*.js          rule checks for accounts and messaging
+├── ml/                     models, model services and the scripts that build them
+│   ├── serve_generator.py  GEN-001 model service (port 5000)
+│   ├── serve_assets.py     pump / AC / fan model service (port 5001)
+│   ├── simulate_generator.py, train_generator_twin.py, calibrate_generator_health.py,
+│   │   train_generator_rul.py, evaluate_generator.py      build and test GEN-001
+│   ├── asset_pipeline.py, asset_specs.py                  build and test pump / AC / fan
+│   ├── generator_health.py, generator_demo.py, live_readings.py   shared code used by the services
+│   ├── prepare_*.py, download_pump_data.py, build_generator_dse_dataset.py   real-data preparation
+│   ├── check_*.py, evaluate_alert_rule.py                 diagnostics you can run
+│   ├── models/<asset>/     trained models, limits and test results
+│   └── reports/            evaluation report and charts for the slides
+├── data/
+│   ├── external/           downloaded public datasets (not in git)
+│   ├── processed/          prepared data; large files not in git, rebuilt by the ml/ scripts
+│   └── live_samples/       example CSV files for the "Real readings" upload
+├── docs/prd.md             product requirements
+└── requirements.txt        Python packages
+```
+
 ## Run it
 
-You need Python 3 (with pandas, numpy, scikit-learn, flask, joblib) and Node.js. Open four terminals in the project folder:
+You need Python 3 and Node.js. Install the packages once:
+
+```
+pip install -r requirements.txt
+cd backend;  npm install
+cd Frontend; npm install
+```
+
+Then open four terminals in the project folder:
 
 ```
 python ml/serve_generator.py        # GEN-001 model service, port 5000
