@@ -7,7 +7,14 @@ const jwt = require("jsonwebtoken")
 
 const app = express()
 app.use(cors())
-app.use(express.json())
+app.use((req, res, next) => {   // messages may carry a photo or a voice note (up to about 8 MB)
+  const big = req.method === "POST" && (req.path.startsWith("/api/messages/") || req.path === "/api/reports")
+  return express.json({ limit: big ? "12mb" : "100kb" })(req, res, next)
+})
+// uploaded photos and voice notes; file names are long random strings
+const UPLOADS = require("path").join(__dirname, "uploads")
+require("fs").mkdirSync(UPLOADS, { recursive: true })
+app.use("/uploads", express.static(UPLOADS, { maxAge: "7d" }))
 
 // ---------------- accounts and roles (PRD "Sign-up and login") ----------------
 const JWT_SECRET = process.env.JWT_SECRET || "campuspulse_secret_key_2025"
@@ -38,6 +45,10 @@ function requireRole(...roles) {
       return res.status(403).json({ error: `This action needs one of these roles: ${roles.join(", ")}` })
     }
     req.user = user
+    const now = Date.now()
+    if (!user.last_seen || now - Date.parse(user.last_seen + "Z") > 20000) {
+      db.prepare("UPDATE users SET last_seen = datetime('now') WHERE id = ?").run(user.id)
+    }
     next()
   }
 }
@@ -133,8 +144,10 @@ app.delete("/api/staff-codes/:code", requireRole("admin"), (req, res) => {
 })
 
 // ---- assignment: admin / manager picks the technician for a report or a work order ----
+// online = active in the last 2 minutes (the app talks to the backend every few seconds while open)
 app.get("/api/technicians", requireRole("admin", "manager", "technician"), (req, res) => {
-  res.json(db.prepare("SELECT username, full_name, staff_id FROM users WHERE role = 'technician' AND status = 'active' ORDER BY full_name, username").all())
+  const rows = db.prepare("SELECT username, full_name, staff_id, last_seen FROM users WHERE role = 'technician' AND status = 'active' ORDER BY full_name, username").all()
+  res.json(rows.map((t) => ({ ...t, online: !!t.last_seen && Date.now() - Date.parse(t.last_seen + "Z") < 120000 })))
 })
 
 function assign(table) {
@@ -288,6 +301,20 @@ app.get("/api/reports", requireRole(), (req, res) => {
   res.json(reports)
 })
 
+// Saves a photo or voice note sent as a data URL ("data:image/jpeg;base64,..."). Returns {url, type} or null.
+const ATTACH_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a", "audio/mpeg": "mp3", "audio/wav": "wav" }
+function saveAttachment(dataUrl) {
+  if (!dataUrl) return null
+  const m = /^data:([a-z]+\/[a-z0-9.+-]+)(;[^,]*)?;base64,(.+)$/i.exec(String(dataUrl))
+  const mime = m && m[1].toLowerCase()
+  if (!m || !ATTACH_TYPES[mime]) throw new Error("Only photos (JPG, PNG, WebP) and voice notes can be attached")
+  const bytes = Buffer.from(m[3], "base64")
+  if (bytes.length > 8 * 1024 * 1024) throw new Error("Keep attachments under 8 MB")
+  const name = require("crypto").randomBytes(16).toString("hex") + "." + ATTACH_TYPES[mime]
+  require("fs").writeFileSync(require("path").join(UPLOADS, name), bytes)
+  return { url: "/uploads/" + name, type: mime.startsWith("image/") ? "image" : "audio" }
+}
+
 // POST a new report (a student "Connect To Technician" opens one; its message thread starts with the description)
 app.post("/api/reports", requireRole(), (req, res) => {
   const location = String(req.body?.location || "").trim()
@@ -296,12 +323,15 @@ app.post("/api/reports", requireRole(), (req, res) => {
   const urgency = String(req.body?.urgency || "Soon")
   if (!location || description.length < 5) return res.status(400).json({ error: "Say where the problem is and describe it" })
   const name = req.user.full_name || req.user.username
+  const alertAll = req.body?.alert_all ? 1 : 0
+  let file = null
+  try { file = saveAttachment(req.body?.attachment) } catch (e) { return res.status(400).json({ error: e.message }) }
   const result = db.prepare(
-    "INSERT INTO reports (location, category, description, urgency, status, reporter_username, reporter_name) VALUES (?, ?, ?, ?, 'Pending', ?, ?)"
-  ).run(location, category, description, urgency, req.user.username, name)
-  db.prepare("INSERT INTO messages (thread_type, thread_id, sender_username, sender_name, sender_role, body) VALUES ('report', ?, ?, ?, ?, ?)")
-    .run(result.lastInsertRowid, req.user.username, name, req.user.role, description)
-  res.status(201).json({ id: result.lastInsertRowid })
+    "INSERT INTO reports (location, category, description, urgency, status, reporter_username, reporter_name, alert_all) VALUES (?, ?, ?, ?, 'Pending', ?, ?, ?)"
+  ).run(location, category, description, urgency, req.user.username, name, alertAll)
+  db.prepare("INSERT INTO messages (thread_type, thread_id, sender_username, sender_name, sender_role, body, attachment_url, attachment_type) VALUES ('report', ?, ?, ?, ?, ?, ?, ?)")
+    .run(result.lastInsertRowid, req.user.username, name, req.user.role, description, file?.url || null, file?.type || null)
+  res.status(201).json({ id: result.lastInsertRowid, alert_all: alertAll })
 })
 
 // Technicians and admins move a report along: Pending -> In Progress -> Resolved
@@ -337,7 +367,7 @@ function threadAccess(user, type, id) {
 app.get("/api/messages/:type/:id", requireRole(), (req, res) => {
   const access = threadAccess(req.user, req.params.type, Number(req.params.id))
   if (access.error) return res.status(access.error).json({ error: access.error === 403 ? "You cannot see this conversation" : "No such conversation" })
-  const messages = db.prepare("SELECT id, sender_username, sender_name, sender_role, body, created_at FROM messages WHERE thread_type = ? AND thread_id = ? ORDER BY id").all(req.params.type, Number(req.params.id))
+  const messages = db.prepare("SELECT id, sender_username, sender_name, sender_role, body, attachment_url, attachment_type, created_at FROM messages WHERE thread_type = ? AND thread_id = ? ORDER BY id").all(req.params.type, Number(req.params.id))
   res.json({ type: req.params.type, id: Number(req.params.id), title: access.title, can_write: access.write, item: access.item, messages })
 })
 
@@ -346,11 +376,14 @@ app.post("/api/messages/:type/:id", requireRole(), (req, res) => {
   if (access.error) return res.status(access.error).json({ error: access.error === 403 ? "You cannot see this conversation" : "No such conversation" })
   if (!access.write) return res.status(403).json({ error: "Your role can read this conversation but not write in it" })
   const body = String(req.body?.body || "").trim()
-  if (!body) return res.status(400).json({ error: "Write a message first" })
+  let file = null
+  try { file = saveAttachment(req.body?.attachment) } catch (e) { return res.status(400).json({ error: e.message }) }
+  if (!body && !file) return res.status(400).json({ error: "Write a message, or add a photo or voice note" })
   if (body.length > 2000) return res.status(400).json({ error: "Keep messages under 2,000 characters" })
-  const r = db.prepare("INSERT INTO messages (thread_type, thread_id, sender_username, sender_name, sender_role, body) VALUES (?, ?, ?, ?, ?, ?)")
-    .run(req.params.type, Number(req.params.id), req.user.username, req.user.full_name || req.user.username, req.user.role, body)
-  res.status(201).json(db.prepare("SELECT id, sender_username, sender_name, sender_role, body, created_at FROM messages WHERE id = ?").get(r.lastInsertRowid))
+  const r = db.prepare("INSERT INTO messages (thread_type, thread_id, sender_username, sender_name, sender_role, body, attachment_url, attachment_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+    .run(req.params.type, Number(req.params.id), req.user.username, req.user.full_name || req.user.username, req.user.role, body,
+         file?.url || null, file?.type || null)
+  res.status(201).json(db.prepare("SELECT id, sender_username, sender_name, sender_role, body, attachment_url, attachment_type, created_at FROM messages WHERE id = ?").get(r.lastInsertRowid))
 })
 
 // Inbox: the threads this person can see, newest activity first
@@ -360,7 +393,7 @@ app.get("/api/threads", requireRole(), (req, res) => {
     ? db.prepare("SELECT * FROM reports WHERE reporter_username = ? ORDER BY id DESC").all(req.user.username)
     : db.prepare("SELECT * FROM reports ORDER BY id DESC").all()
   const threads = reports.map((r) => ({ type: "report", id: r.id, title: `${r.category || "Report"} · ${r.location}`, status: r.status,
-    from: r.reporter_name || r.reporter_username, assigned_to: r.assigned_to || null, last: last.get("report", r.id, "report", r.id) || null }))
+    from: r.reporter_name || r.reporter_username, assigned_to: r.assigned_to || null, alert_all: !!r.alert_all, last: last.get("report", r.id, "report", r.id) || null }))
   if (req.user.role !== "student") {
     db.prepare("SELECT DISTINCT thread_id FROM messages WHERE thread_type = 'workorder'").all().forEach(({ thread_id }) => {
       const o = db.prepare("SELECT * FROM work_orders WHERE id = ?").get(thread_id)

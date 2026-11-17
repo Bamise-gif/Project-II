@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { Send } from "lucide-react"
+import { AttachmentPicker, AttachmentView } from "./Attachments"
 
 const API = "http://localhost:3000"
 const ROLE_LABEL = { student: "Student", technician: "Technician", admin: "Admin", manager: "Manager", executive: "Executive" }
@@ -16,6 +17,7 @@ function MessageThread({ type, id, currentUser, height = 360 }) {
   const [error, setError] = useState(null)
   const [text, setText] = useState("")
   const [sending, setSending] = useState(false)
+  const [attachment, setAttachment] = useState(null)   // photo or voice note waiting to be sent
   const listRef = useRef(null)
   const lastCount = useRef(0)
 
@@ -43,11 +45,12 @@ function MessageThread({ type, id, currentUser, height = 360 }) {
   function send(e) {
     e.preventDefault()
     const body = text.trim()
-    if (!body) return
+    if (!body && !attachment) return
     setSending(true)
-    fetch(`${API}/api/messages/${type}/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ body }) })
+    fetch(`${API}/api/messages/${type}/${id}`, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ body, attachment: attachment?.dataUrl || null }) })
       .then((r) => r.json().then((d) => { if (!r.ok) throw new Error(d.error); return d }))
-      .then((m) => { setThread((t) => ({ ...t, messages: [...(t?.messages || []), m] })); setText("") })
+      .then((m) => { setThread((t) => ({ ...t, messages: [...(t?.messages || []), m] })); setText(""); setAttachment(null) })
       .catch((e) => setError(e.message))
       .finally(() => setSending(false))
   }
@@ -68,15 +71,19 @@ function MessageThread({ type, id, currentUser, height = 360 }) {
                 <span className={"thread-role role-" + m.sender_role}>{ROLE_LABEL[m.sender_role] || m.sender_role}</span>
                 <span>{when(m.created_at)}</span>
               </div>
-              <div className="thread-body">{m.body}</div>
+              {m.body && <div className="thread-body">{m.body}</div>}
+              <AttachmentView url={m.attachment_url} type={m.attachment_type} />
             </div>
           )
         })}
       </div>
       {thread.can_write ? (
-        <form className="thread-compose" onSubmit={send}>
-          <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Write a message…" maxLength={2000} />
-          <button className="btn btn-primary btn-sm" disabled={sending || !text.trim()}><Send size={14} style={{ marginRight: 5 }} />Send</button>
+        <form onSubmit={send}>
+          <div className="thread-compose">
+            <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Write a message…" maxLength={2000} />
+            <button className="btn btn-primary btn-sm" disabled={sending || (!text.trim() && !attachment)}><Send size={14} style={{ marginRight: 5 }} />{sending ? "Sending…" : "Send"}</button>
+          </div>
+          <AttachmentPicker value={attachment} onChange={setAttachment} disabled={sending} />
         </form>
       ) : (
         <p className="thread-readonly">You can read this conversation. Only the technicians {thread.type === "report" ? "and the student who reported it " : ""}write here.</p>

@@ -8,7 +8,7 @@ function loadTechnicians() {
     cache = fetch(API + "/api/technicians")
       .then((r) => (r.ok ? r.json() : []))
       .catch(() => [])
-    setTimeout(() => { cache = null }, 30000)   // refresh the list every 30 s
+    setTimeout(() => { cache = null }, 15000)   // refresh the list (and who is online) every 15 s
   }
   return cache
 }
@@ -51,9 +51,12 @@ function AssignSelect({ type, id, value, currentUser, onAssigned, compact }) {
       <select value={value || ""} onChange={change} disabled={busy} onClick={(e) => e.stopPropagation()}
         title="Assign a technician" style={{ padding: compact ? "4px 6px" : "6px 8px", borderRadius: 8, border: "1px solid var(--border)", fontSize: 12.5, maxWidth: 190 }}>
         <option value="">Not assigned</option>
-        {techs.map((t) => <option key={t.username} value={t.username}>{t.full_name || t.username}{t.staff_id ? ` (${t.staff_id})` : ""}</option>)}
+        {[...techs].sort((a, b) => (b.online ? 1 : 0) - (a.online ? 1 : 0)).map((t) => (
+          <option key={t.username} value={t.username}>{t.online ? "● Online · " : "○ Offline · "}{t.full_name || t.username}{t.staff_id ? ` (${t.staff_id})` : ""}</option>
+        ))}
       </select>
       {techs.length === 0 && <small style={{ color: "#6B7280" }}>No active technicians yet</small>}
+      {techs.length > 0 && <small style={{ color: "#6B7280" }}>{techs.filter((t) => t.online).length} of {techs.length} technicians online</small>}
       {error && <small style={{ color: "#DC2626" }}>{error}</small>}
     </span>
   )

@@ -85,7 +85,9 @@ function OrderCard({ order, machine, onSave, currentUser, onAssigned }) {
 
 function TechnicianScreen({ workOrders, predictions, updateWorkOrder, currentUser, setWorkOrderAssignee, reports = [], onOpenThread }) {
   // student reports the admin assigned to this technician, still open
-  const myReports = reports.filter((x) => x.assigned_to === currentUser?.username && x.status !== "Resolved")
+  // reports assigned to me, plus any report where a student alerted all technicians
+  const myReports = reports.filter((x) => x.status !== "Resolved" && (x.assigned_to === currentUser?.username || x.alert_all))
+    .sort((a, b) => (b.alert_all ? 1 : 0) - (a.alert_all ? 1 : 0) || b.id - a.id)
   const mineAll = workOrders.filter((w) => w.status !== "Done" && w.assigned_to === currentUser?.username)
   const [show, setShow] = useState(mineAll.length ? "mine" : "open")
   const byId = Object.fromEntries((predictions || []).map((p) => [p.id, p]))
@@ -105,12 +107,13 @@ function TechnicianScreen({ workOrders, predictions, updateWorkOrder, currentUse
       {myReports.length > 0 && (
         <div className="card" style={{ marginBottom: 16, borderLeft: "4px solid var(--blue, #2563EB)" }}>
           <div className="card-title" style={{ marginBottom: 10 }}>
-            <MessageSquare size={15} style={{ verticalAlign: -2, marginRight: 6 }} />Student reports assigned to me ({myReports.length})
+            <MessageSquare size={15} style={{ verticalAlign: -2, marginRight: 6 }} />Student reports for me ({myReports.length})
           </div>
           {myReports.map((x) => (
             <div key={x.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", padding: "10px 0", borderTop: "1px solid var(--border)" }}>
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div style={{ fontWeight: 600, fontSize: 13.5 }}>
+                  {x.alert_all ? <span className="alert-all-pill" style={{ marginRight: 6 }}>ALERT TO ALL</span> : null}
                   {x.category || "Report"} · {x.location}
                   <span className={STATUS_PILL[x.status] || "pill"} style={{ marginLeft: 8 }}>{x.status}</span>
                   {x.urgency && <span style={{ marginLeft: 8, fontSize: 11.5, color: x.urgency.startsWith("Urgent") ? "#DC2626" : "#6B7280" }}>{x.urgency}</span>}

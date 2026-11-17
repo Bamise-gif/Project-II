@@ -211,7 +211,7 @@ function DashboardScreen({ predictions, equipmentStatus, generatorHealth, genera
       <DemoPanel generatorHealth={generatorHealth} currentUser={currentUser} />
 
       {currentUser?.role === "technician" && (() => {
-        const myReports = (reports || []).filter((x) => x.assigned_to === currentUser.username && x.status !== "Resolved")
+        const myReports = (reports || []).filter((x) => x.status !== "Resolved" && (x.assigned_to === currentUser.username || x.alert_all))
         const myOrders = (workOrders || []).filter((w) => w.assigned_to === currentUser.username && String(w.status).toLowerCase() !== "done")
         return (
           <div className="card" style={{ marginBottom: 16, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", borderLeft: "4px solid var(--blue)" }}>

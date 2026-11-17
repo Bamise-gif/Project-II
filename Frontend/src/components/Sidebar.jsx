@@ -3,9 +3,9 @@ import logo from "../assets/images/logo.png"
 
 const navigationItems = [
   { id: "workorders", label: "Work orders", icon: ClipboardList, roles: ["technician"] },
-  { id: "dashboard", label: "Dashboard", icon: Home, roles: ["manager", "technician", "executive", "admin", "student"] },
+  { id: "dashboard", label: "Dashboard", icon: Home, roles: ["manager", "technician", "executive", "admin"] },
   { id: "equipment", label: "Equipment", icon: HardDrive, roles: ["manager", "technician", "admin"] },
-  { id: "monitoring", label: "Live Monitoring", icon: Activity, roles: ["manager", "technician", "admin", "student"] },
+  { id: "monitoring", label: "Live Monitoring", icon: Activity, roles: ["manager", "technician", "admin"] },
   { id: "predictions", label: "Predictions", icon: BarChart3, roles: ["manager", "admin"] },
   { id: "alerts", label: "Alerts", icon: Bell, roles: ["manager", "executive", "admin"] },
   { id: "maintenance", label: "Maintenance", icon: Wrench, roles: ["manager", "technician", "admin"] },

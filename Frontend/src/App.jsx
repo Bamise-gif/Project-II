@@ -19,7 +19,7 @@ import HelpDeskScreen from "./components/HelpDeskScreen"
 import { loadSession, saveSession, clearSession } from "./auth"
 
 // where each role lands after signing in (PRD: technicians on their work orders, everyone else on the dashboard)
-const HOME_SECTION = { technician: "workorders" }
+const HOME_SECTION = { technician: "workorders", student: "helpdesk" }   // students only use the help desk
 
 const equipmentMeta = [
   { id: "FAN-001", name: "Ceiling Fans", location: "NLT 450(A)", age_years: 11, days_since_maintenance: 60 },
@@ -286,17 +286,28 @@ function App() {
       notifications.push({
         id: `generator-${alertName && alertName !== "none" ? alertName : status}-${status}`,
         title: status === "critical" ? "Generator needs attention now" : "Generator health update",
-        message: viewUser?.role === "student"
+        message: viewUser?.role === "student"   // (students get no machine notices: see audience)
           ? "Facilities is reviewing a generator reading. No action is needed from students."
           : generatorHealth.reason || "Review the latest generator reading.",
         time: generatorHealth.result_time || generatorHealth.time,
         kind: status === "critical" ? "critical" : "attention",
-        audience: viewUser?.role === "student" ? ["student"] : ["admin", "manager", "technician", "executive"]
+        audience: ["admin", "manager", "technician", "executive"]
       })
     }
   }
   // a technician is told about student reports and work orders assigned to them
   if (viewUser?.role === "technician") {
+    // a student pressed "Alert all technicians": every technician is told, assigned or not
+    reports.filter((r) => r.alert_all && r.status !== "Resolved" && r.assigned_to !== viewUser.username).forEach((r) => {
+      notifications.push({
+        id: `report-alert-all-${r.id}`,
+        title: "URGENT: a student alerted all technicians",
+        message: `${r.category || "Report"} at ${r.location}: ${r.description || ""}`,
+        time: r.created_at,
+        kind: "critical",
+        audience: ["technician"]
+      })
+    })
     reports.filter((r) => r.assigned_to === viewUser.username && r.status !== "Resolved").forEach((r) => {
       notifications.push({
         id: `report-assigned-${r.id}`,
@@ -384,6 +395,8 @@ function App() {
   }
 
   function renderSection() {
+    // students only have the help desk: no machine readings, whatever page was last open
+    if (viewUser.role === "student") return <HelpDeskScreen {...sharedProps} key={openThread ? openThread.at : "inbox"} openThread={openThread} />
     if (currentSection === "dashboard") return <DashboardScreen {...sharedProps} />
     if (currentSection === "equipment") return <EquipmentScreen {...sharedProps} selectedEquipment={selectedEquipment} />
     if (currentSection === "monitoring") return <LiveMonitoringScreen {...sharedProps} />

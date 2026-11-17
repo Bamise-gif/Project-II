@@ -1342,3 +1342,20 @@ textarea { resize: vertical; min-height: 80px; }
 .preview-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding: 9px 14px; border-radius: 8px; background: #FEF3C7; color: #92400E; font-size: 13px; }
 .preview-banner button { padding: 5px 10px; border: 1px solid #D97706; border-radius: 6px; background: #fff; color: #92400E; font: 600 12px inherit; cursor: pointer; }
 @media (max-width: 600px) { .view-as span { display: none; } }
+
+/* ---- help desk attachments: photos and voice notes ---- */
+.attach { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.attach-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
+.attach-recording { background: #DC2626; color: #fff; border: 0; animation: attach-pulse 1.2s ease-in-out infinite; }
+@keyframes attach-pulse { 50% { opacity: .65; } }
+.attach-preview { position: relative; display: inline-flex; align-self: flex-start; max-width: 100%; }
+.attach-preview img { max-width: 220px; max-height: 160px; border-radius: 8px; border: 1px solid var(--border); }
+.attach-preview audio { max-width: 260px; }
+.attach-remove { position: absolute; top: -8px; right: -8px; display: grid; place-items: center; width: 22px; height: 22px; border: 0; border-radius: 50%; background: #111827; color: #fff; cursor: pointer; }
+.thread-photo { display: block; max-width: 240px; max-height: 200px; margin-top: 4px; border-radius: 8px; border: 1px solid var(--border); }
+.thread-msg.is-mine .thread-photo { margin-left: auto; }
+.thread-audio { display: block; max-width: 260px; margin-top: 4px; }
+.thread-msg.is-mine .thread-audio { margin-left: auto; }
+.alert-all-box { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 12px; padding: 10px 12px; border: 1px solid #FECACA; border-radius: 8px; background: #FEF2F2; color: #991B1B; font-size: 13px; cursor: pointer; }
+.alert-all-box input { margin-top: 3px; }
+.alert-all-pill { display: inline-block; padding: 1px 7px; border-radius: 999px; background: #DC2626; color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .03em; }

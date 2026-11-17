@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Headset, MessageSquare, Plus, X } from "lucide-react"
 import MessageThread from "./MessageThread"
 import AssignSelect from "./AssignSelect"
+import { AttachmentPicker } from "./Attachments"
 
 const API = "http://localhost:3000"
 const CATEGORIES = ["Electrical", "Generator / power", "Water / plumbing", "Air conditioning", "Ceiling fan", "Lift", "Other"]
@@ -16,7 +17,8 @@ function HelpDeskScreen({ currentUser, openThread }) {
   const [threads, setThreads] = useState([])
   const [selected, setSelected] = useState(openThread ? { type: openThread.type, id: openThread.id } : null)   // {type, id}
   const [showForm, setShowForm] = useState(false)
-  const [form, setForm] = useState({ location: "", category: CATEGORIES[0], urgency: "Soon", description: "" })
+  const [form, setForm] = useState({ location: "", category: CATEGORIES[0], urgency: "Soon", description: "", alert_all: false })
+  const [attachment, setAttachment] = useState(null)   // optional photo or voice note sent with the report
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
 
@@ -35,11 +37,12 @@ function HelpDeskScreen({ currentUser, openThread }) {
   function submit(e) {
     e.preventDefault()
     setBusy(true)
-    fetch(API + "/api/reports", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) })
+    fetch(API + "/api/reports", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, attachment: attachment?.dataUrl || null }) })
       .then((r) => r.json().then((d) => { if (!r.ok) throw new Error(d.error); return d }))
       .then((d) => {
         setShowForm(false)
-        setForm({ location: "", category: CATEGORIES[0], urgency: "Soon", description: "" })
+        setForm({ location: "", category: CATEGORIES[0], urgency: "Soon", description: "", alert_all: false })
+        setAttachment(null)
         load().then(() => setSelected({ type: "report", id: d.id }))
       })
       .catch((e) => setError(e.message))
@@ -85,7 +88,15 @@ function HelpDeskScreen({ currentUser, openThread }) {
             <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} minLength={5} required
               placeholder="e.g. Two ceiling fans in the front row wobble and make a loud knocking noise" />
           </label>
-          <button className="btn btn-primary" disabled={busy}><MessageSquare size={15} style={{ marginRight: 6 }} />{busy ? "Sending…" : "Send to technicians"}</button>
+          <div style={{ marginBottom: 12 }}>
+            <div style={{ fontSize: 12, fontWeight: 600 }}>Add a photo or a voice note (optional)</div>
+            <AttachmentPicker value={attachment} onChange={setAttachment} disabled={busy} />
+          </div>
+          <label className="alert-all-box">
+            <input type="checkbox" checked={form.alert_all} onChange={(e) => setForm({ ...form, alert_all: e.target.checked })} />
+            <span><b>Alert all technicians now.</b> Use this for danger or an emergency (sparks, smoke, flooding, someone stuck in the lift). Every technician gets the alert at once, before an admin assigns one.</span>
+          </label>
+          <button className="btn btn-primary" disabled={busy}><MessageSquare size={15} style={{ marginRight: 6 }} />{busy ? "Sending…" : form.alert_all ? "Send and alert all technicians" : "Send to technicians"}</button>
         </form>
       )}
 
@@ -97,7 +108,7 @@ function HelpDeskScreen({ currentUser, openThread }) {
             <button key={t.type + t.id} className={"helpdesk-item" + (selected && selected.type === t.type && selected.id === t.id ? " is-active" : "")}
               onClick={() => setSelected({ type: t.type, id: t.id })}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
-                <b>{t.title}</b>
+                <b>{t.title} {t.alert_all && <span className="alert-all-pill">ALL TECHNICIANS ALERTED</span>}</b>
                 {t.status && <span className={STATUS_PILL[t.status] || "pill"}>{t.status}</span>}
               </div>
               <small>{t.type === "report" ? (isStudent ? "Your report" : `Reported by ${t.from || "—"}`) : "Work-order discussion"}{t.last ? ` · ${t.last.count} message${t.last.count === 1 ? "" : "s"}` : ""}

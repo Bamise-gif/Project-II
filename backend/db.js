@@ -164,6 +164,12 @@ db.exec("CREATE INDEX IF NOT EXISTS idx_messages_thread ON messages (thread_type
 // who filed a report (students may only see their own reports and threads)
 try { db.exec("ALTER TABLE reports ADD COLUMN reporter_username TEXT") } catch (e) { /* exists */ }
 try { db.exec("ALTER TABLE reports ADD COLUMN reporter_name TEXT") } catch (e) { /* exists */ }
+// help desk extras: "alert all technicians" on a report, photo / voice attachments on messages,
+// and when each account was last active (shown as online / offline to the admin)
+try { db.exec("ALTER TABLE reports ADD COLUMN alert_all INTEGER DEFAULT 0") } catch (e) { /* exists */ }
+try { db.exec("ALTER TABLE messages ADD COLUMN attachment_url TEXT") } catch (e) { /* exists */ }
+try { db.exec("ALTER TABLE messages ADD COLUMN attachment_type TEXT") } catch (e) { /* exists */ }
+try { db.exec("ALTER TABLE users ADD COLUMN last_seen TEXT") } catch (e) { /* exists */ }
 
 // ---- equipment: the five real campus machines (PRD cleanup) ----
 // Earlier versions seeded 3 invented buildings and 150 invented machines (boilers, chillers, panels...)
