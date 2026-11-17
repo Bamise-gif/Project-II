@@ -12,6 +12,7 @@ import ReportsScreen from "./components/ReportsScreen"
 import SettingsScreen from "./components/SettingsScreen"
 import GeneratorScreen from "./components/GeneratorScreen"
 import AssetScreen from "./components/AssetScreen"
+import PageGuard from "./components/PageGuard"
 import LandingScreen from "./components/LandingScreen"
 import UsersScreen from "./components/UsersScreen"
 import TechnicianScreen from "./components/TechnicianScreen"
@@ -487,7 +488,7 @@ function App() {
               <button onClick={() => setViewAs(null)}>Back to admin view</button>
             </div>
           )}
-          {renderSection()}
+          <PageGuard key={currentSection + (selectedAssetId || "")}>{renderSection()}</PageGuard>
         </div>
       </div>
     </div>

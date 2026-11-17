@@ -45,7 +45,7 @@ function PartDiagram({ h, selected, onSelect }) {
       <line x1="40" y1="130" x2="600" y2="130" stroke="var(--border, #CBD5E1)" strokeWidth="6" />
       {names.map((p, k) => {
         const info = h.part_info[p]
-        const st = h.parts ? h.parts[p].status : "green"
+        const st = h.parts && h.parts[p] ? h.parts[p].status : "green"
         const x = 20 + k * (w + 20)
         const sig = info.signals[0]
         const v = h.readings[sig.key]
@@ -54,7 +54,7 @@ function PartDiagram({ h, selected, onSelect }) {
             <rect x={x} y="70" width={w} height="120" rx="10" fill={SOFT[st]} stroke={COLOURS[st]} strokeWidth={selected === p ? 4 : 2} />
             <text x={x + w / 2} y="118" textAnchor="middle" fontSize="14" fontWeight="700" fill="var(--text-main, #111827)">{info.label}</text>
             <text x={x + w / 2} y="142" textAnchor="middle" fontSize="12" fontWeight="600" fill={COLOURS[st]}>{fmt(v, digitsFor(v))} {sig.unit}</text>
-            {h.parts && <text x={x + w / 2} y="164" textAnchor="middle" fontSize="11" fill="var(--text-sub, #6B7280)">score {h.parts[p].score}</text>}
+            {h.parts && h.parts[p] && <text x={x + w / 2} y="164" textAnchor="middle" fontSize="11" fill="var(--text-sub, #6B7280)">score {h.parts[p].score}</text>}
             <circle cx={x + w - 12} cy="82" r="5" fill={COLOURS[st]} />
           </g>
         )
@@ -87,7 +87,8 @@ function AssetScreen({ assetId, assetHealth, assetError, onNavigate, onCreateWor
     return () => { cancelled = true; clearInterval(t) }
   }, [assetId])
 
-  if (!h) {
+  // an incomplete reply (between updates, or while the service restarts) is treated like no reply yet
+  if (!h || !h.asset || !h.part_info || !Object.keys(h.part_info).length) {
     return (
       <div>
         <button className="btn btn-secondary btn-sm" onClick={() => onNavigate("dashboard")}><ArrowLeft size={14} style={{ marginRight: 6 }} />Dashboard</button>
@@ -100,9 +101,10 @@ function AssetScreen({ assetId, assetHealth, assetError, onNavigate, onCreateWor
   }
 
   const partNames = Object.keys(h.part_info)
-  const sel = selected && h.part_info[selected] ? selected : (h.parts ? partNames.reduce((a, b) => (h.parts[b].score < h.parts[a].score ? b : a)) : partNames[0])
+  const scoreOf = (n) => (h.parts && h.parts[n] && h.parts[n].score != null ? h.parts[n].score : 101)
+  const sel = selected && h.part_info[selected] ? selected : partNames.reduce((a, b) => (scoreOf(b) < scoreOf(a) ? b : a))
   const part = h.part_info[sel]
-  const partState = h.parts ? h.parts[sel] : null
+  const partState = h.parts ? h.parts[sel] || null : null
   const life = remainingLife(h)
   const statusColour = h.status === "critical" ? "red" : h.status === "attention" ? "amber" : "green"
   const alertFault = h.alert && !h.alert.startsWith("part:") ? h.alert : null
