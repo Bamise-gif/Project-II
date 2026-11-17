@@ -1416,3 +1416,23 @@ pre, code { overflow-wrap: anywhere; }
   .kpi-card { min-height: 0; padding: 14px; }
 }
 @media (max-width: 330px) { .kpi-grid { grid-template-columns: 1fr !important; } }
+
+/* 3D machine view (Model3D.jsx) */
+.model3d-card { margin-bottom: 16px; }
+.model3d { display: block; width: 100%; height: clamp(280px, 52vw, 460px); border-radius: 10px;
+  background: radial-gradient(ellipse at 50% 35%, #F8FAFC 0%, #E2E8F0 100%); --poster-color: transparent; }
+:root[data-theme="dark"] .model3d, .dark .model3d { background: radial-gradient(ellipse at 50% 35%, #1E293B 0%, #0F172A 100%); }
+.model3d-alarm { animation: model3d-shake .28s linear infinite; }
+@keyframes model3d-shake { 25% { transform: translate(1px, -1px); } 50% { transform: translate(-1px, 1px); } 75% { transform: translate(1px, 1px); } }
+@media (prefers-reduced-motion: reduce) { .model3d-alarm { animation: none; } }
+.model3d-progress { position: absolute; inset: auto 0 12px; text-align: center; font-size: 12px; color: #64748B; }
+.model3d-spot { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px 3px 5px; border: 2px solid var(--spot);
+  border-radius: 999px; background: rgba(255,255,255,.94); color: #0F172A; font: 600 11px/1.2 var(--font-sans, system-ui), sans-serif;
+  white-space: nowrap; cursor: default; box-shadow: 0 2px 6px rgba(15,23,42,.18); transform: translateY(-50%); }
+.model3d-spot i { width: 9px; height: 9px; border-radius: 50%; background: var(--spot); box-shadow: 0 0 0 3px color-mix(in srgb, var(--spot) 25%, transparent); }
+.model3d-spot b { color: var(--spot); }
+.model3d-spot[data-visible="false"] { opacity: .35; }
+.model3d-foot { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; font-size: 11.5px; color: #6B7280; }
+.model3d-foot i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 3px 0 4px; vertical-align: 0; }
+.model3d-foot a { color: inherit; text-decoration: underline; }
+@media (max-width: 600px) { .model3d-spot { font-size: 10px; padding: 2px 6px 2px 4px; } }
