@@ -47,7 +47,7 @@ function EquipmentScreen({ predictions, selectedEquipment, addWorkOrder }) {
               {predictions.map((p) => (
                 <tr key={p.id} style={{ cursor: "pointer" }} onClick={() => handleSelect(p)}>
                   <td style={{ color: "#6B7280", fontSize: "12px" }}>{p.id}</td>
-                  <td style={{ fontWeight: 600 }}>{p.name} {p.demo && <span className="pill pill-attention" style={{ marginLeft: 4, fontSize: 10 }}>DEMO</span>}</td>
+                  <td style={{ fontWeight: 600 }}>{p.name} {p.demo && <span className="pill pill-attention" style={{ marginLeft: 4, fontSize: 10 }}>SIMULATED</span>}</td>
                   <td style={{ color: "#6B7280" }}>{p.location}</td>
                   <td>
                     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>

@@ -158,7 +158,7 @@ Suggested fix: ${h.suggested_fix.steps.map((x, k) => `${k + 1}. ${x}`).join(" ")
           <span className="pill pill-attention" title="Hybrid: readings are simulated (no sensors on GEN-001), anchored to the real Mikano SP-20 datasheet, DSE alarm limits and the real Marine Engine Fault dataset">
             {h.data_origin === "real" ? "Live data" : h.data_origin === "replay" ? "Replayed data" : "Hybrid data"}
           </span>
-          {h.demo && <span className="pill pill-critical">DEMO MODE</span>}
+          {h.demo && <span className="pill pill-critical">SIMULATED FAULT</span>}
           <span style={{ fontSize: 12, color: "#6B7280", display: "flex", alignItems: "center", gap: 4 }}>
             <Clock size={12} /> {h.time.replace("T", " ")}
           </span>

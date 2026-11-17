@@ -132,7 +132,7 @@ function AssetScreen({ assetId, assetHealth, assetError, onNavigate, onCreateWor
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <span className="pill pill-attention" title={h.origin_note}>{ORIGIN[h.data_origin] || "Simulated data"}</span>
-          {h.demo && <span className="pill pill-critical">DEMO MODE</span>}
+          {h.demo && <span className="pill pill-critical">SIMULATED FAULT</span>}
           <span style={{ fontSize: 12, color: "#6B7280", display: "flex", alignItems: "center", gap: 4 }}><Clock size={12} /> {h.time.replace("T", " ")}</span>
         </div>
       </div>

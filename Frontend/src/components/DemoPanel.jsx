@@ -32,7 +32,7 @@ function DemoPanel({ generatorHealth: h, currentUser, compact, apiBase = "/api/d
         setFaults(d.faults)
         setFault((f) => f || (d.faults[0] && d.faults[0].fault) || "")
       })
-      .catch((e) => setError("Demo list unavailable: " + e.message))
+      .catch((e) => setError("Fault list unavailable: " + e.message))
   }, [apiBase])
 
   if (!currentUser || currentUser.role !== "admin") return null
@@ -42,7 +42,7 @@ function DemoPanel({ generatorHealth: h, currentUser, compact, apiBase = "/api/d
     setError(null)
     fetch(API + apiBase + "/fault", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
       .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
-      .then(({ ok, d }) => { if (!ok) setError(d.details || d.error || "Demo request failed") })
+      .then(({ ok, d }) => { if (!ok) setError(d.details || d.error || "Simulation request failed") })
       .catch(() => setError("Backend on port 3000 is not reachable"))
       .finally(() => setBusy(false))
   }
@@ -55,9 +55,9 @@ function DemoPanel({ generatorHealth: h, currentUser, compact, apiBase = "/api/d
           <FlaskConical size={18} color={demo ? "#D97706" : "#2563EB"} />
           <div>
             <div className="card-title">
-              Fault-injection demo{" "}
+              Fault simulation{" "}
               {demo
-                ? <span className="pill pill-attention" style={{ marginLeft: 6 }}>DEMO MODE: injected {demo.label.toLowerCase()} fault</span>
+                ? <span className="pill pill-attention" style={{ marginLeft: 6 }}>SIMULATED: injected {demo.label.toLowerCase()} fault</span>
                 : <span className="pill pill-pending" style={{ marginLeft: 6 }}>Off</span>}
             </div>
             {!compact && (
@@ -76,10 +76,10 @@ function DemoPanel({ generatorHealth: h, currentUser, compact, apiBase = "/api/d
             {faults.map((f) => <option key={f.fault} value={f.fault}>{f.label}</option>)}
           </select>
           <button className="btn btn-primary btn-sm" disabled={busy || !fault} onClick={() => send({ fault, command: "start" })}>
-            <PlayCircle size={14} style={{ marginRight: 6 }} />{demo ? "Restart demo" : "Start demo"}
+            <PlayCircle size={14} style={{ marginRight: 6 }} />{demo ? "Restart simulation" : "Start simulation"}
           </button>
           <button className="btn btn-secondary btn-sm" disabled={busy || !demo} onClick={() => send({ command: "reset" })}>
-            <StopCircle size={14} style={{ marginRight: 6 }} />Stop demo
+            <StopCircle size={14} style={{ marginRight: 6 }} />Stop simulation
           </button>
         </div>
       </div>

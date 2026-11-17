@@ -48,7 +48,7 @@ function MachineDetail({ machine: p, onClose, onCreateWorkOrder }) {
       <div className="card-header" style={{ gap: 10, flexWrap: "wrap" }}>
         <div>
           <div className="card-title">{p.name}</div>
-          <div className="card-sub">{p.id} · {p.location}{p.demo ? " · DEMO: injected fault" : ""}</div>
+          <div className="card-sub">{p.id} · {p.location}{p.demo ? " · SIMULATED: injected fault" : ""}</div>
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <span className={STATUS_PILL[p.status] || "pill pill-pending"}>{p.status}{p.healthScore != null ? ` · ${p.healthScore}%` : ""}</span>

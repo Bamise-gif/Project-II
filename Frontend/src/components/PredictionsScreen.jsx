@@ -98,7 +98,7 @@ function PredictionsScreen({ predictions, addWorkOrder, currentUser }) {
             {filtered.map((p) => (
               <tr key={p.id} style={{ cursor: "pointer" }} onClick={() => setSelected(p.id)}>
                 <td>
-                  <div style={{ fontWeight: 600 }}>{p.name} {p.demo && <span className="pill pill-attention" style={{ marginLeft: 4, fontSize: 10 }}>DEMO</span>}</div>
+                  <div style={{ fontWeight: 600 }}>{p.name} {p.demo && <span className="pill pill-attention" style={{ marginLeft: 4, fontSize: 10 }}>SIMULATED</span>}</div>
                   <div style={{ fontSize: "11.5px", color: "#6B7280" }}>{p.id}</div>
                 </td>
                 <td>

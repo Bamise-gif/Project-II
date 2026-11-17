@@ -285,7 +285,7 @@ def current() -> tuple[pd.DataFrame, int, dict]:
         demo = {"active": True, "fault": f, "label": info["label"], "what": info["what"],
                 "severity": round(sev, 2), "severity_max": info["severity_max"],
                 "seconds": c["demo_i"] - _warmup, "started": c["demo_started"],
-                "note": "Demo mode: this fault is injected into a healthy run with the simulator's fault physics; "
+                "note": "Simulated fault: injected into a healthy run with the simulator's fault physics; "
                         "health and alerts are computed by the real models"}
         return DEMOS[f], c["demo_i"], {"demo": demo, "off": 0}
     return REPLAY, c["i"], {"demo": None, "off": c["off"]}

@@ -319,7 +319,7 @@ function DashboardScreen({ predictions, equipmentStatus, generatorHealth, genera
                       p.status === "Critical" ? "pill pill-critical" : p.monitored === false ? "pill" : "pill pill-attention"
                     } style={p.monitored === false ? { background: "#F3F4F6", color: "#6B7280" } : undefined}
                       title={p.monitored === false ? p.reason : undefined}>{p.status}</span>
-                    {p.demo && <div><span className="pill pill-attention" style={{ marginTop: 4, display: "inline-block", fontSize: 10 }}>DEMO</span></div>}
+                    {p.demo && <div><span className="pill pill-attention" style={{ marginTop: 4, display: "inline-block", fontSize: 10 }}>SIMULATED</span></div>}
                     {p.phase && p.phase !== "running" && (
                       <div style={{ fontSize: 11, color: "#6B7280", marginTop: 4 }}>{phaseText({ phase: p.phase })}</div>
                     )}

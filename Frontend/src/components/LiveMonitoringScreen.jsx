@@ -177,7 +177,7 @@ function LiveMonitoringScreen() {
                     <td style={{ fontWeight: 600 }}>{s && s.health_score !== null && s.health_score !== undefined ? s.health_score + "%" : "—"}</td>
                     <td>
                       {s ? <span className={STATUS_PILL[s.status] || "pill pill-pending"}>{s.phase === "starting" ? "Starting" : s.status || "—"}</span> : "—"}
-                      {s?.demo && <span className="pill pill-attention" style={{ marginLeft: 4 }}>DEMO</span>}
+                      {s?.demo && <span className="pill pill-attention" style={{ marginLeft: 4 }}>SIMULATED</span>}
                     </td>
                     <td style={{ color: "#6B7280", fontSize: 12 }}>{replayTime(s?.time)}</td>
                   </tr>

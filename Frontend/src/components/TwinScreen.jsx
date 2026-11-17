@@ -208,7 +208,7 @@ function TwinScreen({ generatorHealth: h }) {
       <div className="grid-2" style={{ gap: 16, marginBottom: 16 }}>
         <div className="card">
           <div className="card-header"><div className="card-title"><Boxes size={15} style={{ verticalAlign: -2, marginRight: 6 }} />Components and relationships</div>
-            {h?.demo && <span className="pill pill-attention">DEMO</span>}</div>
+            {h?.demo && <span className="pill pill-attention">SIMULATED</span>}</div>
           {twin ? <TwinGraph twin={twin} /> : <p style={{ fontSize: 13, color: "#6B7280" }}>Loading the twin…</p>}
           <p style={{ fontSize: 11.5, color: "#6B7280", margin: 0 }}>Border colour = the part's status from the model. Arrows are the twin's relationships (cools, lubricates, feeds, drives, charges).</p>
         </div>
