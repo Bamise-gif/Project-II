@@ -5,6 +5,9 @@ Run in the VS Code terminal from the project folder:
 
 Writes four files to data/live_samples/, one reading per minute, like a cheap data logger:
     GEN-001_sample_simulated_healthy.csv   a day of grid outages: 3 generator runs, all healthy
+    GEN-001_sample_simulated_small_dip.csv the same day, with one mild episode in the hot afternoon at peak load
+                                         (coolant a few C warmer, a little more vibration) that settles again:
+                                         health dips slightly, stays healthy, no alert
     GEN-001_sample_simulated_fault.csv     the same day, but in the last run the radiator clogs
                                          and the engine mounting loosens (temperature and vibration rise)
     PUMP-001_sample_simulated_healthy.csv  two days of pump cycles, healthy
@@ -35,6 +38,7 @@ import pandas as pd
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "data", "live_samples")
 DAY = pd.Timestamp("2026-11-17")
+DIP = (4.0, 0.05)   # small afternoon episode: +4 C coolant, +5 % vibration at its peak
 
 
 def ambient(t):
@@ -50,7 +54,8 @@ def campus_load(t, rng):
     return float(np.clip(base + rng.normal(0, 0.04), 0.15, 0.95))
 
 
-def generator(fault: bool, seed: int = 4):
+def generator(fault: bool, seed: int = 4, dip: tuple[float, float] = (0.0, 0.0)):
+    """dip = (extra coolant C, extra vibration share) at the peak of a short afternoon episode."""
     rng = np.random.default_rng(seed)
     runs = [("06:20", "11:40"), ("13:05", "17:35"), ("18:40", "22:30")]   # three outages
     runs = [(DAY + pd.Timedelta(a + ":00"), DAY + pd.Timedelta(b + ":00")) for a, b in [(r[0], r[1]) for r in runs]]
@@ -70,11 +75,12 @@ def generator(fault: bool, seed: int = 4):
         severity = 0.0
         if fault and t >= fault_start:
             severity = min(1.0, (t - fault_start) / (fault_end - fault_start)) ** 1.3
-        target = 82.0 + 7.0 * load + 0.18 * (amb - 27) + 14.0 * severity        # clogged radiator adds heat
+        bump = np.exp(-(((t - (DAY + pd.Timedelta("14:20:00"))).total_seconds() / 60) / 18.0) ** 2)  # 14:20, about 40 min
+        target = 82.0 + 7.0 * load + 0.18 * (amb - 27) + 14.0 * severity + dip[0] * bump   # clogged radiator adds heat
         tau = 10.0 if mins < 30 else 6.0
         coolant = target + (coolant - target) * np.exp(-1 / tau)
         # fixed 1,500 rpm: vibration changes only a few % with load; a loosening mount raises it
-        vib = mount * (0.97 + 0.06 * load) * (1 + 1.5 * severity)
+        vib = mount * (0.97 + 0.06 * load) * (1 + 1.5 * severity) * (1 + dip[1] * bump)
         if mins < 2:
             vib *= 1.8                                                           # start-up shake
         vib *= 1 + rng.normal(0, 0.05)
@@ -135,6 +141,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     files = {
         "GEN-001_sample_simulated_healthy.csv": ("GEN-001", generator(False)),
+        "GEN-001_sample_simulated_small_dip.csv": ("GEN-001", generator(False, dip=DIP)),
         "GEN-001_sample_simulated_fault.csv": ("GEN-001", generator(True)),
         "PUMP-001_sample_simulated_healthy.csv": ("PUMP-001", pump(False)),
         "PUMP-001_sample_simulated_fault.csv": ("PUMP-001", pump(True)),

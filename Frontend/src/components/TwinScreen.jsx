@@ -21,7 +21,7 @@ function TwinGraph({ twin }) {
   const byId = Object.fromEntries(twin.twins.map((t) => [t.$dtId, t]))
   const edges = twin.relationships.filter((r) => NODES[r.source] && NODES[r.target] && r.name !== "hasComponent")
   return (
-    <svg viewBox="0 0 600 310" style={{ width: "100%", maxHeight: 330 }} role="img" aria-label="Digital twin graph of GEN-001">
+    <svg className="twin-graph" viewBox="0 0 600 310" style={{ width: "100%", minWidth: 540, maxHeight: 330 }} role="img" aria-label="Digital twin graph of GEN-001">
       <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8" /></marker></defs>
       {twin.relationships.filter((r) => r.name === "hasComponent" && NODES[r.target]).map((r) => (
         <line key={"h" + r.target} x1={NODES["GEN-001"].x} y1={NODES["GEN-001"].y + 16} x2={NODES[r.target].x} y2={NODES[r.target].y - 18} stroke="#E2E8F0" strokeDasharray="3 3" />

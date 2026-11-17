@@ -121,7 +121,7 @@ function HelpDeskScreen({ currentUser, openThread }) {
         </div>
 
         <div className="card helpdesk-thread">
-          {!current && <p style={{ color: "#6B7280", fontSize: 13 }}>Choose a conversation on the left.</p>}
+          {!current && <p style={{ color: "#6B7280", fontSize: 13 }}>Choose a report to open its conversation.</p>}
           {current && (
             <>
               <div className="card-header" style={{ flexWrap: "wrap", gap: 8 }}>

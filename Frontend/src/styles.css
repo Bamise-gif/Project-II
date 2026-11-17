@@ -1359,3 +1359,60 @@ textarea { resize: vertical; min-height: 80px; }
 .alert-all-box { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 12px; padding: 10px 12px; border: 1px solid #FECACA; border-radius: 8px; background: #FEF2F2; color: #991B1B; font-size: 13px; cursor: pointer; }
 .alert-all-box input { margin-top: 3px; }
 .alert-all-pill { display: inline-block; padding: 1px 7px; border-radius: 999px; background: #DC2626; color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .03em; }
+
+/* ── Fit every screen (phones 320 px up to wide monitors) ─────────────────────
+   Last in the file on purpose: it overrides the rules above.
+   1. grid and flex children may shrink below their content width (the root cause of sideways scrolling)
+   2. a wide table scrolls inside its own card instead of pushing the whole page
+   3. small screens: compact header, wrapping card headers and tabs, no 50 px indent on page titles */
+.main-area, .main-content, .content, .page-content { min-width: 0; max-width: 100%; }
+.grid-2 > *, .grid-3 > *, .grid-7-5 > *, .kpi-grid > *, .machine-grid > * { min-width: 0; }
+.card { min-width: 0; max-width: 100%; }
+.card:has(table) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.card-header { flex-wrap: wrap; gap: 8px 12px; }
+.card-header > * { min-width: 0; }
+.tabs { overflow-x: auto; scrollbar-width: thin; }
+.tab { white-space: nowrap; flex-shrink: 0; }
+.topbar { min-width: 0; }
+.topbar-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topbar-actions { flex-shrink: 0; }
+img, svg, video, canvas { max-width: 100%; }
+select, input, textarea { max-width: 100%; }
+pre, code { overflow-wrap: anywhere; }
+
+@media (max-width: 1100px) {
+  table { font-size: 12.5px; }
+  th, td { padding-left: 8px; padding-right: 8px; }
+}
+
+@media (max-width: 900px) {
+  .page-header { margin-left: 0; }
+  td, th { white-space: nowrap; }       /* rows stay readable; the card scrolls sideways */
+  td .pill, td .btn { white-space: nowrap; }
+}
+
+@media (max-width: 600px) {
+  .topbar { gap: 8px; padding: 0 10px !important; }
+  .topbar-actions { gap: 6px; }
+  .avatar-name { display: none; }
+  .avatar-chip { padding: 3px; }
+  .icon-btn { width: 34px; height: 34px; }
+  .content, .page-content { padding: 12px !important; }
+  .card { padding: 14px; border-radius: 10px; }
+  .page-header h1 { font-size: 19px; }
+  .kpi-value { font-size: 24px; }
+}
+@media (max-width: 900px) { .quick-nav-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .quick-nav-grid { grid-template-columns: 1fr; } }
+
+/* phone polish */
+.landing-signin { white-space: nowrap; }
+.card:has(.twin-graph) { overflow-x: auto; }           /* the twin diagram keeps readable labels and scrolls on phones */
+@media (max-width: 600px) {
+  .view-as { padding: 2px 4px 2px 8px; }
+  .view-as select { min-width: 0; max-width: 84px; }
+  .topbar:has(.view-as) .topbar-title { visibility: hidden; }   /* the page heading below already names the page */
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px; }
+  .kpi-card { min-height: 0; padding: 14px; }
+}
+@media (max-width: 330px) { .kpi-grid { grid-template-columns: 1fr !important; } }
