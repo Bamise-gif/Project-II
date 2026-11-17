@@ -74,6 +74,13 @@ function generatorToPrediction(h, id = "GEN-001") {
 function App() {
   const [currentUser, setCurrentUser] = useState(() => loadSession())   // remembered until logout
   const [authView, setAuthView] = useState("landing")
+  // The app always opens on the landing page in a new tab or browser, even when the login is remembered.
+  // "Entered" lasts for this tab only (sessionStorage), so a refresh inside the app stays where it is.
+  const [entered, setEnteredState] = useState(() => { try { return window.sessionStorage.getItem("aaua_entered") === "1" } catch { return false } })
+  function setEntered(v) {
+    setEnteredState(v)
+    try { v ? window.sessionStorage.setItem("aaua_entered", "1") : window.sessionStorage.removeItem("aaua_entered") } catch { /* ignore */ }
+  }
   const [currentSection, setCurrentSection] = useState(() => HOME_SECTION[loadSession()?.role] || "dashboard")
 
   // a remembered session is checked with the backend: expired or disabled accounts are signed out
@@ -93,6 +100,7 @@ function App() {
   }, [currentUser?.token])   // eslint-disable-line react-hooks/exhaustive-deps
 
   function signIn(user) {
+    setEntered(true)
     saveSession(user)
     setCurrentUser(user)
     setCurrentSection(HOME_SECTION[user.role] || "dashboard")
@@ -101,6 +109,7 @@ function App() {
   function signOut() {
     clearSession()
     setCurrentUser(null)
+    setEntered(false)
     setViewAs(null)
     setAuthView("landing")
   }
@@ -341,6 +350,12 @@ function App() {
         audience: ["admin", "manager", "technician"]
       })
     })
+  }
+
+  // still signed in from before, but this tab has not entered yet: landing page first;
+  // "Sign in" then goes straight in without the password
+  if (currentUser && !entered) {
+    return <LandingScreen onSignIn={() => setEntered(true)} onStudentSignUp={() => setEntered(true)} />
   }
 
   if (!currentUser) {
