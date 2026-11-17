@@ -22,7 +22,7 @@ const MACHINES = [
 ]
 const RANGES = { "1": { label: "Last 1 hour", n: 12 }, "3": { label: "Last 3 hours", n: 36 }, "12": { label: "Last 12 hours", n: 144 } }
 const STATUS_PILL = { healthy: "pill pill-healthy", attention: "pill pill-attention", critical: "pill pill-critical" }
-const ORIGIN = { real: "Live sensors", synthetic: "Demo upload (synthetic)", replay: "Replayed", simulated: "Hybrid", hybrid: "Hybrid" }
+const ORIGIN = { real: "Live sensors", synthetic: "Sample data (simulated)", replay: "Replayed", simulated: "Hybrid", hybrid: "Hybrid" }
 
 const cleanUnit = (u) => String(u || "").replace(/Â/g, "")   // the asset service sends "Â°C"
 const fmt = (v, nd = 1) => (v === null || v === undefined || Number.isNaN(Number(v)) ? "—" : Number(v).toFixed(nd))

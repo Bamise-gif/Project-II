@@ -58,11 +58,11 @@ function LiveUpload({ assetId, currentUser, onChanged }) {
             <div className="card-title">
               Real readings{" "}
               {live ? <span className={status.data_origin === "synthetic" ? "pill pill-attention" : "pill pill-healthy"} style={{ marginLeft: 6 }}>
-                  {status.data_origin === "synthetic" ? "DEMO UPLOAD (synthetic)" : "LIVE"}: {status.readings_stored.toLocaleString()} readings</span>
+                  {status.data_origin === "synthetic" ? "SAMPLE DATA (simulated)" : "LIVE"}: {status.readings_stored.toLocaleString()} readings</span>
                 : <span className="pill pill-pending" style={{ marginLeft: 6 }}>{status && status.readings_stored ? "Saved, not shown" : "None yet"}</span>}
             </div>
             <div style={{ fontSize: 12, color: "#6B7280", marginTop: 4 }}>
-              Upload a CSV with the columns <code>{status ? status.template : "time,vibration_mms"}</code>. Vibration is velocity RMS in mm/s{assetId === "GEN-001" ? "; temperature is the engine (coolant) temperature in °C" : ""}. Add a column <code>data_origin</code> = <code>synthetic</code> for demo files: they are then labelled as a demo, not as live sensors.
+              Upload a CSV with the columns <code>{status ? status.template : "time,vibration_mms"}</code>. Vibration is velocity RMS in mm/s{assetId === "GEN-001" ? "; temperature is the engine (coolant) temperature in °C" : ""}. Add a column <code>data_origin</code> = <code>synthetic</code> for sample files: they are then labelled as sample data, not as live sensors.
               The first 4 running hours teach the system this machine's normal{assetId === "PUMP-001" ? "; vibration above 1.8 / 4.5 mm/s (ISO 10816 class I) is amber / red" : ""}.
             </div>
           </div>

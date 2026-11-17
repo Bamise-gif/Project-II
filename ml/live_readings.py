@@ -14,7 +14,7 @@ CSV format (one row per reading, any sampling rate, header names are flexible):
   running      : optional 1/0. Without it, readings with vibration below the stopped level count
                  as stopped and are left out (a stopped machine says nothing about its health).
   data_origin  : optional. "real" (the default) or "synthetic" / "simulated" / "demo". Files marked
-                 synthetic are shown as "Demo upload (synthetic)", never as live sensor readings.
+                 synthetic are shown as "Sample data (simulated)", never as live sensor readings.
   GEN-001 also accepts temperature_c (engine / coolant temperature, DSE limits 95 C alarm, 98 C shutdown).
 
 How it scores (same rules as the trained assets, so the screens read the same):
@@ -250,7 +250,7 @@ def state(store: LiveStore, aid: str, i: int | None = None) -> dict:
     raw = store.raw[aid]
     out = {
         "asset": spec["asset"], "data_origin": store.origin.get(aid, "real"), "mode": "live", "demo": None,
-        "origin_note": f"{'Synthetic demo readings (not from a sensor)' if store.origin.get(aid) == 'synthetic' else 'Real readings'} uploaded from {store.source.get(aid)}: {len(raw):,} readings, "
+        "origin_note": f"{'Sample readings, simulated (not from a sensor)' if store.origin.get(aid) == 'synthetic' else 'Real readings'} uploaded from {store.source.get(aid)}: {len(raw):,} readings, "
                        f"{raw.time.min():%d %b %Y %H:%M} to {raw.time.max():%d %b %Y %H:%M}",
         "time": r["time"].isoformat(), "phase": "running",
         "readings": {s: _num(r[s]) for s in sig}, "expected": {s: _num(r[f"exp_{s}"]) for s in sig},

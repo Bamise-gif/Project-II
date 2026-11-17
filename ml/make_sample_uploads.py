@@ -1,17 +1,17 @@
-"""Make realistic DEMO upload files for GEN-001 and PUMP-001 (synthetic, clearly labelled).
+"""Make realistic SAMPLE upload files for GEN-001 and PUMP-001 (synthetic, clearly labelled).
 
 Run in the VS Code terminal from the project folder:
-    python ml/make_demo_uploads.py
+    python ml/make_sample_uploads.py
 
 Writes four files to data/live_samples/, one reading per minute, like a cheap data logger:
-    GEN-001_demo_synthetic_healthy.csv   a day of grid outages: 3 generator runs, all healthy
-    GEN-001_demo_synthetic_fault.csv     the same day, but in the last run the radiator clogs
+    GEN-001_sample_simulated_healthy.csv   a day of grid outages: 3 generator runs, all healthy
+    GEN-001_sample_simulated_fault.csv     the same day, but in the last run the radiator clogs
                                          and the engine mounting loosens (temperature and vibration rise)
-    PUMP-001_demo_synthetic_healthy.csv  two days of pump cycles, healthy
-    PUMP-001_demo_synthetic_fault.csv    the same two days, a bearing wears in the second afternoon
+    PUMP-001_sample_simulated_healthy.csv  two days of pump cycles, healthy
+    PUMP-001_sample_simulated_fault.csv    the same two days, a bearing wears in the second afternoon
 Columns: time, vibration_mms, temperature_c, data_origin (= "synthetic").
 
-Every file says data_origin = synthetic, so the app shows "Demo upload (synthetic)", never "live
+Every file says data_origin = synthetic, so the app shows "Sample data (simulated)", never "live
 sensors". For a REAL pump file use data/live_samples/pump_real_newater_pump2.csv (university water
 pump, Zenodo 13808085) or a recording from the generator converted with convert_phone_vibration.py.
 
@@ -134,10 +134,10 @@ def check(name, df, aid):
 def main():
     os.makedirs(OUT, exist_ok=True)
     files = {
-        "GEN-001_demo_synthetic_healthy.csv": ("GEN-001", generator(False)),
-        "GEN-001_demo_synthetic_fault.csv": ("GEN-001", generator(True)),
-        "PUMP-001_demo_synthetic_healthy.csv": ("PUMP-001", pump(False)),
-        "PUMP-001_demo_synthetic_fault.csv": ("PUMP-001", pump(True)),
+        "GEN-001_sample_simulated_healthy.csv": ("GEN-001", generator(False)),
+        "GEN-001_sample_simulated_fault.csv": ("GEN-001", generator(True)),
+        "PUMP-001_sample_simulated_healthy.csv": ("PUMP-001", pump(False)),
+        "PUMP-001_sample_simulated_fault.csv": ("PUMP-001", pump(True)),
     }
     for name, (aid, df) in files.items():
         df.to_csv(os.path.join(OUT, name), index=False, date_format="%Y-%m-%d %H:%M:%S")
