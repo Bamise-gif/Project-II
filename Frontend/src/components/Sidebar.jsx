@@ -1,4 +1,4 @@
-import { Home, HardDrive, Activity, BarChart3, Bell, Wrench, FileText, Settings, LogOut, ClipboardList, Users, Headset, MessageSquare } from "lucide-react"
+import { Home, HardDrive, Activity, BarChart3, Bell, Wrench, FileText, Settings, LogOut, ClipboardList, Users, Headset, MessageSquare, Boxes } from "lucide-react"
 import logo from "../assets/images/logo.png"
 
 const navigationItems = [
@@ -6,6 +6,7 @@ const navigationItems = [
   { id: "dashboard", label: "Dashboard", icon: Home, roles: ["manager", "technician", "executive", "admin"] },
   { id: "equipment", label: "Equipment", icon: HardDrive, roles: ["manager", "technician", "admin"] },
   { id: "monitoring", label: "Live Monitoring", icon: Activity, roles: ["manager", "technician", "admin"] },
+  { id: "twin", label: "Digital Twin", icon: Boxes, roles: ["manager", "technician", "admin"] },
   { id: "predictions", label: "Predictions", icon: BarChart3, roles: ["manager", "admin"] },
   { id: "alerts", label: "Alerts", icon: Bell, roles: ["manager", "executive", "admin"] },
   { id: "maintenance", label: "Maintenance", icon: Wrench, roles: ["manager", "technician", "admin"] },

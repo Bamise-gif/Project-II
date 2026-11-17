@@ -16,6 +16,7 @@ import LandingScreen from "./components/LandingScreen"
 import UsersScreen from "./components/UsersScreen"
 import TechnicianScreen from "./components/TechnicianScreen"
 import HelpDeskScreen from "./components/HelpDeskScreen"
+import TwinScreen from "./components/TwinScreen"
 import { loadSession, saveSession, clearSession } from "./auth"
 
 // where each role lands after signing in (PRD: technicians on their work orders, everyone else on the dashboard)
@@ -418,6 +419,7 @@ function App() {
     )
     if (currentSection === "users" && viewUser.role === "admin") return <UsersScreen {...sharedProps} />
     if (currentSection === "workorders") return <TechnicianScreen {...sharedProps} />
+    if (currentSection === "twin") return <TwinScreen {...sharedProps} />
     if (currentSection === "helpdesk") return <HelpDeskScreen {...sharedProps} key={openThread ? openThread.at : "inbox"} openThread={openThread} />
     if (currentSection === "reports") return <ReportsScreen {...sharedProps} />
     if (currentSection === "settings") return <SettingsScreen {...sharedProps} currentUser={viewUser} />

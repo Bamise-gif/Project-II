@@ -454,6 +454,18 @@ app.get("/api/generator/trend", async (req, res) => {
   return res.status(result.status).json(result.body)
 })
 
+// GEN-001 digital twin: the DTDL twin graph with live values, and what-if scenarios
+app.get("/api/twin", async (req, res) => {
+  const result = await modelService("/twin")
+  return res.status(result.status).json(result.body)
+})
+app.post("/api/twin/whatif", requireRole(...STAFF_ROLES), async (req, res) => {
+  const result = await modelService("/twin/whatif", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(req.body || {})
+  })
+  return res.status(result.status).json(result.body)
+})
+
 // Fault-injection demo (PRD): which faults can be injected, and whether a demo is running
 app.get("/api/demo", async (req, res) => {
   const result = await modelService("/demo")

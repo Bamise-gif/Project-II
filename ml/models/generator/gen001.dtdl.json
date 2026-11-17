@@ -1,0 +1,111 @@
+[
+  {
+    "@context": "dtmi:dtdl:context;3",
+    "@id": "dtmi:aaua:keeper:Generator;1",
+    "@type": "Interface",
+    "displayName": "Standby diesel generator (Mikano SP-20)",
+    "contents": [
+      { "@type": "Property", "name": "assetId", "schema": "string" },
+      { "@type": "Property", "name": "make", "schema": "string" },
+      { "@type": "Property", "name": "modelName", "schema": "string" },
+      { "@type": "Property", "name": "ratedKVA", "schema": "double" },
+      { "@type": "Property", "name": "ratedKW", "schema": "double" },
+      { "@type": "Property", "name": "location", "schema": "string" },
+      { "@type": "Property", "name": "controller", "schema": "string" },
+      { "@type": "Telemetry", "name": "loadKW", "schema": "double" },
+      { "@type": "Telemetry", "name": "ambientC", "schema": "double" },
+      { "@type": "Telemetry", "name": "minutesRunning", "schema": "integer" },
+      { "@type": "Telemetry", "name": "healthScore", "schema": "integer" },
+      { "@type": "Telemetry", "name": "status", "schema": "string" },
+      { "@type": "Telemetry", "name": "alert", "schema": "string" },
+      { "@type": "Component", "name": "engine", "schema": "dtmi:aaua:keeper:Engine;1" },
+      { "@type": "Component", "name": "cooling", "schema": "dtmi:aaua:keeper:CoolingSystem;1" },
+      { "@type": "Component", "name": "lubrication", "schema": "dtmi:aaua:keeper:Lubrication;1" },
+      { "@type": "Component", "name": "alternator", "schema": "dtmi:aaua:keeper:Alternator;1" },
+      { "@type": "Component", "name": "battery", "schema": "dtmi:aaua:keeper:Battery;1" },
+      { "@type": "Component", "name": "fuel", "schema": "dtmi:aaua:keeper:FuelSystem;1" },
+      { "@type": "Relationship", "name": "locatedIn", "target": "dtmi:aaua:keeper:Building;1" },
+      { "@type": "Relationship", "name": "monitoredBy", "target": "dtmi:aaua:keeper:TwinModel;1" }
+    ]
+  },
+  {
+    "@context": "dtmi:dtdl:context;3",
+    "@id": "dtmi:aaua:keeper:Engine;1",
+    "@type": "Interface",
+    "displayName": "Diesel engine",
+    "contents": [
+      { "@type": "Telemetry", "name": "rpm", "schema": "double" },
+      { "@type": "Telemetry", "name": "faultProbability30m", "schema": "double" },
+      { "@type": "Property", "name": "status", "schema": "string" },
+      { "@type": "Property", "name": "score", "schema": "integer" },
+      { "@type": "Relationship", "name": "drives", "target": "dtmi:aaua:keeper:Alternator;1" }
+    ]
+  },
+  {
+    "@context": "dtmi:dtdl:context;3",
+    "@id": "dtmi:aaua:keeper:CoolingSystem;1",
+    "@type": "Interface",
+    "displayName": "Cooling system (radiator, fan, coolant)",
+    "contents": [
+      { "@type": "Telemetry", "name": "coolantC", "schema": "double" },
+      { "@type": "Telemetry", "name": "expectedCoolantC", "schema": "double" },
+      { "@type": "Property", "name": "shutdownC", "schema": "double" },
+      { "@type": "Property", "name": "status", "schema": "string" },
+      { "@type": "Property", "name": "score", "schema": "integer" },
+      { "@type": "Relationship", "name": "cools", "target": "dtmi:aaua:keeper:Engine;1" }
+    ]
+  },
+  {
+    "@context": "dtmi:dtdl:context;3",
+    "@id": "dtmi:aaua:keeper:Lubrication;1",
+    "@type": "Interface",
+    "displayName": "Lubrication (oil pump, filter, sump)",
+    "contents": [
+      { "@type": "Telemetry", "name": "oilBar", "schema": "double" },
+      { "@type": "Telemetry", "name": "expectedOilBar", "schema": "double" },
+      { "@type": "Property", "name": "shutdownBar", "schema": "double" },
+      { "@type": "Property", "name": "status", "schema": "string" },
+      { "@type": "Property", "name": "score", "schema": "integer" },
+      { "@type": "Relationship", "name": "lubricates", "target": "dtmi:aaua:keeper:Engine;1" }
+    ]
+  },
+  {
+    "@context": "dtmi:dtdl:context;3",
+    "@id": "dtmi:aaua:keeper:Alternator;1",
+    "@type": "Interface",
+    "displayName": "Alternator and voltage regulator (AVR)",
+    "contents": [
+      { "@type": "Telemetry", "name": "voltageV", "schema": "double" },
+      { "@type": "Telemetry", "name": "expectedVoltageV", "schema": "double" },
+      { "@type": "Telemetry", "name": "frequencyHz", "schema": "double" },
+      { "@type": "Telemetry", "name": "expectedFrequencyHz", "schema": "double" },
+      { "@type": "Telemetry", "name": "currentA", "schema": "double" },
+      { "@type": "Property", "name": "status", "schema": "string" },
+      { "@type": "Property", "name": "score", "schema": "integer" },
+      { "@type": "Relationship", "name": "charges", "target": "dtmi:aaua:keeper:Battery;1" }
+    ]
+  },
+  {
+    "@context": "dtmi:dtdl:context;3",
+    "@id": "dtmi:aaua:keeper:Battery;1",
+    "@type": "Interface",
+    "displayName": "Starter battery and charging",
+    "contents": [
+      { "@type": "Telemetry", "name": "batteryV", "schema": "double" },
+      { "@type": "Telemetry", "name": "expectedBatteryV", "schema": "double" },
+      { "@type": "Property", "name": "shutdownV", "schema": "double" },
+      { "@type": "Property", "name": "status", "schema": "string" },
+      { "@type": "Property", "name": "score", "schema": "integer" }
+    ]
+  },
+  {
+    "@context": "dtmi:dtdl:context;3",
+    "@id": "dtmi:aaua:keeper:FuelSystem;1",
+    "@type": "Interface",
+    "displayName": "Fuel system (tank, filters, injectors)",
+    "contents": [
+      { "@type": "Telemetry", "name": "fuelPct", "schema": "double" },
+      { "@type": "Relationship", "name": "feeds", "target": "dtmi:aaua:keeper:Engine;1" }
+    ]
+  }
+]

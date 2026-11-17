@@ -139,6 +139,8 @@ function GeneratorScreen({ generatorHealth: h, generatorError, onNavigate, onCre
       task,
       priority: h.alert || h.status === "critical" ? "High" : "Medium",
       description: `GEN-001: ${h.reason} (health ${h.health_score ?? "—"}, reading of ${h.time.replace("T", " ")}, ${h.data_origin} data)`
+        + (h.suggested_fix ? `
+Suggested fix: ${h.suggested_fix.steps.map((x, k) => `${k + 1}. ${x}`).join(" ")} Have ready: ${h.suggested_fix.parts.join(", ")}.` : "")
     })
   }
 
@@ -214,6 +216,12 @@ function GeneratorScreen({ generatorHealth: h, generatorError, onNavigate, onCre
                 ? `Most likely fault: ${h.predicted_fault.replace(/_/g, " ")} (${Math.round((h.confidence || 0) * 100)}%)`
                 : "No fault pattern in the readings"}
             </div>
+            {h.suggested_fix && (
+              <div style={{ marginTop: 8, fontSize: 12.5 }}>
+                <b>Suggested fix:</b> {h.suggested_fix.steps.slice(0, 3).join("; ")}{h.suggested_fix.steps.length > 3 ? "; …" : ""}
+                <div style={{ color: "#B45309", fontWeight: 600, marginTop: 2 }}>{h.suggested_fix.urgency}</div>
+              </div>
+            )}
           </div>
         </div>
       </div>

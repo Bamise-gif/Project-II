@@ -40,6 +40,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "ml"))
 import generator_demo as D  # noqa: E402  (fault-injection demo)
 import generator_health as H  # noqa: E402  (shared health score, part colours, alerts)
+import twin_decisions as TD  # noqa: E402  (suggested fixes, what-if scenarios, DTDL twin)
 import train_generator_twin as T  # noqa: E402  (shared feature code)
 
 MODEL_DIR = ROOT / "ml" / "models" / "generator"
@@ -235,6 +236,7 @@ def _scored_state(r: pd.Series) -> dict:
         "remaining_life_days": life["act_within_days"] if life else None,
         "remaining_life_hours": round(life["act_within_days"] * 24) if life else None,
         "remaining_life": life,
+        "suggested_fix": TD.suggest(alert, r["status"], life),
         "result_time": r["time"].isoformat(),     # time of the reading this result was computed on
     }
 
@@ -347,6 +349,36 @@ def demo_fault():
         _cursor.update({"demo": fault, "demo_i": _warmup, "demo_started": pd.Timestamp.now().isoformat(timespec="seconds")})
     return jsonify({"ok": True, "active": True, "fault": fault, "label": D.FAULTS[fault]["label"],
                     "alert_expected_after_seconds": _first_alert[fault]})
+
+
+@app.get("/twin")
+def twin_graph():
+    """The generator as a DTDL twin graph (properties, telemetry, components, relationships) with live values."""
+    frame, i, extra = current()
+    st = row_state(frame.iloc[i], frame)
+    st["demo"] = extra["demo"]
+    return jsonify(TD.twin_instance(st))
+
+
+@app.post("/twin/whatif")
+def twin_whatif():
+    """Run the twin at chosen conditions: {load_frac, ambient_c, minutes_running, hours_since_service, keep_wear}."""
+    p = request.get_json(silent=True) or {}
+    frame, i, _ = current()
+    r = frame.iloc[i]
+    if pd.isna(r.get(f"exp_{T.SIGNALS[0]}")):
+        return jsonify({"error": "The generator has no full reading yet; try again in a few seconds"}), 409
+    now = {"conditions": {c: float(r[c]) for c in T.CONDITIONS},
+           "readings": {s: (None if pd.isna(r[s]) else float(r[s])) for s in T.SIGNALS},
+           "expected": {s: float(r[f"exp_{s}"]) for s in T.SIGNALS}}
+    scenario = {c: p.get(c) for c in T.CONDITIONS}
+    try:
+        out = TD.what_if(twin, T.SIGNALS, T.CONDITIONS, now, scenario, bool(p.get("keep_wear", True)))
+    except (TypeError, ValueError) as e:
+        return jsonify({"error": f"Bad scenario value: {e}"}), 400
+    out["time"] = r["time"].isoformat()
+    out["data_origin"] = "simulated"
+    return jsonify(out)
 
 
 @app.post("/predict")

@@ -37,6 +37,7 @@ function Header({ currentScreen, currentUser, onMenuOpen, theme, onThemeToggle, 
     asset:       "Equipment detail",
     users:       "Users",
     workorders:  "Work orders",
+    twin:        "Digital twin",
     helpdesk:    currentUser?.role === "student" ? "Help desk" : "Messages",
   }
 
