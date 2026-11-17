@@ -1,9 +1,11 @@
 import { useState } from "react"
 import { CheckCircle2, Zap, AlertTriangle } from "lucide-react"
 import MachineDetail from "./MachineDetail"
+import LiveUpload from "./LiveUpload"
 import { lifeText } from "../machineSignals"
 
-function PredictionsScreen({ predictions, addWorkOrder }) {
+function PredictionsScreen({ predictions, addWorkOrder, currentUser }) {
+  const [uploadFor, setUploadFor] = useState("GEN-001")   // machine the CSV upload goes to
   const [selected, setSelected] = useState(null)
   const [filter, setFilter] = useState("All Equipment")
 
@@ -44,6 +46,18 @@ function PredictionsScreen({ predictions, addWorkOrder }) {
           <option>Critical</option>
         </select>
       </div>
+
+      {["admin", "manager", "technician"].includes(currentUser?.role) && (
+        <div style={{ marginBottom: 4 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8, flexWrap: "wrap" }}>
+            <span style={{ fontWeight: 600, fontSize: 13.5 }}>Upload readings (CSV) for</span>
+            {[["GEN-001", "Main Generator"], ["PUMP-001", "Water Pump"]].map(([id, name]) => (
+              <button key={id} className={"btn btn-sm " + (uploadFor === id ? "btn-primary" : "btn-secondary")} onClick={() => setUploadFor(id)}>{name} ({id})</button>
+            ))}
+          </div>
+          <LiveUpload key={uploadFor} assetId={uploadFor} currentUser={currentUser} />
+        </div>
+      )}
 
       <div className="card" style={{ marginBottom: "16px" }}>
         <div className="card-title" style={{ marginBottom: "16px" }}>Prediction Summary</div>
