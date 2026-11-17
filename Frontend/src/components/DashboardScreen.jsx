@@ -310,7 +310,7 @@ function DashboardScreen({ predictions, equipmentStatus, generatorHealth, genera
                   style={{ cursor: p.monitored !== false ? "pointer" : "default" }} title={p.monitored !== false ? "Open the " + p.name + " detail view" : undefined}>
                   <td style={{ color: "#6B7280", fontSize: "12px" }}>{p.id}</td>
                   <td style={{ fontWeight: 500 }}>{p.name}
-                    {p.dataOrigin && <div style={{ fontSize: 11, fontWeight: 400, color: "#6B7280" }}>{{ real: "live data", hybrid: "hybrid data", simulated: "simulated data", replay: "replayed data" }[p.dataOrigin] || p.dataOrigin}</div>}
+                    {p.dataOrigin && <div style={{ fontSize: 11, fontWeight: 400, color: "#6B7280" }}>{{ real: "live data", synthetic: "demo upload (synthetic)", hybrid: "hybrid data", simulated: "simulated data", replay: "replayed data" }[p.dataOrigin] || p.dataOrigin}</div>}
                   </td>
                   <td style={{ color: "#6B7280" }}>{p.location}</td>
                   <td>

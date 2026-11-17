@@ -284,7 +284,7 @@ def live_status(asset):
         return jsonify({"error": f"live readings are set up for {list(L.LIVE_SPECS)} only"}), 404
     on = LIVE.is_live(lid)
     return jsonify({"asset": lid, "live": on, "mode": LIVE.mode.get(lid, "replay"), "source": LIVE.source.get(lid),
-                    "readings_stored": int(len(LIVE.raw[lid])) if lid in LIVE.raw else 0,
+                    "readings_stored": int(len(LIVE.raw[lid])) if lid in LIVE.raw else 0, "data_origin": LIVE.origin.get(lid),
                     "signals": list(L.LIVE_SPECS[lid]["signals"]),
                     "template": "time," + ",".join(L.LIVE_SPECS[lid]["signals"])})
 

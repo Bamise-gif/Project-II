@@ -9,7 +9,7 @@ import LiveUpload from "./LiveUpload"
 
 const COLOURS = { green: "var(--status-healthy)", amber: "var(--status-attention)", red: "var(--status-critical)" }
 const SOFT = { green: "var(--status-healthy-soft)", amber: "var(--status-attention-soft)", red: "var(--status-critical-soft)" }
-const ORIGIN = { real: "Live data", replay: "Replayed data", hybrid: "Hybrid data", simulated: "Simulated data" }
+const ORIGIN = { real: "Live data", synthetic: "Demo upload (synthetic)", replay: "Replayed data", hybrid: "Hybrid data", simulated: "Simulated data" }
 
 function fmt(v, digits = 1) {
   return v === null || v === undefined || Number.isNaN(v) ? "—" : Number(v).toFixed(digits)

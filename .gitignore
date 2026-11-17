@@ -48,3 +48,7 @@ venv/
 
 # files people attach in the help desk (photos, voice notes)
 backend/uploads/
+
+# live uploads stored by the app (data/live/<asset>.csv)
+data/live/GEN-001.csv
+data/live/PUMP-001.csv

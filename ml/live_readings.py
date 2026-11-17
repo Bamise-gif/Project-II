@@ -13,6 +13,9 @@ CSV format (one row per reading, any sampling rate, header names are flexible):
                  motor_temp_c, sensor_temp_c)
   running      : optional 1/0. Without it, readings with vibration below the stopped level count
                  as stopped and are left out (a stopped machine says nothing about its health).
+  data_origin  : optional. "real" (the default) or "synthetic" / "simulated" / "demo". Files marked
+                 synthetic are shown as "Demo upload (synthetic)", never as live sensor readings.
+  GEN-001 also accepts temperature_c (engine / coolant temperature, DSE limits 95 C alarm, 98 C shutdown).
 
 How it scores (same rules as the trained assets, so the screens read the same):
   1. readings are averaged into 5-minute rows (the common schema), stopped rows dropped
@@ -48,6 +51,7 @@ ALIASES = {
     "vibration_mms": ["vibration_mms", "vibration", "vib", "velocity", "vibration_rms", "vib_mms", "y_speed", "vibration_mm_s"],
     "temperature_c": ["temperature_c", "temp", "temperature", "motor_temp_c", "sensor_temp_c", "temp_c"],
     "running": ["running", "on", "is_running"],
+    "data_origin": ["data_origin", "origin", "source_type"],
 }
 
 LIVE_SPECS = {
@@ -56,8 +60,12 @@ LIVE_SPECS = {
                   "model": "Mikano SP-20 (20 kVA / 16 kW)"},
         # no fixed limit: a diesel generating set vibrates more than a pump; ISO 8528-9 sets its limits. Add one here
         # ("absolute_amber"/"absolute_red") once the value for this set is confirmed. Until then: its own learned normal.
-        "signals": {"vibration_mms": {"label": "Engine vibration", "unit": "mm/s", "floor": 0.05, "stopped_below": 0.3}},
-        "parts": {"vibration": {"label": "Engine vibration", "signals": ["vibration_mms"]}},
+        "signals": {"vibration_mms": {"label": "Engine vibration", "unit": "mm/s", "floor": 0.05, "stopped_below": 0.3},
+                    "temperature_c": {"label": "Engine temperature", "unit": "°C", "floor": 0.3,
+                                      "absolute_amber": 95.0, "absolute_red": 98.0,
+                                      "absolute_note": "DSE high coolant temperature: alarm 95 °C, shutdown 98 °C"}},
+        "parts": {"vibration": {"label": "Engine vibration", "signals": ["vibration_mms"]},
+                  "cooling": {"label": "Cooling", "signals": ["temperature_c"]}},
     },
     "PUMP-001": {
         "asset": {"id": "PUMP-001", "key": "pump", "name": "Water Pump", "location": "Glass House",
@@ -96,9 +104,14 @@ def parse_csv(text: str, spec: dict) -> tuple[pd.DataFrame, dict]:
         out[s] = pd.to_numeric(raw[found[s]].astype(str).str.extract(r"(-?\d+(?:\.\d+)?)")[0], errors="coerce")
     if "running" in found:
         out["running"] = pd.to_numeric(raw[found["running"]], errors="coerce").fillna(1) > 0
+    origin = "real"
+    if "data_origin" in found:
+        vals = set(raw[found["data_origin"]].astype(str).str.strip().str.lower())
+        if vals & {"synthetic", "simulated", "demo", "sim"}:
+            origin = "synthetic"
     bad = out["time"].isna() | out[wanted].isna().all(axis=1)
     info = {"rows_in_file": int(len(raw)), "rows_rejected": int(bad.sum()), "columns_used": {k: str(v) for k, v in found.items()},
-            "signals": wanted}
+            "signals": wanted, "data_origin": origin}
     return out[~bad].sort_values("time").reset_index(drop=True), info
 
 
@@ -179,12 +192,13 @@ class LiveStore:
 
     def __init__(self):
         os.makedirs(LIVE_DIR, exist_ok=True)
-        self.raw, self.scored, self.meta, self.mode, self.source = {}, {}, {}, {}, {}
+        self.raw, self.scored, self.meta, self.mode, self.source, self.origin = {}, {}, {}, {}, {}, {}
         for aid, spec in LIVE_SPECS.items():
             p = os.path.join(LIVE_DIR, f"{aid}.csv")
             if os.path.exists(p):
                 df = pd.read_csv(p, parse_dates=["time"])
-                self.raw[aid] = df
+                self.origin[aid] = "synthetic" if "data_origin" in df and (df["data_origin"] == "synthetic").any() else "real"
+                self.raw[aid] = df.drop(columns=["data_origin"], errors="ignore")
                 self.source[aid] = "saved live readings"
                 self._rescore(aid)
                 self.mode[aid] = "live"
@@ -201,7 +215,9 @@ class LiveStore:
         old = None if replace or aid not in self.raw else self.raw[aid]
         df = new if old is None else pd.concat([old, new]).drop_duplicates("time", keep="last").sort_values("time")
         self.raw[aid] = df.reset_index(drop=True)
-        self.raw[aid].to_csv(os.path.join(LIVE_DIR, f"{aid}.csv"), index=False)
+        # one synthetic file makes the whole stored set synthetic: real and demo readings are never mixed silently
+        self.origin[aid] = "synthetic" if info["data_origin"] == "synthetic" or (old is not None and self.origin.get(aid) == "synthetic") else "real"
+        self.raw[aid].assign(data_origin=self.origin[aid]).to_csv(os.path.join(LIVE_DIR, f"{aid}.csv"), index=False)
         self.source[aid] = filename
         self._rescore(aid)
         self.mode[aid] = "live"
@@ -212,7 +228,7 @@ class LiveStore:
                 "ready": bool(len(s) and s["ready"].any())}
 
     def clear(self, aid):
-        for d in (self.raw, self.scored, self.meta, self.mode, self.source):
+        for d in (self.raw, self.scored, self.meta, self.mode, self.source, self.origin):
             d.pop(aid, None)
         p = os.path.join(LIVE_DIR, f"{aid}.csv")
         if os.path.exists(p):
@@ -233,8 +249,8 @@ def state(store: LiveStore, aid: str, i: int | None = None) -> dict:
     sig = meta["signals"]
     raw = store.raw[aid]
     out = {
-        "asset": spec["asset"], "data_origin": "real", "mode": "live", "demo": None,
-        "origin_note": f"Real readings uploaded from {store.source.get(aid)}: {len(raw):,} readings, "
+        "asset": spec["asset"], "data_origin": store.origin.get(aid, "real"), "mode": "live", "demo": None,
+        "origin_note": f"{'Synthetic demo readings (not from a sensor)' if store.origin.get(aid) == 'synthetic' else 'Real readings'} uploaded from {store.source.get(aid)}: {len(raw):,} readings, "
                        f"{raw.time.min():%d %b %Y %H:%M} to {raw.time.max():%d %b %Y %H:%M}",
         "time": r["time"].isoformat(), "phase": "running",
         "readings": {s: _num(r[s]) for s in sig}, "expected": {s: _num(r[f"exp_{s}"]) for s in sig},
@@ -289,4 +305,4 @@ def trend(store: LiveStore, aid: str, n: int) -> dict:
     w = df.tail(n).to_dict("records")
     pts = [{"time": r["time"].isoformat(), **{s: _num(r[s]) for s in sig}, **{f"exp_{s}": _num(r[f"exp_{s}"]) for s in sig},
             "health_score": None if pd.isna(r["health"]) else int(r["health"]), "status": r["status"]} for r in w]
-    return {"data_origin": "real", "asset": aid, "points": pts}
+    return {"data_origin": store.origin.get(aid, "real"), "asset": aid, "points": pts}
