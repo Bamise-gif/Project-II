@@ -9,7 +9,9 @@ import { startMachine, stopMachine, startAlarm, stopAlarm, stopAll } from "../ma
 
 const MODELS = {
   "GEN-001": {
-    src: "/models/gen001.glb", orbit: "90deg 75deg auto",
+    src: "/models/gen001_parts.glb", orbit: "90deg 75deg auto",
+    // engine set and radiator fan cut into their own parts by ml/split_gen_model.py
+    parts3d: { engine: "EngineSet", fan: "Fan", vibration: "/twin/gen001_vibration.json" },
     credit: { title: "Mobile diesel generator set", author: "MrdT", url: "https://sketchfab.com/3d-models/mobile-diesel-generator-set-125ad1f014da4186b2703ed733c0226c" },
     note: "A stand-in model of a trailer generating set (not the Mikano SP-20 itself); markers show where each part sits.",
     xray: { materials: ["0056_Yellow", "0047_Khaki", "0046_Gold"], alpha: 0.12, label: "See inside the canopy" },
@@ -102,6 +104,47 @@ function Model3D({ assetId, parts, title = "3D view", running = false }) {
   }, [sound, anyRed])
   useEffect(() => () => stopAll(), [])
 
+  // generator: the engine set shakes with the REAL vibration recorded on the school's GEN-001 (phone on the
+  // canopy, 1 reading per second, looped), enlarged so it can be seen; the radiator fan turns (slowed down:
+  // at 1,500 rpm it would only blur). Trailer and canopy stay still, like the real machine.
+  const [vibNow, setVibNow] = useState(null)
+  const runRef = useRef(running), redRef = useRef(anyRed)
+  runRef.current = running; redRef.current = anyRed
+  useEffect(() => {
+    const el = viewer.current
+    if (!loaded || !el || !m || !m.parts3d) return
+    const sym = Object.getOwnPropertySymbols(el).find((k) => k.description === "scene")
+    const scene = sym && el[sym]
+    const engine = scene && scene.getObjectByName(m.parts3d.engine)
+    const fan = scene && scene.getObjectByName(m.parts3d.fan)
+    if (!scene || (!engine && !fan)) return
+    const base = engine ? engine.position.clone() : null
+    let series = null, median = 1, raf = 0, last = performance.now(), t0 = last, spin = 0
+    fetch(m.parts3d.vibration).then((r) => r.json()).then((d) => { series = d.series.map((x) => x.vibration_mms); median = d.median_mms || 1 }).catch(() => {})
+    const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    let shown = -1
+    const tick = (now) => {
+      const dt = Math.min(0.1, (now - last) / 1000); last = now
+      const on = runRef.current && !still
+      // fan: spins up / down smoothly, about 1.5 turns a second on screen
+      spin += ((on ? 1.5 * 2 * Math.PI : 0) - spin) * Math.min(1, dt * 1.2)
+      if (fan) fan.rotation.y += spin * dt
+      // engine: shake strength follows the recording second by second
+      if (engine && base) {
+        const sec = Math.floor((now - t0) / 1000)
+        const v = series ? series[sec % series.length] : median
+        if (on && sec !== shown) { shown = sec; setVibNow(series ? v : null) }
+        const amp = on ? 0.32 * (v / median) * (redRef.current ? 1.8 : 1) : 0
+        const j = () => (Math.random() * 2 - 1) * amp
+        engine.position.set(base.x + j(), base.y + j(), base.z + j() * 0.6)
+      }
+      if (scene.queueRender) scene.queueRender()
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => { cancelAnimationFrame(raf); if (engine && base) engine.position.copy(base); if (scene.queueRender) scene.queueRender() }
+  }, [loaded, m && m.src])
+
   if (!m) return null
   // each marker takes the first part the health result has for it (replay names, then upload names)
   const shown = Object.entries(m.spots)
@@ -159,6 +202,7 @@ function Model3D({ assetId, parts, title = "3D view", running = false }) {
       )}
       <div className="model3d-foot">
         <span><RotateCcw size={11} style={{ verticalAlign: -1, marginRight: 4 }} />Drag to turn, scroll or pinch to zoom. Marker colour = the part's status from the model ({Object.entries(WORD).map(([k, w]) => <span key={k}><i style={{ background: COLOUR[k] }} />{w} </span>)}). {m.note}</span>
+        {m.parts3d && running && <span>Engine shake follows the real vibration recorded on the school's generator{vibNow != null ? <> (now <b>{vibNow.toFixed(1)} mm/s</b>)</> : ""}, enlarged so it can be seen. Fan shown slowed down.</span>}
         <span>3D model: <a href={m.credit.url} target="_blank" rel="noreferrer">“{m.credit.title}”</a> by {m.credit.author}, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.</span>
       </div>
     </div>
