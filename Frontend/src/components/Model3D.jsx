@@ -25,17 +25,26 @@ const MODELS = {
     },
   },
   "PUMP-001": {
-    src: "/models/pump001.glb", orbit: "50deg 65deg auto",
+    src: "/models/pump001_parts.glb", orbit: "50deg 65deg auto",
+    // schematic internals added by ml/add_pump_internals.py (the downloaded pump is only a shell)
+    spin: { names: ["PumpShaft", "PumpRotor", "PumpImpeller", "PumpFan"], turnsPerSecond: 1.2 },
     credit: { title: "Water Pump", author: "OOtis_Pro", url: "https://sketchfab.com/3d-models/water-pump-76ca12fd7aec4748b96445892b1a5d95" },
     note: "A stand-in model of a motor-driven centrifugal pump; markers show where each part sits.",
-    xray: { materials: ["*"], alpha: 0.3, label: "See inside the pump" },
+    xray: { materials: ["lambert1"], alpha: 0.16, label: "See inside the pump", orbit: "62deg 72deg 0.62m" },
+    insideNote: "Inside view: the shaft, rotor, stator, seal, impeller and fan are a drawn model of a typical close-coupled pump, not a scan of this one. Moving parts shown slowed down (the real pump turns about 2,900 rpm).",
     motion: false, sound: "pump",   // stands still like the real pump; the running sound stays
     spots: {
-      motor: { label: "Motor", pos: "0.2m 0.08m 0.04m" },
-      bearings: { label: "Bearings", pos: "0.13m 0.14m 0.15m" },
-      impeller: { label: "Impeller", pos: "0.1m 0.065m 0.28m" },
-      seal: { label: "Seal", pos: "0.12m 0m 0.21m" },
+      motor: { label: "Motor", pos: "0.2m 0.08m 0.04m", inside: "0.14m 0.02m 0.0m" },
+      bearings: { label: "Bearings", pos: "0.13m 0.14m 0.15m", inside: "0.029m 0.075m 0.135m" },
+      impeller: { label: "Impeller", pos: "0.1m 0.065m 0.28m", inside: "0.029m 0.125m 0.302m" },
+      seal: { label: "Seal", pos: "0.12m 0m 0.21m", inside: "0.029m 0.025m 0.258m" },
     },
+    // names of the parts, shown in the inside view (like a manual's cutaway)
+    anatomy: [
+      ["Capacitor", "-0.12m 0.16m 0.0m"], ["Stator + windings", "0.115m 0.06m 0.06m"], ["Rotor", "0.029m -0.0m -0.02m"],
+      ["Shaft", "0.029m 0.064m 0.2m"], ["Volute (casing)", "-0.065m 0.0m 0.3m"], ["Suction inlet", "0.029m 0.0525m 0.35m"],
+      ["Discharge outlet", "0.029m 0.215m 0.27m"], ["Cooling fan", "0.029m -0.04m -0.1m"],
+    ],
   },
 }
 
@@ -77,6 +86,7 @@ function Model3D({ assetId, parts, title = "3D view", running = false }) {
       mat.setAlphaMode(inside ? "BLEND" : mat.__base.mode)
       pbr.setBaseColorFactor([c[0], c[1], c[2], inside ? m.xray.alpha : mat.__base.alpha])
     }
+    if (m.xray.orbit) { el.cameraOrbit = inside ? m.xray.orbit : m.orbit }
   }, [inside, loaded, m && m.src])
 
   // running shake: tiny random tilt many times a second, stronger when a part is red / amber
@@ -103,6 +113,27 @@ function Model3D({ assetId, parts, title = "3D view", running = false }) {
     if (sound && anyRed) startAlarm(); else stopAlarm()
   }, [sound, anyRed])
   useEffect(() => () => stopAll(), [])
+
+  // pump: shaft, rotor, impeller and fan turn about the shaft axis while running (spin up / down smoothly)
+  useEffect(() => {
+    const el = viewer.current
+    if (!loaded || !el || !m || !m.spin) return
+    const sym = Object.getOwnPropertySymbols(el).find((k) => k.description === "scene")
+    const scene = sym && el[sym]
+    const parts = scene ? m.spin.names.map((n) => scene.getObjectByName(n)).filter(Boolean) : []
+    if (!parts.length) return
+    const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    let raf = 0, last = performance.now(), w = 0
+    const tick = (now) => {
+      const dt = Math.min(0.1, (now - last) / 1000); last = now
+      const target = runRef.current && !still ? m.spin.turnsPerSecond * 2 * Math.PI : 0
+      w += (target - w) * Math.min(1, dt * 1.5)
+      if (Math.abs(w) > 1e-3) { parts.forEach((o) => { o.rotation.z += w * dt }); if (scene.queueRender) scene.queueRender() }
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [loaded, m && m.src])
 
   // generator: the engine set shakes with the REAL vibration recorded on the school's GEN-001 (phone on the
   // canopy, 1 reading per second, looped), enlarged so it can be seen; the radiator fan turns (slowed down:
@@ -192,16 +223,20 @@ function Model3D({ assetId, parts, title = "3D view", running = false }) {
           {shown.map(([k, s, p]) => {
             const c = COLOUR[p.status] || "#6B7280"
             return (
-              <button key={k} slot={`hotspot-${k}`} data-position={s.pos} className="model3d-spot"
+              <button key={k + (inside ? "-in" : "")} slot={`hotspot-${k}${inside ? "-in" : ""}`} data-position={inside && s.inside ? s.inside : s.pos} className="model3d-spot"
                 style={{ "--spot": c }} title={`${s.label}: ${p.score ?? "?"} / 100, ${WORD[p.status] || "no data"}`}>
                 <i />{s.label} <b>{p.score ?? "–"}</b>
               </button>
             )
           })}
+          {inside && (m.anatomy || []).map(([label, pos]) => (
+            <span key={label} slot={`hotspot-a-${label}`} data-position={pos} className="model3d-label">{label}</span>
+          ))}
         </model-viewer>
       )}
       <div className="model3d-foot">
         <span><RotateCcw size={11} style={{ verticalAlign: -1, marginRight: 4 }} />Drag to turn, scroll or pinch to zoom. Marker colour = the part's status from the model ({Object.entries(WORD).map(([k, w]) => <span key={k}><i style={{ background: COLOUR[k] }} />{w} </span>)}). {m.note}</span>
+        {inside && m.insideNote && <span>{m.insideNote}</span>}
         {m.parts3d && running && <span>Engine shake follows the real vibration recorded on the school's generator{vibNow != null ? <> (now <b>{vibNow.toFixed(1)} mm/s</b>)</> : ""}, enlarged so it can be seen. Fan shown slowed down.</span>}
         <span>3D model: <a href={m.credit.url} target="_blank" rel="noreferrer">“{m.credit.title}”</a> by {m.credit.author}, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.</span>
       </div>
