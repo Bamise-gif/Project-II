@@ -296,23 +296,20 @@ function DashboardScreen({ predictions, equipmentStatus, generatorHealth, genera
           <table>
             <thead>
               <tr>
-                <th>ID</th>
-                <th>Equipment Name</th>
-                <th>Location</th>
+                <th>Equipment</th>
                 <th>Status</th>
-                <th>Health Score</th>
-                <th>Remaining Life</th>
+                <th>Health</th>
+                <th>Remaining life</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((p) => (
                 <tr key={p.id} onClick={() => p.monitored !== false && onOpenAsset && onOpenAsset(p.id)}
                   style={{ cursor: p.monitored !== false ? "pointer" : "default" }} title={p.monitored !== false ? "Open the " + p.name + " detail view" : undefined}>
-                  <td style={{ color: "#6B7280", fontSize: "12px" }}>{p.id}</td>
-                  <td style={{ fontWeight: 500 }}>{p.name}
-                    {p.dataOrigin && <div style={{ fontSize: 11, fontWeight: 400, color: "#6B7280" }}>{{ real: "live data", synthetic: "sample data (simulated)", hybrid: "hybrid data", simulated: "simulated data", replay: "replayed data" }[p.dataOrigin] || p.dataOrigin}</div>}
+                  <td title={p.dataOrigin ? "Data: " + ({ real: "live data", synthetic: "sample data (simulated)", hybrid: "hybrid data", simulated: "simulated data", replay: "replayed data" }[p.dataOrigin] || p.dataOrigin) : undefined}>
+                    <div style={{ fontWeight: 600, whiteSpace: "nowrap" }}>{p.name}</div>
+                    <div style={{ fontSize: 11.5, color: "#6B7280", whiteSpace: "nowrap" }}><span className="equipment-code">{p.id}</span> · {p.location}</div>
                   </td>
-                  <td style={{ color: "#6B7280" }}>{p.location}</td>
                   <td>
                     <span className={
                       p.status === "Healthy" ? "pill pill-healthy" :
@@ -326,7 +323,7 @@ function DashboardScreen({ predictions, equipmentStatus, generatorHealth, genera
                   </td>
                   <td>
                     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                      <span style={{ fontWeight: 600 }}>{p.healthScore === null || p.healthScore === undefined ? "—" : p.healthScore + "%"}</span>
+                      <span style={{ fontWeight: 600, minWidth: 34 }}>{p.healthScore === null || p.healthScore === undefined ? "—" : p.healthScore}</span>
                       <div className="health-bar">
                         <div className="health-bar-fill" style={{
                           width: (p.healthScore || 0) + "%",
@@ -335,7 +332,7 @@ function DashboardScreen({ predictions, equipmentStatus, generatorHealth, genera
                       </div>
                     </div>
                   </td>
-                  <td style={{ fontWeight: 500, color: p.monitored === false ? "#6B7280" : undefined }}>{remainingLife(p)}</td>
+                  <td style={{ fontWeight: 500, fontSize: 12.5, color: p.monitored === false ? "#6B7280" : undefined }}>{remainingLife(p)}</td>
                 </tr>
               ))}
             </tbody>

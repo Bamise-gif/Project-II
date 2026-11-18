@@ -34,11 +34,9 @@ function EquipmentScreen({ predictions, selectedEquipment, addWorkOrder }) {
           <table>
             <thead>
               <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Location</th>
+                <th>Equipment</th>
                 <th>Health</th>
-                <th>Fault probability</th>
+                <th>Fault risk</th>
                 <th>Status</th>
                 <th>Action</th>
               </tr>
@@ -46,15 +44,16 @@ function EquipmentScreen({ predictions, selectedEquipment, addWorkOrder }) {
             <tbody>
               {predictions.map((p) => (
                 <tr key={p.id} style={{ cursor: "pointer" }} onClick={() => handleSelect(p)}>
-                  <td style={{ color: "#6B7280", fontSize: "12px" }}>{p.id}</td>
-                  <td style={{ fontWeight: 600 }}>{p.name} {p.demo && <span className="pill pill-attention" style={{ marginLeft: 4, fontSize: 10 }}>SIMULATED</span>}</td>
-                  <td style={{ color: "#6B7280" }}>{p.location}</td>
+                  <td>
+                    <div style={{ fontWeight: 600, whiteSpace: "nowrap" }}>{p.name} {p.demo && <span className="pill pill-attention" style={{ marginLeft: 4, fontSize: 10 }}>SIMULATED</span>}</div>
+                    <div style={{ fontSize: 11.5, color: "#6B7280", whiteSpace: "nowrap" }}><span className="equipment-code">{p.id}</span> · {p.location}</div>
+                  </td>
                   <td>
                     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                      <span style={{ fontWeight: 600 }}>{p.healthScore}%</span>
+                      <span style={{ fontWeight: 600, minWidth: 30 }}>{p.healthScore == null ? "—" : p.healthScore}</span>
                       <div className="health-bar">
                         <div className="health-bar-fill" style={{
-                          width: p.healthScore + "%",
+                          width: (p.healthScore || 0) + "%",
                           background: p.status === "Healthy" ? "#16A34A" : p.status === "Critical" ? "#DC2626" : "#D97706"
                         }}></div>
                       </div>
@@ -64,16 +63,16 @@ function EquipmentScreen({ predictions, selectedEquipment, addWorkOrder }) {
                     <span style={{
                       fontWeight: 700,
                       color: p.failureRisk > 60 ? "#DC2626" : p.failureRisk > 30 ? "#D97706" : "#16A34A"
-                    }}>{p.failureRisk ?? 0}%</span>
+                    }}>{p.monitored === false ? <span style={{ color: "#9CA3AF", fontWeight: 400 }}>—</span> : (p.failureRisk ?? 0) + "%"}</span>
                   </td>
                   <td>
                     <span className={
                       p.status === "Healthy" ? "pill pill-healthy" :
-                      p.status === "Critical" ? "pill pill-critical" : "pill pill-attention"
-                    }>{p.status}</span>
+                      p.status === "Critical" ? "pill pill-critical" : p.monitored === false ? "pill pill-pending" : "pill pill-attention"
+                    } title={p.monitored === false ? p.reason : undefined}>{p.status}</span>
                   </td>
                   <td>
-                    <button className="btn btn-secondary btn-sm" onClick={(e) => { e.stopPropagation(); handleSelect(p) }}>
+                    <button className="btn btn-secondary btn-sm" style={{ whiteSpace: "nowrap" }} onClick={(e) => { e.stopPropagation(); handleSelect(p) }}>
                       View Details
                     </button>
                   </td>

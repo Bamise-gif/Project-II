@@ -157,13 +157,13 @@ function ReportsScreen({ predictions, equipmentStatus, workOrders, reports }) {
         </div>
         {barData.length ? (
           <ResponsiveContainer width="100%" height={Math.max(140, barData.length * 52)}>
-            <BarChart data={barData} layout="vertical" margin={{ left: 8, right: 24 }}>
+            <BarChart data={barData} layout="vertical" margin={{ left: 8, right: 40 }}>
               <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11 }} />
               <YAxis type="category" dataKey="name" width={110} tick={{ fontSize: 12 }} />
               <Tooltip formatter={(v) => [v + " / 100", "Health"]} />
               <ReferenceLine x={80} stroke="#D97706" strokeDasharray="4 3" />
               <ReferenceLine x={50} stroke="#DC2626" strokeDasharray="4 3" />
-              <Bar dataKey="health" radius={[0, 4, 4, 0]} barSize={22}>
+              <Bar dataKey="health" radius={[0, 4, 4, 0]} barSize={22} isAnimationActive={false} label={{ position: "right", fontSize: 12, fontWeight: 600 }}>
                 {barData.map((d) => <Cell key={d.id} fill={STATUS_COLOUR[d.status] || "#6B7280"} />)}
               </Bar>
             </BarChart>

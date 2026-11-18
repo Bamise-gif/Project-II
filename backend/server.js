@@ -169,6 +169,20 @@ app.post("/api/signup", (req, res) => signup(req, res))
 // Who is logged in (used to restore a session after a page refresh)
 app.get("/api/me", requireRole(), (req, res) => res.json(publicUser(req.user)))
 
+// change your own password: the current one is required
+app.post("/api/me/password", requireRole(), (req, res) => {
+  const { current_password, new_password } = req.body || {}
+  const user = db.prepare("SELECT * FROM users WHERE id = ?").get(req.user.id)
+  if (!user || !current_password || !bcrypt.compareSync(String(current_password), user.password_hash)) {
+    return res.status(400).json({ error: "Your current password is not correct" })
+  }
+  if (!new_password || String(new_password).length < 8) {
+    return res.status(400).json({ error: "The new password must have at least 8 characters" })
+  }
+  db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(bcrypt.hashSync(String(new_password), 10), user.id)
+  res.json({ ok: true })
+})
+
 // Admin: every account, newest first; pending requests are what needs action
 app.get("/api/users", requireRole("admin"), (req, res) => {
   res.json(db.prepare("SELECT * FROM users ORDER BY (status = 'pending') DESC, id DESC").all().map(publicUser))
@@ -537,6 +551,11 @@ app.post("/api/login", (req, res) => {
 })
 
 // GET report download
+const csvRow = (cells) => cells.map((v) => {
+  const t = v === null || v === undefined ? "" : String(v)
+  return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t
+}).join(",") + "\n"
+
 app.get("/api/reports/download/:type", (req, res) => {
   const type = req.params.type
   let csv = ""
@@ -546,21 +565,21 @@ app.get("/api/reports/download/:type", (req, res) => {
     csv = "ID,Asset,Detail,Status,Priority,Due Date,Outcome\n"
     const orders = db.prepare("SELECT * FROM work_orders ORDER BY id DESC").all()
     orders.forEach((o) => {
-      csv += [o.id, o.asset, o.detail, o.status, o.priority || "Medium", o.due_date || "TBD", o.outcome || ""].join(",") + "\n"
+      csv += csvRow([o.id, o.asset, o.detail, o.status, o.priority || "Medium", o.due_date || "TBD", o.outcome || ""])
     })
   } else if (type === "performance") {
-    filename = "performance_report.csv"
+    filename = "helpdesk_reports.csv"
     csv = "ID,Location,Category,Description,Urgency,Status,Created At\n"
     const reports = db.prepare("SELECT * FROM reports ORDER BY id DESC").all()
     reports.forEach((r) => {
-      csv += [r.id, r.location, r.category, r.description, r.urgency, r.status, r.created_at].join(",") + "\n"
+      csv += csvRow([r.id, r.location, r.category, r.description, r.urgency, r.status, r.created_at])
     })
   } else {
     filename = "alerts_report.csv"
     csv = "ID,Asset,Detail,Status,Created At\n"
     const orders = db.prepare("SELECT * FROM work_orders ORDER BY id DESC").all()
     orders.forEach((o) => {
-      csv += [o.id, o.asset, o.detail, o.status, o.created_at].join(",") + "\n"
+      csv += csvRow([o.id, o.asset, o.detail, o.status, o.created_at])
     })
   }
   res.setHeader("Content-Type", "text/csv")

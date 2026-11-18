@@ -147,7 +147,7 @@ function LiveMonitoringScreen() {
         <div style={{ overflowX: "auto" }}>
           <table>
             <thead>
-              <tr><th>ID</th><th>Equipment</th><th>Readings now (expected by the twin)</th><th>Health</th><th>Status</th><th>Reading time</th></tr>
+              <tr><th>Equipment</th><th>Readings now (expected by the twin)</th><th>Health</th><th>Status</th><th>Reading time</th></tr>
             </thead>
             <tbody>
               {MACHINES.map((m) => {
@@ -155,8 +155,7 @@ function LiveMonitoringScreen() {
                 const err = errors[m.id]
                 return (
                   <tr key={m.id} onClick={() => setSelected(m.id)} style={{ cursor: "pointer", background: selected === m.id ? "var(--gray-light)" : undefined }}>
-                    <td style={{ color: "#6B7280", fontSize: 12 }}>{m.id}</td>
-                    <td style={{ fontWeight: 500 }}>{m.name}<div style={{ color: "#6B7280", fontSize: 11 }}>{m.location}</div></td>
+                    <td><div style={{ fontWeight: 600, whiteSpace: "nowrap" }}>{m.name}</div><div style={{ color: "#6B7280", fontSize: 11.5, whiteSpace: "nowrap" }}><span className="equipment-code">{m.id}</span> · {m.location}</div></td>
                     <td style={{ fontSize: 12.5 }}>
                       {err && <span style={{ color: "var(--status-critical, #DC2626)" }}>{err}</span>}
                       {!err && !s && <span style={{ color: "#6B7280" }}>Loading…</span>}
@@ -174,18 +173,17 @@ function LiveMonitoringScreen() {
                             )
                           }))}
                     </td>
-                    <td style={{ fontWeight: 600 }}>{s && s.health_score !== null && s.health_score !== undefined ? s.health_score + "%" : "—"}</td>
+                    <td style={{ fontWeight: 600 }}>{s && s.health_score !== null && s.health_score !== undefined ? s.health_score : "—"}</td>
                     <td>
                       {s ? <span className={STATUS_PILL[s.status] || "pill pill-pending"}>{s.phase === "starting" ? "Starting" : s.status || "—"}</span> : "—"}
                       {s?.demo && <span className="pill pill-attention" style={{ marginLeft: 4 }}>SIMULATED</span>}
                     </td>
-                    <td style={{ color: "#6B7280", fontSize: 12 }}>{replayTime(s?.time)}</td>
+                    <td style={{ color: "#6B7280", fontSize: 12, whiteSpace: "nowrap" }}>{replayTime(s?.time)}</td>
                   </tr>
                 )
               })}
               <tr>
-                <td style={{ color: "#6B7280", fontSize: 12 }}>LIFT-001</td>
-                <td style={{ fontWeight: 500 }}>Elevator<div style={{ color: "#6B7280", fontSize: 11 }}>Senate Building</div></td>
+                <td><div style={{ fontWeight: 600 }}>Elevator</div><div style={{ color: "#6B7280", fontSize: 11.5, whiteSpace: "nowrap" }}><span className="equipment-code">LIFT-001</span> · Senate Building</div></td>
                 <td colSpan={4} style={{ color: "#6B7280", fontSize: 12.5 }}>No model yet: no readings to show</td>
               </tr>
             </tbody>
