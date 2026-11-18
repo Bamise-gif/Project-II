@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
-import { Box, RotateCcw, Eye, EyeOff, Pause, Play } from "lucide-react"
+import { Box, RotateCcw, Eye, EyeOff, Pause, Play, Volume2, VolumeX } from "lucide-react"
+import { startMachine, stopMachine, startAlarm, stopAlarm, stopAll } from "../machineSound"
 
 // 3D view of a machine (Google <model-viewer>, bundled: works offline). Each marker sits on a part and
 // takes that part's colour from the model service's health result (parts[key].status / score).
@@ -12,6 +13,7 @@ const MODELS = {
     credit: { title: "Mobile diesel generator set", author: "MrdT", url: "https://sketchfab.com/3d-models/mobile-diesel-generator-set-125ad1f014da4186b2703ed733c0226c" },
     note: "A stand-in model of a trailer generating set (not the Mikano SP-20 itself); markers show where each part sits.",
     xray: { materials: ["0056_Yellow", "0047_Khaki", "0046_Gold"], alpha: 0.12, label: "See inside the canopy" },
+    motion: false, sound: "generator",   // a generator stands still: no turning or shaking, just its sound
     spots: {
       engine: { label: "Engine", pos: "50m 60m -100m", alias: ["vibration"] },   // uploaded readings call it "vibration"
       alternator: { label: "Alternator", pos: "50m 38m -72m" },
@@ -25,6 +27,7 @@ const MODELS = {
     credit: { title: "Water Pump", author: "OOtis_Pro", url: "https://sketchfab.com/3d-models/water-pump-76ca12fd7aec4748b96445892b1a5d95" },
     note: "A stand-in model of a motor-driven centrifugal pump; markers show where each part sits.",
     xray: { materials: ["*"], alpha: 0.3, label: "See inside the pump" },
+    motion: true, sound: "pump",
     spots: {
       motor: { label: "Motor", pos: "0.2m 0.08m 0.04m" },
       bearings: { label: "Bearings", pos: "0.13m 0.14m 0.15m" },
@@ -37,12 +40,14 @@ const MODELS = {
 const COLOUR = { green: "#16A34A", amber: "#D97706", red: "#DC2626" }
 const WORD = { green: "normal", amber: "a bit off", red: "far off" }
 
-// running: the machine is on (the model shakes slightly, more when a part is red); off: it stands still
+// running: the machine is on. Sound (after "Sound on"): its running sound, and a beep while any part is red.
+// Pump only: slow turntable and a slight shake while running.
 function Model3D({ assetId, parts, title = "3D view", running = false }) {
   const m = MODELS[assetId]
   const [ready, setReady] = useState(false)
   const [inside, setInside] = useState(false)
   const [spin, setSpin] = useState(true)
+  const [sound, setSound] = useState(false)   // browsers only allow sound after a click
   const [failed, setFailed] = useState(null)
   const [loaded, setLoaded] = useState(false)
   const viewer = useRef(null)
@@ -78,7 +83,7 @@ function Model3D({ assetId, parts, title = "3D view", running = false }) {
     const el = viewer.current
     if (!loaded || !el) return
     const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    if (!running || still) { el.orientation = "0deg 0deg 0deg"; return }
+    if (!running || still || !m.motion) { el.orientation = "0deg 0deg 0deg"; return }
     const amp = 0.08 + 0.55 * level
     const t = setInterval(() => {
       const j = () => ((Math.random() * 2 - 1) * amp).toFixed(3)
@@ -86,6 +91,16 @@ function Model3D({ assetId, parts, title = "3D view", running = false }) {
     }, 45)
     return () => { clearInterval(t); el.orientation = "0deg 0deg 0deg" }
   }, [running, level, loaded])
+
+  // sound: running hum while on, double beep while any part is red; silent when leaving the page
+  const anyRed = !!parts && Object.values(parts).some((p) => p && p.status === "red")
+  useEffect(() => {
+    if (sound && running) startMachine(m.sound); else stopMachine()
+  }, [sound, running, m && m.sound])
+  useEffect(() => {
+    if (sound && anyRed) startAlarm(); else stopAlarm()
+  }, [sound, anyRed])
+  useEffect(() => () => stopAll(), [])
 
   if (!m) return null
   // each marker takes the first part the health result has for it (replay names, then upload names)
@@ -98,13 +113,18 @@ function Model3D({ assetId, parts, title = "3D view", running = false }) {
       <div className="card-header">
         <div className="card-title"><Box size={15} style={{ verticalAlign: -2, marginRight: 6 }} />{title}</div>
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <span className={"pill " + (running ? "pill-healthy" : "pill-pending")} title={running ? "The machine is running: the model shakes with its vibration" : "The machine is not running"}>{running ? "● Running" : "Stopped"}</span>
+          <span className={"pill " + (running ? "pill-healthy" : "pill-pending")} title={running ? "The machine is running" : "The machine is not running"}>{running ? "● Running" : "Stopped"}</span>
+          {sound && anyRed && <span className="pill pill-critical">🔔 Alarm</span>}
           <button className={"btn btn-sm " + (inside ? "btn-primary" : "btn-secondary")} onClick={() => setInside((v) => !v)} disabled={!loaded} aria-pressed={inside}>
             {inside ? <EyeOff size={14} style={{ marginRight: 6 }} /> : <Eye size={14} style={{ marginRight: 6 }} />}{inside ? "Show outside" : m.xray.label}
           </button>
-          <button className="btn btn-sm btn-secondary" onClick={() => setSpin((v) => !v)} disabled={!loaded} aria-pressed={spin} title={spin ? "Stop turning" : "Turn slowly"}>
-            {spin ? <Pause size={14} /> : <Play size={14} />}
+          <button className={"btn btn-sm " + (sound ? "btn-primary" : "btn-secondary")} onClick={() => setSound((v) => !v)} aria-pressed={sound}
+            title={sound ? "Sound off" : "Play the machine's running sound, and beep when a part is red"}>
+            {sound ? <Volume2 size={14} style={{ marginRight: 6 }} /> : <VolumeX size={14} style={{ marginRight: 6 }} />}{sound ? "Sound on" : "Sound off"}
           </button>
+          {m.motion && <button className="btn btn-sm btn-secondary" onClick={() => setSpin((v) => !v)} disabled={!loaded} aria-pressed={spin} title={spin ? "Stop turning" : "Turn slowly"}>
+            {spin ? <Pause size={14} /> : <Play size={14} />}
+          </button>}
         </div>
       </div>
       {failed ? <p style={{ fontSize: 13, color: "#DC2626" }}>{failed}</p> : ready && (
@@ -114,7 +134,7 @@ function Model3D({ assetId, parts, title = "3D view", running = false }) {
           alt={`3D model of ${assetId}`}
           camera-controls=""
           camera-orbit={m.orbit}
-          {...(spin ? { "auto-rotate": "" } : {})}
+          {...(spin && m.motion ? { "auto-rotate": "" } : {})}
           auto-rotate-delay="2500"
           rotation-per-second="14deg"
           shadow-intensity="0.8"
