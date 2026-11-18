@@ -102,23 +102,43 @@ function WhatIf({ twin }) {
   const [busy, setBusy] = useState(false)
   const start = useMemo(() => ({
     load_pct: Math.round(((tele.loadKW || 8) / 16) * 100), ambient_c: Math.round(tele.ambientC || 30),
-    minutes_running: Math.max(60, tele.minutesRunning || 120), hours_since_service: 150,
+    minutes_running: Math.max(60, tele.minutesRunning || 120), hours_since_service: 150, fault: "none", severity: 50,
   }), [])   // eslint-disable-line react-hooks/exhaustive-deps
   const f = form || start
   const set = (k) => (e) => setForm({ ...f, [k]: Number(e.target.value) })
 
+  const [sim, setSim] = useState(null)   // step-by-step simulation: [{severity, verdict}]
+
+  const ask = (v, sev) => fetch(API + "/api/twin/whatif", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ load_frac: v.load_pct / 100, ambient_c: v.ambient_c, minutes_running: v.minutes_running, hours_since_service: v.hours_since_service,
+      keep_wear: keepWear, fault: v.fault, severity: (sev ?? v.severity) / 100 }) })
+    .then((r) => r.json().then((d) => { if (!r.ok) throw new Error(d.error || "Scenario failed"); return d }))
+
   function run(preset) {
     const v = preset ? { ...f, ...preset } : f
     if (preset) setForm(v)
-    setBusy(true)
-    setError(null)
-    fetch(API + "/api/twin/whatif", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ load_frac: v.load_pct / 100, ambient_c: v.ambient_c, minutes_running: v.minutes_running, hours_since_service: v.hours_since_service, keep_wear: keepWear }) })
-      .then((r) => r.json().then((d) => { if (!r.ok) throw new Error(d.error || "Scenario failed"); return d }))
-      .then(setResult)
-      .catch((e) => setError(e.message))
-      .finally(() => setBusy(false))
+    setBusy(true); setError(null); setSim(null)
+    ask(v).then(setResult).catch((e) => setError(e.message)).finally(() => setBusy(false))
   }
+
+  // simulation: the chosen fault grows from 0 to 100 % under these conditions; each step is run on the twin
+  async function simulate(preset) {
+    const v = preset ? { ...f, ...preset } : f
+    if (preset) setForm(v)
+    if (v.fault === "none") { setError("Pick a fault to simulate"); return }
+    setBusy(true); setError(null); setResult(null)
+    const steps = []
+    try {
+      for (let sev = 0; sev <= 100; sev += 10) {
+        const d = await ask(v, sev)
+        steps.push({ severity: sev, verdict: d.verdict })
+        setSim([...steps]); setResult(d)
+        await new Promise((ok) => setTimeout(ok, 350))
+      }
+    } catch (e) { setError(e.message) }
+    setBusy(false)
+  }
+  const firstAt = (verdict) => (sim || []).find((x) => x.verdict === verdict)
 
   const slider = (k, label, min, max, step, unit) => (
     <label style={{ display: "block", fontSize: 12.5, marginBottom: 10 }}>
@@ -126,7 +146,10 @@ function WhatIf({ twin }) {
       <input type="range" min={min} max={max} step={step} value={f[k]} onChange={set(k)} style={{ width: "100%" }} />
     </label>
   )
-  const VERDICT = { ok: ["pill pill-healthy", "Safe"], warning: ["pill pill-attention", "Warning"], shutdown: ["pill pill-critical", "Shutdown"] }
+  const VERDICT = { ok: ["pill pill-healthy", "Safe"], warning: ["pill pill-attention", "Warning"], shutdown: ["pill pill-critical", "Not safe"] }
+  const FAULTS = [["none", "No fault"], ["lubrication", "Lubrication (worn oil pump / low oil)"], ["cooling_system", "Cooling (radiator clogging)"],
+    ["charging_alternator", "Charging alternator failing"], ["fuel_system", "Fuel system (blocked filter)"], ["avr_voltage", "AVR (voltage regulator)"]]
+  const redBtn = { background: "var(--red-light)", color: "#991B1B", border: "1px solid #FCA5A5" }
 
   return (
     <div className="grid-2" style={{ gap: 18 }}>
@@ -136,15 +159,30 @@ function WhatIf({ twin }) {
           <button className="btn btn-secondary btn-sm" onClick={() => run({ load_pct: 100, ambient_c: 37, minutes_running: 480 })}>Long outage: 8 h at full load</button>
           <button className="btn btn-secondary btn-sm" onClick={() => run({ hours_since_service: 245 })}>Service overdue: 245 h</button>
         </div>
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
+          <button className="btn btn-sm" style={redBtn} disabled={busy} onClick={() => simulate({ fault: "lubrication", load_pct: 100, ambient_c: 35, minutes_running: 240 })}>Not safe: worn oil pump at full load</button>
+          <button className="btn btn-sm" style={redBtn} disabled={busy} onClick={() => simulate({ fault: "cooling_system", load_pct: 95, ambient_c: 37, minutes_running: 480 })}>Not safe: clogged radiator on a hot day</button>
+        </div>
         {slider("load_pct", "Load", 5, 105, 5, "%")}
         {slider("ambient_c", "Outdoor temperature", 17, 37, 1, "°C")}
         {slider("minutes_running", "Running time", 10, 900, 10, "min")}
         {slider("hours_since_service", "Hours since last service", 0, 250, 5, "h")}
+        <label style={{ display: "block", fontSize: 12.5, marginBottom: 10 }}>
+          <div style={{ marginBottom: 4 }}>Simulated fault</div>
+          <select value={f.fault} onChange={(e) => setForm({ ...f, fault: e.target.value })} style={{ width: "100%" }}>
+            {FAULTS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select>
+        </label>
+        {f.fault !== "none" && slider("severity", "Fault size (0 = just starting, 100 = about to fail)", 0, 100, 5, "%")}
         <label style={{ display: "flex", gap: 8, fontSize: 12.5, alignItems: "flex-start", margin: "4px 0 12px" }}>
           <input type="checkbox" checked={keepWear} onChange={(e) => setKeepWear(e.target.checked)} />
           <span>Carry over today's wear (the gap between actual and expected right now). Untick to see a perfectly healthy generator.</span>
         </label>
-        <button className="btn btn-primary" disabled={busy} onClick={() => run()}><Play size={14} style={{ marginRight: 6 }} />{busy ? "Running…" : "Run scenario on the twin"}</button>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button className="btn btn-primary" disabled={busy} onClick={() => run()}><Play size={14} style={{ marginRight: 6 }} />{busy ? "Running…" : "Run scenario on the twin"}</button>
+          <button className="btn btn-secondary" disabled={busy || f.fault === "none"} onClick={() => simulate()} title={f.fault === "none" ? "Pick a fault first" : "Grow the fault from 0 to 100 % and watch the verdict"}>
+            <FlaskConical size={14} style={{ marginRight: 6 }} />Simulate the fault growing</button>
+        </div>
         {error && <p style={{ color: "#DC2626", fontSize: 12.5 }}>{error}</p>}
       </div>
       <div>
@@ -155,6 +193,22 @@ function WhatIf({ twin }) {
               background: result.verdict === "ok" ? "var(--green-light)" : result.verdict === "warning" ? "var(--amber-light)" : "var(--red-light)" }}>
               <span className={VERDICT[result.verdict][0]} style={{ marginRight: 8 }}>{VERDICT[result.verdict][1]}</span>{result.decision}
             </div>
+            {sim && (
+              <div style={{ marginBottom: 10 }}>
+                <div style={{ fontSize: 12, color: "#6B7280", marginBottom: 4 }}>Simulation: {result.fault_label} growing under these conditions</div>
+                <div style={{ display: "flex", gap: 3 }}>
+                  {sim.map((x) => (
+                    <div key={x.severity} title={`${x.severity} % fault: ${VERDICT[x.verdict][1]}`} style={{ flex: 1, textAlign: "center", fontSize: 10, padding: "6px 0", borderRadius: 4, color: "#fff",
+                      background: x.verdict === "ok" ? "#16A34A" : x.verdict === "warning" ? "#D97706" : "#DC2626" }}>{x.severity}%</div>
+                  ))}
+                </div>
+                <div style={{ fontSize: 12.5, marginTop: 6 }}>
+                  {firstAt("warning") ? <>Warning from <b>{firstAt("warning").severity} %</b> fault size. </> : null}
+                  {firstAt("shutdown") ? <span style={{ color: "#DC2626", fontWeight: 700 }}>Not safe from {firstAt("shutdown").severity} %: the controller would shut the generator down.</span>
+                    : sim.length === 11 ? <span style={{ color: "#16A34A", fontWeight: 600 }}>Stays safe even when the fault is fully developed under these conditions.</span> : null}
+                </div>
+              </div>
+            )}
             {result.outside_training?.map((w) => <p key={w} style={{ fontSize: 12, color: "#B45309", margin: "0 0 8px" }}>⚠ {w}</p>)}
             <table>
               <thead><tr><th>Reading</th><th>Now</th><th>Scenario</th><th>To shutdown</th><th></th></tr></thead>
@@ -172,7 +226,7 @@ function WhatIf({ twin }) {
             </table>
             <p style={{ fontSize: 11.5, color: "#6B7280", margin: "8px 0 0" }}>
               Scenario: {fmt(result.load_kw)} kW, {fmt(result.conditions_scenario.ambient_c, 0)} °C outside, {fmt(result.conditions_scenario.minutes_running, 0)} min running,
-              {" "}{fmt(result.conditions_scenario.hours_since_service, 0)} h since service. {result.keep_wear ? "Today's wear carried over." : "Healthy generator."} Limits are the DSE controller's shutdown settings.
+              {" "}{fmt(result.conditions_scenario.hours_since_service, 0)} h since service. {result.keep_wear ? "Today's wear carried over." : "Healthy generator."}{result.fault && result.fault !== "none" ? ` Simulated fault: ${result.fault_label}, ${Math.round(result.severity * 100)} %.` : ""} Limits are the DSE controller's shutdown settings.
             </p>
           </>
         )}

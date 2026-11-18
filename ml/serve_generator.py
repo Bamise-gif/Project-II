@@ -372,6 +372,7 @@ def twin_whatif():
            "readings": {s: (None if pd.isna(r[s]) else float(r[s])) for s in T.SIGNALS},
            "expected": {s: float(r[f"exp_{s}"]) for s in T.SIGNALS}}
     scenario = {c: p.get(c) for c in T.CONDITIONS}
+    scenario["fault"], scenario["severity"] = p.get("fault"), p.get("severity")
     try:
         out = TD.what_if(twin, T.SIGNALS, T.CONDITIONS, now, scenario, bool(p.get("keep_wear", True)))
     except (TypeError, ValueError) as e:

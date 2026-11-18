@@ -146,6 +146,33 @@ def _verdict(value: float, spec: dict) -> tuple[str, float | None, str]:
     return "ok", margin, "within normal limits"
 
 
+# Simulated fault for the what-if, with the same physics as ml/simulate_generator.py (severity 0..1):
+# the change it makes to each reading at the scenario's load and outdoor temperature.
+FAULTS = {
+    "none": "No fault",
+    "cooling_system": "Cooling system (radiator clogging)",
+    "lubrication": "Lubrication (worn oil pump / low oil)",
+    "charging_alternator": "Charging alternator failing",
+    "fuel_system": "Fuel system (blocked filter / injector)",
+    "avr_voltage": "AVR (voltage regulator) drifting",
+}
+
+
+def fault_effect(fault: str, sev: float, load_frac: float, ambient_c: float, expected: dict) -> dict:
+    sev = max(0.0, min(1.0, float(sev)))
+    if fault == "cooling_system":
+        return {"coolant_c": sev * (15 + 6 * load_frac) + sev * 0.4 * max(0.0, ambient_c - 27)}
+    if fault == "lubrication":
+        return {"oil_bar": -0.82 * sev * expected.get("oil_bar", 3.8), "coolant_c": 2.5 * sev}
+    if fault == "charging_alternator":
+        return {"battery_v": -(expected.get("battery_v", 14.0) - 12.4) * sev - 1.8 * max(0.0, sev - 0.7) / 0.3}
+    if fault == "fuel_system":
+        return {"freq_hz": -4.0 * sev * (0.5 + load_frac)}
+    if fault == "avr_voltage":
+        return {"v_avg": -21 * sev * 1.6}
+    return {}
+
+
 def what_if(twin: dict, signals: list[str], conditions: list[str], now: dict, scenario: dict, keep_wear: bool) -> dict:
     """Run the twin at the scenario's conditions. now: current conditions, readings and expected values.
     With keep_wear, today's gap between actual and expected (the wear the twin sees) is added on top."""
@@ -157,17 +184,24 @@ def what_if(twin: dict, signals: list[str], conditions: list[str], now: dict, sc
     cond_new["load_frac"] = float(np.clip(cond_new["load_frac"], 0.0, 1.1))
     X = pd.DataFrame([cond_new])[conditions]
     rows, worst = [], "ok"
+    fault = scenario.get("fault") or "none"
+    if fault not in FAULTS:
+        fault = "none"
+    severity = float(scenario.get("severity") or 0) if fault != "none" else 0.0
+    exp_all = {s: float(twin["models"][s].predict(X)[0]) for s in signals}
+    effects = fault_effect(fault, severity, cond_new.get("load_frac", 0.5), cond_new.get("ambient_c", 28), exp_all)
     for s in signals:
-        expected_new = float(twin["models"][s].predict(X)[0])
+        expected_new = exp_all[s]
         gap = float(now["readings"][s] - now["expected"][s]) if keep_wear and now["readings"].get(s) is not None else 0.0
-        projected = expected_new + gap
+        injected = effects.get(s, 0.0)
+        projected = expected_new + gap + injected
         verdict, margin, sentence = _verdict(projected, READINGS[s])
         if verdict == "shutdown" or (verdict == "warning" and worst == "ok"):
             worst = verdict
         rows.append({"reading": s, "label": READINGS[s]["label"], "unit": READINGS[s]["unit"],
                      "now": round(float(now["readings"][s]), 2) if now["readings"].get(s) is not None else None,
                      "expected_healthy": round(expected_new, 2), "wear_carried": round(gap, 2),
-                     "projected": round(projected, 2), "verdict": verdict,
+                     "fault_effect": round(injected, 2), "projected": round(projected, 2), "verdict": verdict,
                      "margin_to_shutdown": None if margin is None else round(margin, 2), "note": sentence})
     decision = {
         "ok": "Safe to run under these conditions: every reading stays inside its limits.",
@@ -180,7 +214,8 @@ def what_if(twin: dict, signals: list[str], conditions: list[str], now: dict, sc
         if v is not None and (v < lo or v > hi):
             outside.append(f"{label} {v * k:g} {unit} is outside what the twin learned ({lo * k:g}-{hi * k:g} {unit}); treat this result as a rough guide")
     return {"outside_training": outside, "conditions_now": cond_now, "conditions_scenario": cond_new, "load_kw": round(cond_new["load_frac"] * RATED_KW, 1),
-            "keep_wear": keep_wear, "verdict": worst, "decision": decision, "readings": rows}
+            "keep_wear": keep_wear, "fault": fault, "fault_label": FAULTS[fault], "severity": round(severity, 2),
+            "verdict": worst, "decision": decision, "readings": rows}
 
 
 # ---------------------------------------------------------------------------------------------
