@@ -4,6 +4,7 @@ import { ArrowLeft, AlertTriangle, CheckCircle2, Zap, Wrench, Clock } from "luci
 import DemoPanel from "./DemoPanel"
 import LiveUpload from "./LiveUpload"
 import Model3D from "./Model3D"
+import TwinLoop from "./TwinLoop"
 
 // Teardown view for PUMP-001, AC-001 and FAN-001: same layout as the GEN-001 page, driven by the
 // asset's own part list from the model service (part_info), so one page serves every asset.
@@ -63,7 +64,7 @@ function PartDiagram({ h, selected, onSelect }) {
   )
 }
 
-function AssetScreen({ assetId, assetHealth, assetError, onNavigate, onCreateWorkOrder, currentUser }) {
+function AssetScreen({ assetId, assetHealth, assetError, onNavigate, onCreateWorkOrder, currentUser, workOrders }) {
   const h = assetHealth
   const [selected, setSelected] = useState(null)
   const [trend, setTrend] = useState([])
@@ -151,6 +152,7 @@ function AssetScreen({ assetId, assetHealth, assetError, onNavigate, onCreateWor
       {h.mode !== "live" && assetId !== "GEN-001" && <DemoPanel generatorHealth={h} currentUser={currentUser} apiBase={`/api/assets/${assetId}/demo`} assetLabel={h.asset.id} />}
 
       {["PUMP-001", "GEN-001"].includes(assetId) && <Model3D assetId={assetId} parts={h.parts} running={!!h.phase && h.phase !== "off"} title="3D twin · part health on the machine" />}
+      {assetId === "PUMP-001" && <TwinLoop h={h} workOrders={workOrders} assetId="PUMP-001" />}
 
       {h.phase === "learning" && (
         <div className="card" style={{ marginBottom: 16, borderLeft: "4px solid #2563EB", padding: "10px 16px" }}>

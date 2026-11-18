@@ -418,7 +418,8 @@ function App() {
     if (currentSection === "equipment") return <EquipmentScreen {...sharedProps} selectedEquipment={selectedEquipment} />
     if (currentSection === "monitoring") return <LiveMonitoringScreen {...sharedProps} />
     if (currentSection === "predictions") return <PredictionsScreen {...sharedProps} />
-    if (currentSection === "alerts") return <AlertsScreen {...sharedProps} />
+    if (currentSection === "alerts") return <AlertsScreen {...sharedProps}
+      onCreateWorkOrder={(p) => { setWorkOrderPrefill({ ...p, id: Date.now() }); setCurrentSection("maintenance") }} />
     if (currentSection === "maintenance") return <MaintenanceScreen {...sharedProps} key={workOrderPrefill ? workOrderPrefill.id : "none"} prefill={workOrderPrefill} />
     if (currentSection === "generator" && genLive) return (
       <AssetScreen {...sharedProps} key="GEN-001-live" assetId="GEN-001" assetHealth={assetHealth["GEN-001"]} assetError={null}

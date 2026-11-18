@@ -29,7 +29,7 @@ const MODELS = {
     credit: { title: "Water Pump", author: "OOtis_Pro", url: "https://sketchfab.com/3d-models/water-pump-76ca12fd7aec4748b96445892b1a5d95" },
     note: "A stand-in model of a motor-driven centrifugal pump; markers show where each part sits.",
     xray: { materials: ["*"], alpha: 0.3, label: "See inside the pump" },
-    motion: true, sound: "pump",
+    motion: false, sound: "pump",   // stands still like the real pump; the running sound stays
     spots: {
       motor: { label: "Motor", pos: "0.2m 0.08m 0.04m" },
       bearings: { label: "Bearings", pos: "0.13m 0.14m 0.15m" },
