@@ -78,6 +78,19 @@ function Model3D({ assetId, parts, title = "3D view", running = false, readings 
   useEffect(() => {
     import("@google/model-viewer").then(() => setReady(true)).catch((e) => setFailed("3D viewer could not start: " + e.message))
   }, [])
+  // 3D needs WebGL (the graphics card). Without it the box stays empty, so say why and how to fix it.
+  useEffect(() => {
+    let gl = null
+    try { const c = document.createElement("canvas"); gl = c.getContext("webgl2") || c.getContext("webgl") } catch { gl = null }
+    if (!gl) setFailed("This browser cannot draw 3D (WebGL is off). Fix: turn on hardware acceleration — Chrome/Edge: Settings → System → \"Use graphics acceleration when available\" → On, then restart the browser. Or open the app in Chrome.")
+  }, [])
+  // a slow load (big model on a slow laptop) says so instead of looking broken
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    if (loaded) return
+    const t = setTimeout(() => setSlow(true), 15000)
+    return () => clearTimeout(t)
+  }, [loaded, ready])
   useEffect(() => {   // React does not forward model-viewer's own events, so listen on the element
     const el = viewer.current
     if (!el) return
@@ -234,7 +247,7 @@ function Model3D({ assetId, parts, title = "3D view", running = false, readings 
           ref={viewer}
         >
           <div slot="progress-bar" />
-          {!loaded && <div className="model3d-progress">Loading 3D model…</div>}
+          {!loaded && <div className="model3d-progress">{slow ? "Still loading the 3D model (about 15 MB): the first load on a slow laptop can take up to a minute. If nothing appears, reload the page." : "Loading 3D model…"}</div>}
           {shown.map(([k, s, p]) => {
             const c = COLOUR[p.status] || "#6B7280"
             return (
