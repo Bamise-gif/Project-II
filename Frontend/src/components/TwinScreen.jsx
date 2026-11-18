@@ -3,6 +3,7 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceL
 import { Boxes, FlaskConical, Wrench, Activity, Code2, Play } from "lucide-react"
 import Model3D from "./Model3D"
 import TwinLoop from "./TwinLoop"
+import AcousticMonitor from "./AcousticMonitor"
 
 const API = "http://localhost:3000"
 const COLOUR = { green: "#16A34A", amber: "#D97706", red: "#DC2626" }
@@ -263,6 +264,7 @@ function TwinScreen({ generatorHealth: h, workOrders }) {
 
       <Model3D assetId="GEN-001" parts={h?.parts} running={!!h && !!h.phase && h.phase !== "off"} title="3D twin · part health on the machine" />
       <TwinLoop h={h} workOrders={workOrders} />
+      <AcousticMonitor />
 
       <div className="grid-2" style={{ gap: 16, marginBottom: 16 }}>
         <div className="card">

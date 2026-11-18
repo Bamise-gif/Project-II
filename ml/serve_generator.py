@@ -40,7 +40,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "ml"))
 import generator_demo as D  # noqa: E402  (fault-injection demo)
 import generator_health as H  # noqa: E402  (shared health score, part colours, alerts)
-import twin_decisions as TD  # noqa: E402  (suggested fixes, what-if scenarios, DTDL twin)
+import twin_decisions as TD  # noqa: E402
+import acoustic as AC  # noqa: E402  (sound of the generator: what it says, what to do)  (suggested fixes, what-if scenarios, DTDL twin)
 import train_generator_twin as T  # noqa: E402  (shared feature code)
 
 MODEL_DIR = ROOT / "ml" / "models" / "generator"
@@ -406,6 +407,51 @@ def predict():
     out["data_origin"] = str(p.get("data_origin", "simulated"))
     out["note"] = "single reading: windows contain only this reading, so window features are approximate"
     return jsonify(out)
+
+
+# ---------------------------------------------------------------------------------------------
+# Acoustic monitoring: the browser sends mono float32 samples at 16 kHz (decoded from a recording or the mic)
+def _samples():
+    raw = request.get_data(cache=False)
+    if len(raw) < AC.SR * 4 * 3:
+        raise ValueError("Need at least 3 seconds of sound")
+    x = np.frombuffer(raw[: len(raw) - len(raw) % 4], dtype="<f4").astype(np.float64)
+    if not np.isfinite(x).all():
+        raise ValueError("The sound data is damaged")
+    return x
+
+
+@app.post("/acoustic/analyze")
+def acoustic_analyze():
+    try:
+        out = AC.analyse(_samples())
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    out["source"] = request.args.get("source", "upload")
+    out["filename"] = request.args.get("filename")
+    return jsonify(out)
+
+
+@app.post("/acoustic/baseline")
+def acoustic_set_baseline():
+    try:
+        feat = AC.features(_samples())
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    d = AC.diagnose(feat, None)
+    if not d["running"]:
+        return jsonify({"error": "No engine rhythm found in this recording, so it cannot be this generator's normal"}), 400
+    AC.save_baseline(feat, note=request.args.get("note") or request.args.get("filename") or "saved normal")
+    return jsonify({"ok": True, "rpm": feat["rpm"], "level_db": feat["level_db"]})
+
+
+@app.delete("/acoustic/baseline")
+def acoustic_clear_baseline():
+    try:
+        os.remove(AC._baseline_path("GEN-001"))
+    except OSError:
+        pass
+    return jsonify({"ok": True})
 
 
 @app.get("/health")

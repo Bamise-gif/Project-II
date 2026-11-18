@@ -284,6 +284,24 @@ app.get("/api/assets/:id/live", async (req, res) => {
   const result = await assetService(`/asset/${encodeURIComponent(req.params.id)}/live`)
   return res.status(result.status).json(result.body)
 })
+// Acoustic monitoring of GEN-001: raw float32 samples (16 kHz mono) from the browser, passed to the model service
+for (const [route, method] of [["analyze", "POST"], ["baseline", "POST"], ["baseline", "DELETE"]]) {
+  const handler = async (req, res) => {
+    const qs = new URLSearchParams({ source: String(req.query.source || "upload"), filename: String(req.query.filename || ""), note: String(req.query.note || "") })
+    try {
+      const response = await fetch(`${MODEL_SERVICE}/acoustic/${route}?${qs}`, {
+        method, headers: { "Content-Type": "application/octet-stream" }, body: method === "POST" ? req.body : undefined, signal: AbortSignal.timeout(60000)
+      })
+      const body = await response.json().catch(() => ({ error: "Generator model service sent an unreadable answer" }))
+      return res.status(response.status).json(body)
+    } catch (error) {
+      return res.status(503).json({ error: "Generator model service is down or did not answer within 60 s", details: "Start it with: python ml/serve_generator.py (port 5000)" })
+    }
+  }
+  if (method === "POST") app.post(`/api/acoustic/GEN-001/${route}`, requireRole(...STAFF_ROLES), express.raw({ type: "*/*", limit: "20mb" }), handler)
+  else app.delete(`/api/acoustic/GEN-001/${route}`, requireRole(...STAFF_ROLES), handler)
+}
+
 app.post("/api/assets/:id/live/upload", requireRole("admin", "manager", "technician"), express.text({ type: "*/*", limit: "60mb" }), async (req, res) => {
   const qs = new URLSearchParams({ filename: req.query.filename || "uploaded.csv", replace: req.query.replace === "1" ? "1" : "0" })
   try {
