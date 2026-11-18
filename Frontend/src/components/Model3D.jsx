@@ -46,6 +46,19 @@ const MODELS = {
       ["Discharge outlet", "0.029m 0.215m 0.27m"], ["Cooling fan", "0.029m -0.04m -0.1m"],
     ],
   },
+  "FAN-001": {
+    src: "/models/fan001.glb", orbit: "35deg 70deg 2.5m",
+    credit: { title: "Low-Poly Crompton Aura Ceiling Fan", author: "Ronstu", url: "https://sketchfab.com/3d-models/low-poly-crompton-aura-ceiling-fan-3760b3a8d54d40efb441c1dde78e0862" },
+    note: "A stand-in model of a 3-blade ceiling fan (not the exact NLT 450(A) fans); the blades turn at the speed the fan reports.",
+    xray: null, motion: false, sound: "fan",
+    // blades cut into their own part by ml/split_fan_model.py; they turn at the reported speed (real rpm)
+    spin: { names: ["FanRotor"], axis: "y", rpmFrom: "speed_rpm", turnsPerSecond: 2.5 },
+    spots: {
+      motor: { label: "Motor", pos: "0.33m 2.93m 0m" },
+      bearings: { label: "Bearings", pos: "-0.3m 3.08m 0m" },
+      blades: { label: "Blades", pos: "0.75m 2.66m 0.35m" },
+    },
+  },
 }
 
 const COLOUR = { green: "#16A34A", amber: "#D97706", red: "#DC2626" }
@@ -53,7 +66,7 @@ const WORD = { green: "normal", amber: "a bit off", red: "far off" }
 
 // running: the machine is on. Sound (after "Sound on"): its running sound, and a beep while any part is red.
 // Pump only: slow turntable and a slight shake while running.
-function Model3D({ assetId, parts, title = "3D view", running = false }) {
+function Model3D({ assetId, parts, title = "3D view", running = false, readings = null }) {
   const m = MODELS[assetId]
   const [ready, setReady] = useState(false)
   const [inside, setInside] = useState(false)
@@ -78,7 +91,7 @@ function Model3D({ assetId, parts, title = "3D view", running = false }) {
   // "see inside": fade the outer shell (canopy / pump body) so the engine and parts inside show
   useEffect(() => {
     const el = viewer.current
-    if (!loaded || !el || !el.model || !m) return
+    if (!loaded || !el || !el.model || !m || !m.xray) return
     for (const mat of el.model.materials) {
       if (!(m.xray.materials.includes("*") || m.xray.materials.includes(mat.name))) continue
       const pbr = mat.pbrMetallicRoughness, c = pbr.baseColorFactor
@@ -126,9 +139,10 @@ function Model3D({ assetId, parts, title = "3D view", running = false }) {
     let raf = 0, last = performance.now(), w = 0
     const tick = (now) => {
       const dt = Math.min(0.1, (now - last) / 1000); last = now
-      const target = runRef.current && !still ? m.spin.turnsPerSecond * 2 * Math.PI : 0
+      const rpm = m.spin.rpmFrom && rpmRef.current ? rpmRef.current : null
+      const target = runRef.current && !still ? (rpm ? rpm / 60 : m.spin.turnsPerSecond) * 2 * Math.PI : 0
       w += (target - w) * Math.min(1, dt * 1.5)
-      if (Math.abs(w) > 1e-3) { parts.forEach((o) => { o.rotation.z += w * dt }); if (scene.queueRender) scene.queueRender() }
+      if (Math.abs(w) > 1e-3) { parts.forEach((o) => { o.rotation[m.spin.axis || "z"] += w * dt }); if (scene.queueRender) scene.queueRender() }
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
@@ -139,8 +153,9 @@ function Model3D({ assetId, parts, title = "3D view", running = false }) {
   // canopy, 1 reading per second, looped), enlarged so it can be seen; the radiator fan turns (slowed down:
   // at 1,500 rpm it would only blur). Trailer and canopy stay still, like the real machine.
   const [vibNow, setVibNow] = useState(null)
-  const runRef = useRef(running), redRef = useRef(anyRed)
+  const runRef = useRef(running), redRef = useRef(anyRed), rpmRef = useRef(null)
   runRef.current = running; redRef.current = anyRed
+  rpmRef.current = m && m.spin && m.spin.rpmFrom && readings ? readings[m.spin.rpmFrom] : null
   useEffect(() => {
     const el = viewer.current
     if (!loaded || !el || !m || !m.parts3d) return
@@ -189,9 +204,9 @@ function Model3D({ assetId, parts, title = "3D view", running = false }) {
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <span className={"pill " + (running ? "pill-healthy" : "pill-pending")} title={running ? "The machine is running" : "The machine is not running"}>{running ? "● Running" : "Stopped"}</span>
           {sound && anyRed && <span className="pill pill-critical">🔔 Alarm</span>}
-          <button className={"btn btn-sm " + (inside ? "btn-primary" : "btn-secondary")} onClick={() => setInside((v) => !v)} disabled={!loaded} aria-pressed={inside}>
+          {m.xray && <button className={"btn btn-sm " + (inside ? "btn-primary" : "btn-secondary")} onClick={() => setInside((v) => !v)} disabled={!loaded} aria-pressed={inside}>
             {inside ? <EyeOff size={14} style={{ marginRight: 6 }} /> : <Eye size={14} style={{ marginRight: 6 }} />}{inside ? "Show outside" : m.xray.label}
-          </button>
+          </button>}
           <button className={"btn btn-sm " + (sound ? "btn-primary" : "btn-secondary")} onClick={() => setSound((v) => !v)} aria-pressed={sound}
             title={sound ? "Sound off" : "Play the machine's running sound, and beep when a part is red"}>
             {sound ? <Volume2 size={14} style={{ marginRight: 6 }} /> : <VolumeX size={14} style={{ marginRight: 6 }} />}{sound ? "Sound on" : "Sound off"}
@@ -237,6 +252,7 @@ function Model3D({ assetId, parts, title = "3D view", running = false }) {
       <div className="model3d-foot">
         <span><RotateCcw size={11} style={{ verticalAlign: -1, marginRight: 4 }} />Drag to turn, scroll or pinch to zoom. Marker colour = the part's status from the model ({Object.entries(WORD).map(([k, w]) => <span key={k}><i style={{ background: COLOUR[k] }} />{w} </span>)}). {m.note}</span>
         {inside && m.insideNote && <span>{m.insideNote}</span>}
+        {m.spin && m.spin.rpmFrom && running && rpmRef.current ? <span>Blades turning at the fan's reported speed: <b>{Math.round(rpmRef.current)} rpm</b> (real speed, not slowed down).</span> : null}
         {m.parts3d && running && <span>Engine shake follows the real vibration recorded on the school's generator{vibNow != null ? <> (now <b>{vibNow.toFixed(1)} mm/s</b>)</> : ""}, enlarged so it can be seen. Fan shown slowed down.</span>}
         <span>3D model: <a href={m.credit.url} target="_blank" rel="noreferrer">“{m.credit.title}”</a> by {m.credit.author}, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.</span>
       </div>

@@ -37,11 +37,21 @@ export function startMachine(kind = "generator") {
   const c = audio(), now = c.currentTime
   const master = c.createGain()
   master.gain.setValueAtTime(0, now)
-  master.gain.linearRampToValueAtTime(kind === "pump" ? 0.22 : 0.3, now + 1.2)   // gentle start, like spinning up
+  master.gain.linearRampToValueAtTime(kind === "pump" ? 0.22 : kind === "fan" ? 0.18 : 0.3, now + 1.2)   // gentle start, like spinning up
   master.connect(c.destination)
   const nodes = []
 
-  if (kind === "pump") {
+  if (kind === "fan") {
+    // ceiling fan: soft airflow, a quiet motor hum, and a gentle pulse as each blade passes
+    const air = noiseSource(c), lp = c.createBiquadFilter(), ag = c.createGain()
+    lp.type = "lowpass"; lp.frequency.value = 700; ag.gain.value = 0.5
+    const pulse = c.createGain(); pulse.gain.value = 0.7; pulse.connect(master)
+    air.connect(lp).connect(ag).connect(pulse); air.start(); nodes.push(air)
+    nodes.push(osc(c, "sine", 100, 0.05, master), osc(c, "sine", 200, 0.02, master))
+    const lfo = c.createOscillator(), depth = c.createGain()
+    lfo.frequency.value = 8.5; depth.gain.value = 0.25          // about 170 rpm x 3 blades
+    lfo.connect(depth).connect(pulse.gain); lfo.start(); nodes.push(lfo)
+  } else if (kind === "pump") {
     const tone = c.createBiquadFilter(); tone.type = "lowpass"; tone.frequency.value = 900; tone.connect(master)
     nodes.push(osc(c, "sawtooth", 50, 0.25, tone), osc(c, "sine", 100, 0.5, tone), osc(c, "sine", 300, 0.08, tone), osc(c, "sine", 1480, 0.012, master))
     const water = noiseSource(c), bp = c.createBiquadFilter(), wg = c.createGain()

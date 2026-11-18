@@ -22,6 +22,13 @@ const ASSETS = {
     gaps: [["vibration_mms", "vibration", "mm/s", 2], ["motor_temp_c", "motor", "°C", 1], ["temperature_c", "surface", "°C", 1], ["flow_m3h", "flow", "m³/h", 1]],
     tested: "80 / 84 faults caught, ~17 days' warning, 0 false alerts per 1,000 h, vibration error 0.06 mm/s",
   },
+  "FAN-001": {
+    machine: "Thermocool 56-inch ceiling fan, about 75 W, 5 speeds",
+    obs: null,
+    cond: [["speed_setting", "speed setting", "", 0], ["ambient_c", "room", "°C", 1], ["minutes_running", "running", "min", 0]],
+    gaps: [["speed_rpm", "speed", "rpm", 0], ["motor_temp_c", "motor", "°C", 1], ["vib_1x_mms", "vibration", "mm/s", 2]],
+    tested: "26 / 26 faults caught, ~17 days' warning, 0 false alerts per 1,000 h",   // ml/models/fan/metrics.json
+  },
 }
 const LABEL = { coolant_c: "Coolant", oil_bar: "oil", battery_v: "battery", freq_hz: "", voltage_v: "" }
 const UNIT = { coolant_c: "°C", oil_bar: "bar", battery_v: "V", freq_hz: "Hz", voltage_v: "V" }
@@ -63,7 +70,7 @@ function TwinLoop({ h, workOrders, assetId = "GEN-001" }) {
   const fix = h.suggested_fix
   const faultKey = h.alert && !h.alert.startsWith("part:") ? h.alert : null
   const task = faultKey && h.fault_info && h.fault_info[faultKey] ? h.fault_info[faultKey].task : null
-  const name = assetId === "GEN-001" ? /GEN-001|Generator/i : /PUMP-001|Water Pump/i
+  const name = { "GEN-001": /GEN-001|Generator/i, "PUMP-001": /PUMP-001|Water Pump/i, "FAN-001": /FAN-001|Ceiling Fan/i }[assetId]
   const openOrders = (workOrders || []).filter((w) => w.status !== "Done" && name.test((w.asset || "") + " " + (w.detail || ""))).length
 
   return (
@@ -74,7 +81,7 @@ function TwinLoop({ h, workOrders, assetId = "GEN-001" }) {
       </div>
       <div className="twinloop-grid">
         <Box letter="S" title="Physical state" colour="#475569">
-          The real {assetId === "GEN-001" ? "generator" : "pump"}'s condition: which fault, how far along. Not measured directly; the twin infers it from the readings.
+          The real {{ "GEN-001": "generator", "PUMP-001": "pump", "FAN-001": "fan" }[assetId]}'s condition: which fault, how far along. Not measured directly; the twin infers it from the readings.
           {h.truth && <div className="twinloop-meta">Replay ground truth: {h.truth.fault_type === "none" ? "no fault" : `${nice(h.truth.fault_type)}, ${Math.round(h.truth.severity * 100)} %`} (used to check the twin)</div>}
           {live && <div className="twinloop-meta">Uploaded {h.data_origin === "real" ? "real" : "sample"} readings: no ground truth, the twin's judgement stands alone</div>}
         </Box>
