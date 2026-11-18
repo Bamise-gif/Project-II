@@ -1436,3 +1436,24 @@ pre, code { overflow-wrap: anywhere; }
 .model3d-foot i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 3px 0 4px; vertical-align: 0; }
 .model3d-foot a { color: inherit; text-decoration: underline; }
 @media (max-width: 600px) { .model3d-spot { font-size: 10px; padding: 2px 6px 2px 4px; } }
+
+/* Twin loop card (TwinLoop.jsx): S -> O -> D across the top, then back Q <- U <- R, and R -> S closes the loop */
+.twinloop-card { margin-bottom: 16px; }
+.twinloop-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.twinloop-box { position: relative; border: 1px solid var(--border); border-top: 3px solid var(--loop); border-radius: 10px; padding: 12px 14px; background: var(--bg-card); min-width: 0; }
+.twinloop-head { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13.5px; color: var(--text-main); margin-bottom: 6px; }
+.twinloop-letter { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--loop); color: #fff; font: 700 12px/1 var(--font-mono, monospace); flex-shrink: 0; }
+.twinloop-body { font-size: 12.5px; line-height: 1.5; color: var(--text-sub, #374151); overflow-wrap: anywhere; }
+.twinloop-meta { margin-top: 6px; font-size: 11.5px; color: #6B7280; }
+.twinloop-box::after { position: absolute; color: #94A3B8; font-weight: 700; font-size: 15px; z-index: 1; }
+@media (min-width: 1001px) {
+  .twinloop-box:nth-child(4) { grid-area: 2 / 3; }   /* Q under D */
+  .twinloop-box:nth-child(5) { grid-area: 2 / 2; }   /* U */
+  .twinloop-box:nth-child(6) { grid-area: 2 / 1; }   /* R under S */
+  .twinloop-box:nth-child(1)::after, .twinloop-box:nth-child(2)::after { content: "→"; right: -13px; top: 50%; transform: translateY(-50%); }
+  .twinloop-box:nth-child(3)::after { content: "↓"; left: 50%; bottom: -17px; }
+  .twinloop-box:nth-child(4)::after, .twinloop-box:nth-child(5)::after { content: "←"; left: -13px; top: 50%; transform: translateY(-50%); }
+  .twinloop-box:nth-child(6)::after { content: "↑"; left: 50%; top: -17px; }
+}
+@media (max-width: 1000px) { .twinloop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .twinloop-grid { grid-template-columns: 1fr; } }

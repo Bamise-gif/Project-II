@@ -205,7 +205,7 @@ app.patch("/api/users/:id", requireRole("admin"), (req, res) => {
 })
 
 const MODEL_SERVICE = process.env.MODEL_SERVICE_URL || "http://127.0.0.1:5000"  // 127.0.0.1, not localhost: avoids a slow IPv6 attempt on Windows
-const MODEL_TIMEOUT_MS = 900
+const MODEL_TIMEOUT_MS = 4000   // normally ~15 ms; generous so a busy laptop (3D view, projector) never shows a false "did not answer"
 
 // Ask the generator model service. It is the only place health is computed, so every
 // endpoint reports the same score. Fails fast with a clear message if the service is down.

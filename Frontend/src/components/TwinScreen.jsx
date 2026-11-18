@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine } from "recharts"
 import { Boxes, FlaskConical, Wrench, Activity, Code2, Play } from "lucide-react"
 import Model3D from "./Model3D"
+import TwinLoop from "./TwinLoop"
 
 const API = "http://localhost:3000"
 const COLOUR = { green: "#16A34A", amber: "#D97706", red: "#DC2626" }
@@ -180,7 +181,7 @@ function WhatIf({ twin }) {
   )
 }
 
-function TwinScreen({ generatorHealth: h }) {
+function TwinScreen({ generatorHealth: h, workOrders }) {
   const [twin, setTwin] = useState(null)
   const [error, setError] = useState(null)
   const [showDtdl, setShowDtdl] = useState(false)
@@ -206,7 +207,8 @@ function TwinScreen({ generatorHealth: h }) {
       </div>
       {error && <div className="card" style={{ borderLeft: "4px solid #DC2626", marginBottom: 16, color: "#DC2626", fontSize: 13 }}>{error}</div>}
 
-      <Model3D assetId="GEN-001" parts={h?.parts} title="3D twin · part health on the machine" />
+      <Model3D assetId="GEN-001" parts={h?.parts} running={!!h && !!h.phase && h.phase !== "off"} title="3D twin · part health on the machine" />
+      <TwinLoop h={h} workOrders={workOrders} />
 
       <div className="grid-2" style={{ gap: 16, marginBottom: 16 }}>
         <div className="card">

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { Box, RotateCcw } from "lucide-react"
+import { Box, RotateCcw, Eye, EyeOff, Pause, Play } from "lucide-react"
 
 // 3D view of a machine (Google <model-viewer>, bundled: works offline). Each marker sits on a part and
 // takes that part's colour from the model service's health result (parts[key].status / score).
@@ -11,6 +11,7 @@ const MODELS = {
     src: "/models/gen001.glb", orbit: "90deg 75deg auto",
     credit: { title: "Mobile diesel generator set", author: "MrdT", url: "https://sketchfab.com/3d-models/mobile-diesel-generator-set-125ad1f014da4186b2703ed733c0226c" },
     note: "A stand-in model of a trailer generating set (not the Mikano SP-20 itself); markers show where each part sits.",
+    xray: { materials: ["0056_Yellow", "0047_Khaki", "0046_Gold"], alpha: 0.12, label: "See inside the canopy" },
     spots: {
       engine: { label: "Engine", pos: "50m 60m -100m", alias: ["vibration"] },   // uploaded readings call it "vibration"
       alternator: { label: "Alternator", pos: "50m 38m -72m" },
@@ -23,6 +24,7 @@ const MODELS = {
     src: "/models/pump001.glb", orbit: "50deg 65deg auto",
     credit: { title: "Water Pump", author: "OOtis_Pro", url: "https://sketchfab.com/3d-models/water-pump-76ca12fd7aec4748b96445892b1a5d95" },
     note: "A stand-in model of a motor-driven centrifugal pump; markers show where each part sits.",
+    xray: { materials: ["*"], alpha: 0.3, label: "See inside the pump" },
     spots: {
       motor: { label: "Motor", pos: "0.2m 0.08m 0.04m" },
       bearings: { label: "Bearings", pos: "0.13m 0.14m 0.15m" },
@@ -35,9 +37,12 @@ const MODELS = {
 const COLOUR = { green: "#16A34A", amber: "#D97706", red: "#DC2626" }
 const WORD = { green: "normal", amber: "a bit off", red: "far off" }
 
-function Model3D({ assetId, parts, title = "3D view" }) {
+// running: the machine is on (the model shakes slightly, more when a part is red); off: it stands still
+function Model3D({ assetId, parts, title = "3D view", running = false }) {
   const m = MODELS[assetId]
   const [ready, setReady] = useState(false)
+  const [inside, setInside] = useState(false)
+  const [spin, setSpin] = useState(true)
   const [failed, setFailed] = useState(null)
   const [loaded, setLoaded] = useState(false)
   const viewer = useRef(null)
@@ -53,26 +58,65 @@ function Model3D({ assetId, parts, title = "3D view" }) {
     el.addEventListener("load", onLoad); el.addEventListener("error", onError)
     return () => { el.removeEventListener("load", onLoad); el.removeEventListener("error", onError) }
   }, [ready, m && m.src])
+
+  // "see inside": fade the outer shell (canopy / pump body) so the engine and parts inside show
+  useEffect(() => {
+    const el = viewer.current
+    if (!loaded || !el || !el.model || !m) return
+    for (const mat of el.model.materials) {
+      if (!(m.xray.materials.includes("*") || m.xray.materials.includes(mat.name))) continue
+      const pbr = mat.pbrMetallicRoughness, c = pbr.baseColorFactor
+      if (mat.__base === undefined) mat.__base = { alpha: c[3], mode: mat.getAlphaMode() }
+      mat.setAlphaMode(inside ? "BLEND" : mat.__base.mode)
+      pbr.setBaseColorFactor([c[0], c[1], c[2], inside ? m.xray.alpha : mat.__base.alpha])
+    }
+  }, [inside, loaded, m && m.src])
+
+  // running shake: tiny random tilt many times a second, stronger when a part is red / amber
+  const level = !parts ? 0 : Object.values(parts).some((p) => p && p.status === "red") ? 1 : Object.values(parts).some((p) => p && p.status === "amber") ? 0.45 : 0.12
+  useEffect(() => {
+    const el = viewer.current
+    if (!loaded || !el) return
+    const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (!running || still) { el.orientation = "0deg 0deg 0deg"; return }
+    const amp = 0.08 + 0.55 * level
+    const t = setInterval(() => {
+      const j = () => ((Math.random() * 2 - 1) * amp).toFixed(3)
+      el.orientation = `${j()}deg ${j()}deg ${j()}deg`
+    }, 45)
+    return () => { clearInterval(t); el.orientation = "0deg 0deg 0deg" }
+  }, [running, level, loaded])
+
   if (!m) return null
   // each marker takes the first part the health result has for it (replay names, then upload names)
   const shown = Object.entries(m.spots)
     .map(([k, s]) => [k, s, parts && [k, ...(s.alias || [])].map((n) => parts[n]).find(Boolean)])
     .filter(([, , p]) => p)
-  const anyRed = shown.some(([, , p]) => p.status === "red")
 
   return (
     <div className="card model3d-card">
       <div className="card-header">
         <div className="card-title"><Box size={15} style={{ verticalAlign: -2, marginRight: 6 }} />{title}</div>
-        <span style={{ fontSize: 11.5, color: "#6B7280", display: "flex", alignItems: "center", gap: 4 }}><RotateCcw size={12} />Drag to turn · scroll or pinch to zoom</span>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <span className={"pill " + (running ? "pill-healthy" : "pill-pending")} title={running ? "The machine is running: the model shakes with its vibration" : "The machine is not running"}>{running ? "● Running" : "Stopped"}</span>
+          <button className={"btn btn-sm " + (inside ? "btn-primary" : "btn-secondary")} onClick={() => setInside((v) => !v)} disabled={!loaded} aria-pressed={inside}>
+            {inside ? <EyeOff size={14} style={{ marginRight: 6 }} /> : <Eye size={14} style={{ marginRight: 6 }} />}{inside ? "Show outside" : m.xray.label}
+          </button>
+          <button className="btn btn-sm btn-secondary" onClick={() => setSpin((v) => !v)} disabled={!loaded} aria-pressed={spin} title={spin ? "Stop turning" : "Turn slowly"}>
+            {spin ? <Pause size={14} /> : <Play size={14} />}
+          </button>
+        </div>
       </div>
       {failed ? <p style={{ fontSize: 13, color: "#DC2626" }}>{failed}</p> : ready && (
         <model-viewer
-          class={"model3d" + (anyRed ? " model3d-alarm" : "")}
+          class="model3d"
           src={m.src}
           alt={`3D model of ${assetId}`}
           camera-controls=""
           camera-orbit={m.orbit}
+          {...(spin ? { "auto-rotate": "" } : {})}
+          auto-rotate-delay="2500"
+          rotation-per-second="14deg"
           shadow-intensity="0.8"
           exposure="1.05"
           interaction-prompt="none"
@@ -94,7 +138,7 @@ function Model3D({ assetId, parts, title = "3D view" }) {
         </model-viewer>
       )}
       <div className="model3d-foot">
-        <span>Marker colour = the part's status from the model ({Object.entries(WORD).map(([k, w]) => <span key={k}><i style={{ background: COLOUR[k] }} />{w} </span>)}). {m.note}</span>
+        <span><RotateCcw size={11} style={{ verticalAlign: -1, marginRight: 4 }} />Drag to turn, scroll or pinch to zoom. Marker colour = the part's status from the model ({Object.entries(WORD).map(([k, w]) => <span key={k}><i style={{ background: COLOUR[k] }} />{w} </span>)}). {m.note}</span>
         <span>3D model: <a href={m.credit.url} target="_blank" rel="noreferrer">“{m.credit.title}”</a> by {m.credit.author}, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.</span>
       </div>
     </div>

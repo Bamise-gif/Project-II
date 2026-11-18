@@ -150,7 +150,7 @@ function AssetScreen({ assetId, assetHealth, assetError, onNavigate, onCreateWor
       {LIVE_CAPABLE.includes(assetId) && <LiveUpload assetId={assetId} currentUser={currentUser} />}
       {h.mode !== "live" && assetId !== "GEN-001" && <DemoPanel generatorHealth={h} currentUser={currentUser} apiBase={`/api/assets/${assetId}/demo`} assetLabel={h.asset.id} />}
 
-      {["PUMP-001", "GEN-001"].includes(assetId) && <Model3D assetId={assetId} parts={h.parts} title="3D twin · part health on the machine" />}
+      {["PUMP-001", "GEN-001"].includes(assetId) && <Model3D assetId={assetId} parts={h.parts} running={!!h.phase && h.phase !== "off"} title="3D twin · part health on the machine" />}
 
       {h.phase === "learning" && (
         <div className="card" style={{ marginBottom: 16, borderLeft: "4px solid #2563EB", padding: "10px 16px" }}>
