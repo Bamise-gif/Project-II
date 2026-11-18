@@ -1,59 +1,81 @@
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts"
-import { Box, CheckCircle2, Zap, AlertTriangle, Clipboard, Download, Hourglass } from "lucide-react"
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, ReferenceLine } from "recharts"
+import { Box, CheckCircle2, Zap, AlertTriangle, Clipboard, Download, Hourglass, FileText } from "lucide-react"
 
-function ReportsScreen({ predictions, workOrders, reports }) {
-  const total = predictions.length
-  const healthy = predictions.filter((p) => p.status === "Healthy").length
-  const attention = predictions.filter((p) => p.status === "Attention").length
-  const highRisk = predictions.filter((p) => p.status === "Critical").length
+// Every number on this page comes from the live system: the model services (equipment health) and the
+// database (work orders, help desk reports). Downloads are made at the moment of the click.
+
+const API = "http://localhost:3000"
+const STATUS_COLOUR = { Healthy: "#16A34A", Attention: "#D97706", Critical: "#DC2626" }
+
+const csvCell = (v) => {
+  const s = v === null || v === undefined ? "" : String(v)
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s
+}
+const stamp = () => new Date().toISOString().slice(0, 16).replace("T", "_").replace(":", "")
+const nowText = () => new Date().toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
+
+function saveFile(name, text) {
+  const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }))
+  const a = document.createElement("a")
+  a.href = url; a.download = name
+  document.body.appendChild(a); a.click(); a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+function healthCsv(predictions) {
+  const head = ["Equipment ID", "Name", "Location", "Monitored", "Status", "Health score", "Fault risk %", "Remaining life (days)", "Model's reason", "Data", "Reading time"]
+  const rows = predictions.map((p) => [p.id, p.name, p.location, p.monitored === false ? "no" : "yes", p.status,
+    p.healthScore ?? "", p.monitored === false ? "" : (p.failureRisk ?? ""), p.predictedDays ?? "", p.reason || "",
+    p.dataOrigin || "", p.time || ""])
+  return [`# AAUA Keeper equipment health report, generated ${new Date().toISOString()}`, head, ...rows]
+    .map((r) => (Array.isArray(r) ? r.map(csvCell).join(",") : r)).join("\n") + "\n"
+}
+
+function ReportsScreen({ predictions, equipmentStatus, workOrders, reports }) {
+  const monitored = predictions.filter((p) => p.monitored !== false && p.healthScore != null)
+  const total = (equipmentStatus || predictions).length   // same count as the dashboard (includes machines without a model)
+  const healthy = monitored.filter((p) => p.status === "Healthy").length
+  const attention = monitored.filter((p) => p.status === "Attention").length
+  const highRisk = monitored.filter((p) => p.status === "Critical").length
   const completed = workOrders.filter((w) => w.status === "Done").length
-  const inProgress = workOrders.filter((w) => w.status !== "Done").length
+  const open = workOrders.length - completed
+  const openReports = (reports || []).filter((r) => r.status !== "Resolved" && r.status !== "Closed").length
+  const pct = (n, of) => (of > 0 ? Math.round((n / of) * 100) : 0)
 
   const pieData = [
-    { name: "Healthy", value: healthy || 0, color: "#16A34A" },
-    { name: "Need Attention", value: attention || 0, color: "#D97706" },
-    { name: "High Risk", value: highRisk || 0, color: "#DC2626" }
+    { name: "Healthy", value: healthy, color: STATUS_COLOUR.Healthy },
+    { name: "Needs attention", value: attention, color: STATUS_COLOUR.Attention },
+    { name: "High risk", value: highRisk, color: STATUS_COLOUR.Critical },
   ].filter((d) => d.value > 0)
 
-  const healthTrendData = ["May 1", "May 6", "May 11", "May 16", "May 21", "May 26", "May 31"].map((date, i) => {
-    const point = { date }
-    predictions.forEach((p) => {
-      point[p.id] = Math.max(20, Math.min(100, p.healthScore + Math.sin(i + p.healthScore) * 10))
-    })
-    return point
-  })
+  const barData = monitored.map((p) => ({ name: p.name, id: p.id, health: Math.round(p.healthScore), status: p.status }))
 
-  const colors = ["#2563EB", "#D97706", "#DC2626", "#16A34A", "#7C3AED"]
-
-  const recentReports = [
-    { name: "Maintenance Report – May 2025", type: "Maintenance", generated: "May 23, 2025  10:30 AM", endpoint: "maintenance" },
-    { name: "Equipment Performance Report – May 2025", type: "Performance", generated: "May 23, 2025  10:30 AM", endpoint: "performance" },
-    { name: "Alerts Summary – May 2025", type: "Alerts", generated: "May 23, 2025  10:30 AM", endpoint: "alerts" }
+  const downloads = [
+    { name: "Equipment health report", what: "Every machine: status, health score, fault risk, remaining life and the model's reason, as of now.",
+      type: "Equipment", run: () => saveFile(`equipment_health_${stamp()}.csv`, healthCsv(predictions)) },
+    { name: "Maintenance work orders", what: `All ${workOrders.length} work orders with status, priority, due date and outcome.`,
+      type: "Maintenance", href: API + "/api/reports/download/maintenance" },
+    { name: "Help desk reports", what: `All ${(reports || []).length} problems reported by students and staff, with urgency and status.`,
+      type: "Help desk", href: API + "/api/reports/download/performance" },
   ]
 
   return (
     <div>
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: "20px" }}>
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 20 }}>
         <div className="page-header" style={{ marginBottom: 0 }}>
           <h1>Reports</h1>
-          <p>View and download maintenance and equipment performance reports.</p>
+          <p>Live summary of equipment health and maintenance, with downloadable reports.</p>
         </div>
-        <div style={{ display: "flex", gap: "10px" }}>
-          <select style={{ width: "auto", padding: "7px 12px" }}>
-            <option>This Month</option>
-            <option>Last Month</option>
-            <option>Last 3 Months</option>
-          </select>
-          <button className="btn btn-secondary"><Download size={14} style={{ marginRight: 6 }} /> Export</button>
-        </div>
+        <button className="btn btn-primary" onClick={downloads[0].run}><Download size={14} style={{ marginRight: 6 }} />Download health report</button>
       </div>
 
-      <div className="kpi-grid" style={{ marginBottom: "20px" }}>
+      <div className="kpi-grid" style={{ marginBottom: 20 }}>
         <div className="kpi-card">
           <div className="kpi-icon blue"><Box size={18} /></div>
           <div>
-            <div className="kpi-label">Total Equipment Monitored</div>
+            <div className="kpi-label">Equipment</div>
             <div className="kpi-value">{total}</div>
+            <div className="kpi-sub blue">{monitored.length} of {total} monitored by a model</div>
           </div>
         </div>
         <div className="kpi-card">
@@ -61,129 +83,117 @@ function ReportsScreen({ predictions, workOrders, reports }) {
           <div>
             <div className="kpi-label">Healthy</div>
             <div className="kpi-value">{healthy}</div>
-            <div className="kpi-sub green">({total > 0 ? Math.round(healthy / total * 100) : 0}%)</div>
+            <div className="kpi-sub green">{pct(healthy, monitored.length)}% of monitored</div>
           </div>
         </div>
         <div className="kpi-card">
           <div className="kpi-icon amber"><Zap size={18} /></div>
           <div>
-            <div className="kpi-label">Need Attention</div>
+            <div className="kpi-label">Needs attention</div>
             <div className="kpi-value">{attention}</div>
-            <div className="kpi-sub amber">({total > 0 ? Math.round(attention / total * 100) : 0}%)</div>
+            <div className="kpi-sub amber">{pct(attention, monitored.length)}% of monitored</div>
           </div>
         </div>
         <div className="kpi-card">
           <div className="kpi-icon red"><AlertTriangle size={18} /></div>
           <div>
-            <div className="kpi-label">High Risk</div>
+            <div className="kpi-label">High risk</div>
             <div className="kpi-value">{highRisk}</div>
-            <div className="kpi-sub red">({total > 0 ? Math.round(highRisk / total * 100) : 0}%)</div>
+            <div className="kpi-sub red">{pct(highRisk, monitored.length)}% of monitored</div>
           </div>
         </div>
       </div>
 
-      <div className="grid-2" style={{ marginBottom: "16px" }}>
+      <div className="grid-2" style={{ marginBottom: 16 }}>
         <div className="card">
-          <div className="card-title" style={{ marginBottom: "14px" }}>Equipment Health Distribution</div>
-          <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
-            <ResponsiveContainer width={160} height={160}>
-              <PieChart>
-                <Pie data={pieData} cx={75} cy={75} innerRadius={45} outerRadius={70} dataKey="value">
-                  {pieData.map((entry, i) => (
-                    <Cell key={i} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
-            <div>
-              <div style={{ fontSize: "22px", fontWeight: 700, marginBottom: "4px" }}>{total} Total</div>
-              {pieData.map((d, i) => (
-                <div key={i} style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "12.5px", marginBottom: "4px" }}>
-                  <div style={{ width: 10, height: 10, borderRadius: "50%", background: d.color }}></div>
-                  <span>{d.name}</span>
-                  <span style={{ fontWeight: 600 }}>{d.value} ({total > 0 ? Math.round(d.value / total * 100) : 0}%)</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="card">
-          <div className="card-title" style={{ marginBottom: "14px" }}>Maintenance Summary</div>
-          <div style={{ fontSize: "13px" }}>
-            {[
-              { label: "Total Maintenance Tasks", value: workOrders.length, icon: <Clipboard size={14} /> },
-              { label: "Completed", value: completed, icon: <CheckCircle2 size={14} />, pct: workOrders.length > 0 ? Math.round(completed / workOrders.length * 100) : 0 },
-              { label: "In Progress / Pending", value: inProgress, icon: <Hourglass size={14} />, pct: workOrders.length > 0 ? Math.round(inProgress / workOrders.length * 100) : 0 }
-            ].map((item, i) => (
-              <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 0", borderBottom: "1px solid #F3F4F6" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                  <span>{item.icon}</span>
-                  <span>{item.label}</span>
-                </div>
-                <div style={{ fontWeight: 700 }}>
-                  {item.value}
-                  {item.pct !== undefined && <span style={{ fontWeight: 400, color: "#6B7280", fontSize: "12px" }}> ({item.pct}%)</span>}
-                </div>
+          <div className="card-title" style={{ marginBottom: 14 }}>Health of monitored equipment</div>
+          {pieData.length ? (
+            <div style={{ display: "flex", alignItems: "center", gap: 20, flexWrap: "wrap" }}>
+              <div style={{ width: 150, height: 150 }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie data={pieData} innerRadius={42} outerRadius={68} dataKey="value" stroke="none" startAngle={90} endAngle={-270} isAnimationActive={false}>
+                      {pieData.map((d) => <Cell key={d.name} fill={d.color} />)}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
               </div>
-            ))}
-          </div>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: 20, fontWeight: 700, marginBottom: 6 }}>{monitored.length} monitored</div>
+                {pieData.map((d) => (
+                  <div key={d.name} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, marginBottom: 4 }}>
+                    <span style={{ width: 10, height: 10, borderRadius: "50%", background: d.color, flexShrink: 0 }} />
+                    <span>{d.name}</span>
+                    <strong>{d.value}</strong>
+                  </div>
+                ))}
+                {total > monitored.length && <div style={{ fontSize: 12, color: "#6B7280", marginTop: 6 }}>{total - monitored.length} without a model yet</div>}
+              </div>
+            </div>
+          ) : <p style={{ fontSize: 13, color: "#6B7280" }}>Waiting for the model services…</p>}
         </div>
-      </div>
 
-      <div className="card" style={{ marginBottom: "16px" }}>
-        <div className="card-title" style={{ marginBottom: "14px" }}>Equipment Health Trend</div>
-        <ResponsiveContainer width="100%" height={220}>
-          <LineChart data={healthTrendData}>
-            <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-            <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
-            <Tooltip />
-            {predictions.map((p, i) => (
-              <Line key={p.id} type="monotone" dataKey={p.id} stroke={colors[i]} strokeWidth={2} dot={{ r: 3 }} name={p.name} />
-            ))}
-          </LineChart>
-        </ResponsiveContainer>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "12px", marginTop: "10px" }}>
-          {predictions.map((p, i) => (
-            <div key={p.id} style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px" }}>
-              <div style={{ width: 10, height: 10, borderRadius: "50%", background: colors[i] }}></div>
-              {p.name}
+        <div className="card">
+          <div className="card-title" style={{ marginBottom: 6 }}>Maintenance and help desk</div>
+          {[
+            { label: "Work orders", value: workOrders.length, icon: <Clipboard size={15} /> },
+            { label: "Completed", value: completed, icon: <CheckCircle2 size={15} />, sub: pct(completed, workOrders.length) + "%" },
+            { label: "Open", value: open, icon: <Hourglass size={15} />, sub: pct(open, workOrders.length) + "%" },
+            { label: "Help desk reports still open", value: openReports, icon: <FileText size={15} />, sub: `of ${(reports || []).length}` },
+          ].map((item) => (
+            <div key={item.label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "10px 0", borderBottom: "1px solid var(--gray-light, #F3F4F6)", fontSize: 13.5 }}>
+              <span style={{ display: "flex", alignItems: "center", gap: 10, color: "var(--text-sub, #374151)" }}>{item.icon}{item.label}</span>
+              <span><strong>{item.value}</strong>{item.sub && <span style={{ color: "#6B7280", fontSize: 12, marginLeft: 6 }}>{item.sub}</span>}</span>
             </div>
           ))}
         </div>
       </div>
 
+      <div className="card" style={{ marginBottom: 16 }}>
+        <div className="card-header" style={{ marginBottom: 8 }}>
+          <div className="card-title">Health score by machine, now</div>
+          <span style={{ fontSize: 12, color: "#6B7280" }}>Below 80 needs attention · below 50 is high risk</span>
+        </div>
+        {barData.length ? (
+          <ResponsiveContainer width="100%" height={Math.max(140, barData.length * 52)}>
+            <BarChart data={barData} layout="vertical" margin={{ left: 8, right: 24 }}>
+              <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11 }} />
+              <YAxis type="category" dataKey="name" width={110} tick={{ fontSize: 12 }} />
+              <Tooltip formatter={(v) => [v + " / 100", "Health"]} />
+              <ReferenceLine x={80} stroke="#D97706" strokeDasharray="4 3" />
+              <ReferenceLine x={50} stroke="#DC2626" strokeDasharray="4 3" />
+              <Bar dataKey="health" radius={[0, 4, 4, 0]} barSize={22}>
+                {barData.map((d) => <Cell key={d.id} fill={STATUS_COLOUR[d.status] || "#6B7280"} />)}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        ) : <p style={{ fontSize: 13, color: "#6B7280" }}>Waiting for the model services…</p>}
+      </div>
+
       <div className="card">
-        <div className="card-title" style={{ marginBottom: "14px" }}>Recent Reports</div>
+        <div className="card-title" style={{ marginBottom: 4 }}>Download reports</div>
+        <div style={{ fontSize: 12, color: "#6B7280", marginBottom: 12 }}>CSV files, made from the current data when you click (opens in Excel or Google Sheets).</div>
         <table>
           <thead>
-            <tr>
-              <th>Report Name</th>
-              <th>Type</th>
-              <th>Generated On</th>
-              <th>Action</th>
-            </tr>
+            <tr><th>Report</th><th>Type</th><th>Contains</th><th></th></tr>
           </thead>
           <tbody>
-            {recentReports.map((r, i) => (
-              <tr key={i}>
-                <td style={{ fontWeight: 500 }}>{r.name}</td>
-                <td><span className="pill pill-info" style={{ fontSize: "11px" }}>{r.type}</span></td>
-                <td style={{ color: "#6B7280", fontSize: "12.5px" }}>{r.generated}</td>
+            {downloads.map((r) => (
+              <tr key={r.name}>
+                <td style={{ fontWeight: 600 }}>{r.name}</td>
+                <td><span className="pill pill-info" style={{ fontSize: 11 }}>{r.type}</span></td>
+                <td style={{ color: "#6B7280", fontSize: 12.5, whiteSpace: "normal", minWidth: 220 }}>{r.what}</td>
                 <td>
-                  <a
-                    href={"http://localhost:3000/api/reports/download/" + r.endpoint}
-                    download
-                    style={{ color: "#2563EB", fontWeight: 600, fontSize: "13px", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "6px" }}
-                  >
-                    <Download size={14} /> Download
-                  </a>
+                  {r.run
+                    ? <button className="btn btn-secondary btn-sm" onClick={r.run}><Download size={14} style={{ marginRight: 6 }} />Download</button>
+                    : <a className="btn btn-secondary btn-sm" href={r.href} download style={{ textDecoration: "none" }}><Download size={14} style={{ marginRight: 6 }} />Download</a>}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        <div style={{ fontSize: 11.5, color: "#9CA3AF", marginTop: 10 }}>Figures above as of {nowText()}.</div>
       </div>
     </div>
   )
