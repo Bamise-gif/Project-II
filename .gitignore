@@ -52,3 +52,11 @@ backend/uploads/
 # live uploads stored by the app (data/live/<asset>.csv)
 data/live/GEN-001.csv
 data/live/PUMP-001.csv
+
+# downloads kept locally (the app uses the converted copies in Frontend/public/models)
+ml/models/generator/source/
+ml/models/generator/textures/
+ml/models/generator/-mobile_diesel_generator_set.glb
+*.crdownload
+# uploaded live readings and the saved normal sound stay on this laptop
+data/live/

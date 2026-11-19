@@ -332,7 +332,22 @@ Log in and authentication finalization
 3. on the landing page there should be Sign in and sign up button
 4. there should be a database for storing user information , the webapp must remember who has signed in before or new sign up
 5. Before any signup Admin must give permission so that not just anybody can login, so the signup button when clicked will ask ask questions like signup as Admin,student ,technician : The Admin will need a working email and then a staff id for concurrent signing with password that will be validated, student will need a working Email also and password then matric number and password for concurrent signing in,  just make the login page professional and industry standandard 
+   
+   THINGS TO STILL WORK ON(1)
+1. *Weak spots and poor results:**
+- **Lubrication.** The classifier is weakest on lubrication: precision 0.41. It often says "lubrication" when it isn't. Before the "part must agree" rule, 568 of the healthy-time alert readings were lubrication alerts, the largest source `(ml/models/generator/twin_metadata.json; ml/models/generator/health_settings.json, "healthy_alert_sources")`. The rule was added because of this. A count of lubrication alerts after the rule is **not found**.
+- **Real data.** On the real marine engine, the classifier called a developed coolant-pump fault "lubrication" 51% of the time, and missed turbocharger and charge-air-cooler faults, which our five faults do not cover `(ml/models/generator/twin_metadata.json, "sim_to_real_check")`.
+- **Remaining life near shutdown.** In the last 3 days the cautious estimate held only 80% of the time, and the typical estimate averaged 4.6 days when under 3 remained `(ml/models/generator/rul_survival.json)`.
+- **One test generator, SIM-21:** the fuel fault was first flagged only 0.1 days before shutdown under the classifier-only rule, with 206 wrong-type alert readings `(ml/models/generator/twin_metadata.json, "episodes")`.
 
+---?????what will be done about this i do not like that there is a weakspot in this is it because of  the model used
+
+2. remove anything related to live readings from the student dashboard, let it justbe a help desk 
+
+3. Also let it be  that admin can assign a person to the task by seeing who is online and not onliine , and on the student dashboard let there be a section where the student can alert all technicians , if possible let it be that the student can send voice recording and also upload image of the current situation
+
+4. A digital twin is a  direct virtual replica of a system, the digital twin does as the physical object does, and then a 3d model is created which sends live readings of the exact system, so what you will do now is You will create a 3d section of the system on  a particular section you can follow Azure digital twin language or use your own language , a digital twin needs properties , telemetry,components ,relationships  does Our system have that. i got live vibration readding stored as data/live /vibra from gen , you will add live readings for temparature also. i want a 3d model of the generator 
+![alt text](image.png) ,https://www.jimenpower.com/what-are-the-main-components-of-a-diesel-generators/ now that image is static i need something that moves according to the data we have now run a physical modelling,  A digital twin is not just for making predictions but also making decision our digital twin model does not do that the model only gives reason but does not give a probable fix and also since it is a simulation a digital twin carries out scenerios for driving decision making, for example we want to change something in the generator or the pump we can easily run it vitually  before implementing it on the physical twin
 Exit check
 Nov 10 to 11
 1. DSE pipeline and generator simulation

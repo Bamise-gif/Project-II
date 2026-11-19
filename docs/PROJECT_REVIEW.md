@@ -52,7 +52,7 @@ A plain-language review of the data, models and results, written to learn from a
 
 **Simulated fleet** `(ml/simulate_generator.py; ml/train_generator_twin.py; ml/generator_health.py)`
 - **One interval.** One reading every 5 minutes, only while the generator runs. *Why:* that is how a DSE controller logs, and it keeps every source on one interval.
-- **Restart windows at each start.** The 30-minute and 3-hour averages restart whenever the generator starts. *Why:* a cold engine reads differently. The first 30 minutes of each run show the last result instead.
+- **Restart windows at each start.** The 30-minute and 3-hour averages restart whenever the generator starts. *Why:* a cold engine reads differently. The first 30 minutes of each run show the last result instead.3
 - **Each generator's own normal.** The median deviation over its first 288 running readings (24 running hours) is subtracted `(ml/models/generator/health_settings.json, "baseline_rows": 288)`. *Why:* two healthy machines never read exactly the same; one may simply run with lower oil pressure.
 - **Labels.** A fault smaller than severity 0.15 is too small to see, so it is not used as a training example `(ml/train_generator_twin.py, EARLY_SEVERITY = 0.15)`. *Why:* teaching the model to find invisible faults would teach it noise.
 - **Gaps.** Times when the generator is off have no rows. Charts show them as gaps; nothing is filled in.
@@ -62,7 +62,7 @@ A plain-language review of the data, models and results, written to learn from a
 **Split by generator, never by random reading** `(ml/models/generator/health_settings.json, "evaluation")`:
 - **8 test generators:** SIM-00, 01, 02, 09, 11, 17, 21, 28. Never used for training, tuning or setting limits.
 - **32 training generators.** 8 of them (SIM-04, 07, 16, 19, 27, 33, 34, 38) were also used to set the amber and red limits.
-- So no generator, and no run, is in both training and testing.
+- So no generator, and no run, is in both training and testing.?????????????????
 
 **Models** (all HistGradientBoosting, a fast decision-tree method from scikit-learn) `(ml/train_generator_twin.py)`:
 1. **Digital twin.** Five regressors, one per reading (coolant, oil pressure, battery, frequency, voltage).
