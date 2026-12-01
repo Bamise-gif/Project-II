@@ -39,6 +39,7 @@ from sklearn.preprocessing import StandardScaler
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import generator_health as H  # noqa: E402
+import generator_split as SPLIT  # noqa: E402
 import train_generator_twin as T  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -52,23 +53,26 @@ def step(n, text):
     print(f"\n=== Step {n}: {text} ===", flush=True)
 
 
-def episode_report(df, flag):
-    """Per fault episode: caught (flag on after onset) and warning before shutdown; false alert starts."""
+def episode_report(df, flag, alert_state=None):
+    """Per fault episode: caught and warning before shutdown (ONE definition: generator_split.warning_episodes);
+    false alert starts. alert_state given = a model that names the fault (correct type required);
+    otherwise the flag alone (the unnamed Isolation Forest baseline)."""
     d = df.assign(flag=flag)
-    d["ep"] = (d.fault_type.ne(d.fault_type.shift()) | d.unit.ne(d.unit.shift())).cumsum()
-    eps = []
-    for _, e in d[d.fault_type != "none"].groupby("ep"):
-        hit = e[e.flag]
-        eps.append({"caught": not hit.empty, "warning_days": float(hit.days_to_failure.iloc[0]) if not hit.empty else np.nan})
-    eps = pd.DataFrame(eps)
+    if alert_state is not None:
+        eps = SPLIT.warning_episodes(d, alert_state, named=True)
+    else:
+        eps = SPLIT.warning_episodes(d, np.where(d.flag, "alert", "none"), named=False)
     h = d[d.fault_type == "none"]
     starts = h.flag & ~h.flag.groupby(h.unit).shift(fill_value=False)
     hours = len(h) * 5 / 60
     return {
         "faults_caught": f"{int(eps.caught.sum())}/{len(eps)}",
+        "caught_requires_correct_fault_type": alert_state is not None,
         "median_warning_hours": round(float(eps.warning_days.median() * 24), 1),
         "median_warning_days": round(float(eps.warning_days.median()), 1),
         "false_alerts_per_1000_running_hours": round(1000 * float(starts.sum()) / hours, 2),
+        "false_alert_starts": int(starts.sum()), "healthy_running_hours": round(hours, 1),
+        "episodes": eps.to_dict("records"),
     }
 
 
@@ -140,13 +144,16 @@ def main():
     df = pd.read_pickle(CACHE).sort_values(["unit", "time"]).reset_index(drop=True)
     settings = H.load_settings()
     df = H.add_health(df, settings, CLASSES)
-    units = sorted(df.unit.unique())
-    test_units = set(np.random.default_rng(0).choice(units, T.N_TEST_UNITS, replace=False))
-    train, test = df[~df.unit.isin(test_units)], df[df.unit.isin(test_units)].copy()
-    print(f"train {len(train):,} readings ({len(units) - len(test_units)} generators) | test {len(test):,} readings ({len(test_units)} unseen generators)")
+    split = SPLIT.get_generator_split(df.unit.unique())
+    SPLIT.print_split(split, SPLIT.check_split(split, df.unit.unique()))
+    test_units = set(split["test"])
+    train, test = df[df.unit.isin(split["train"])], df[df.unit.isin(test_units)].copy()
+    print(f"train {len(train):,} readings ({len(split['train'])} generators) | test {len(test):,} readings ({len(test_units)} unseen generators)"
+          f" | calibration generators not used here")
 
-    step(2, "baseline: Isolation Forest on raw DSE readings, fitted on healthy TRAINING readings only")
+    step(2, "baseline: Isolation Forest on raw DSE readings, fitted on healthy TRAINING readings only (24 units)")
     healthy_train = train[train.fault_type == "none"][RAW_FEATURES].dropna()
+    SPLIT.assert_only_training(train[train.fault_type == "none"].unit, split, "Isolation Forest training frame")
     fit = healthy_train.sample(min(150_000, len(healthy_train)), random_state=1)
     scaler = StandardScaler().fit(fit)
     forest = IsolationForest(n_estimators=200, random_state=42, n_jobs=-1).fit(scaler.transform(fit))
@@ -171,9 +178,9 @@ def main():
 
     step(4, "per fault episode: faults caught, warning lead time, false alerts")
     episodes = {"Baseline: Isolation Forest": episode_report(test, test.iforest_alert.to_numpy()),
-                "Our model: digital twin + classifier": episode_report(test, test.our_alert.to_numpy())}
+                "Our model: digital twin + classifier": episode_report(test, test.our_alert.to_numpy(), test.alert_state.to_numpy())}
     for name, e in episodes.items():
-        print(f"  {name:38s} {e}")
+        print(f"  {name:38s} {({k: v for k, v in e.items() if k != 'episodes'})}")
 
     step(5, "remaining life in hours while a fault alert is on (baseline: always the training median)")
     survival = json.load(open(os.path.join(ROOT, "ml", "models", "generator", "rul_survival.json")))
@@ -205,6 +212,12 @@ def main():
         "data": "SIMULATED fleet (ml/simulate_generator.py), physics anchored to the SP-20 datasheet, DSE alarm "
                 "limits and the real Marine Engine Fault dataset; NOT readings from the university generator",
         "test_set": f"8 held-out generators never used for training, tuning or calibration: {sorted(test_units)}",
+        "split": split,
+        "warning_definition": "days_to_failure at the first reading with the CORRECT alert (alert_state == fault type; "
+                              "for the unnamed Isolation Forest any alert); median over caught test episodes",
+        "alert_rule_used": {"confirm_with_part": bool(settings.get("confirm_with_part", False)),
+                            "alarm_prob": settings["alarm_prob"], "alarm_rows": settings["alarm_rows"],
+                            "red_part_for_alarm_rows": True},
         "anomaly_per_reading": results,
         "anomaly_per_episode": episodes,
         "remaining_life_hours": rul,
@@ -214,7 +227,7 @@ def main():
                             "or extra temperature sensor data yet",
     }
     with open(os.path.join(OUT, "generator_evaluation.json"), "w") as fh:
-        json.dump(report, fh, indent=2)
+        json.dump(SPLIT.clean_nan(json.loads(json.dumps(report, default=SPLIT.to_jsonable))), fh, indent=2)
     svg_confusion(results, os.path.join(OUT, "generator_confusion.svg"))
     svg_scores(results, os.path.join(OUT, "generator_scores.svg"))
     print(f"saved ml/reports/generator_evaluation.json, generator_confusion.svg, generator_scores.svg in {time.time() - t0:.0f}s")

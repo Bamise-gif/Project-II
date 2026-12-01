@@ -13,7 +13,7 @@ const ASSETS = {
     obs: ["coolant_c", "oil_bar", "battery_v", "freq_hz", "voltage_v"],
     cond: [["load_kw", "Load", "kW", 1], ["ambient_c", "outdoor", "°C", 1], ["minutes_running", "running", "min", 0]],
     gaps: [["coolant_c", "coolant", "°C", 1], ["oil_bar", "oil", "bar", 2]],
-    tested: "13 / 13 faults caught, ~11 days' warning, 3.4 false alerts per 1,000 h, coolant error 1.3 °C",
+    tested: "12 / 13 faults caught, ~10.6 days' warning, 0.76 false alerts per 1,000 h, coolant error 1.05 °C",   // ml/reports/generator_evaluation.json + dissertation_generator.json (24/8/8 split)
   },
   "PUMP-001": {
     machine: "Atlas centrifugal pump, about 7.5 kW",

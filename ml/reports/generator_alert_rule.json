@@ -1,0 +1,32 @@
+{
+  "test_units": [
+    "SIM-00",
+    "SIM-01",
+    "SIM-02",
+    "SIM-09",
+    "SIM-11",
+    "SIM-17",
+    "SIM-21",
+    "SIM-28"
+  ],
+  "settings_confirm_with_part": true,
+  "results": {
+    "current rule": {
+      "false_alerts_per_1000_h": 15.84,
+      "false_alert_starts": 166,
+      "healthy_running_hours": 10478.8,
+      "healthy_readings_with_alert": "3.31%",
+      "faults_caught_right_type": "12/13",
+      "median_warning_days": 10.6
+    },
+    "part must agree": {
+      "false_alerts_per_1000_h": 0.76,
+      "false_alert_starts": 8,
+      "healthy_running_hours": 10478.8,
+      "healthy_readings_with_alert": "0.11%",
+      "faults_caught_right_type": "12/13",
+      "median_warning_days": 10.6
+    }
+  },
+  "warning_definition": "first CORRECT alert to shutdown, median over caught test episodes"
+}

@@ -1,29 +1,79 @@
 {
   "method": "survival range from past alerts of the same fault + shutdown headroom rule",
-  "data": "SIMULATED fleet (ml/simulate_generator.py); 32 training generators, 8 test generators",
+  "data": "SIMULATED fleet (ml/simulate_generator.py); survival table from the 24 training generators; evaluated on the 8 test generators (calibration generators not used)",
+  "split": {
+    "train": [
+      "SIM-03",
+      "SIM-05",
+      "SIM-06",
+      "SIM-08",
+      "SIM-10",
+      "SIM-12",
+      "SIM-13",
+      "SIM-14",
+      "SIM-15",
+      "SIM-18",
+      "SIM-20",
+      "SIM-22",
+      "SIM-23",
+      "SIM-24",
+      "SIM-25",
+      "SIM-26",
+      "SIM-29",
+      "SIM-30",
+      "SIM-31",
+      "SIM-32",
+      "SIM-35",
+      "SIM-36",
+      "SIM-37",
+      "SIM-39"
+    ],
+    "calibration": [
+      "SIM-04",
+      "SIM-07",
+      "SIM-16",
+      "SIM-19",
+      "SIM-27",
+      "SIM-33",
+      "SIM-34",
+      "SIM-38"
+    ],
+    "test": [
+      "SIM-00",
+      "SIM-01",
+      "SIM-02",
+      "SIM-09",
+      "SIM-11",
+      "SIM-17",
+      "SIM-21",
+      "SIM-28"
+    ]
+  },
+  "survival_source_check": {
+    "frame": "survival-table source episodes",
+    "units_present": 19,
+    "calibration_or_test_units_present": [],
+    "all_training": true
+  },
   "alert_to_shutdown_days": {
     "avr_voltage": [
       3.95,
-      6.11,
+      6.01,
       6.89,
-      7.24,
-      7.56,
+      7.23,
       9.06,
-      11.36
+      14.76
     ],
     "charging_alternator": [
-      2.62,
       4.16,
-      5.78,
-      5.96,
+      4.76,
       6.89,
-      8.41,
       9.18,
-      10.0,
       10.55,
       10.9,
+      11.09,
       11.93,
-      13.64,
+      13.62,
       17.45
     ],
     "cooling_system": [
@@ -31,32 +81,26 @@
       6.86,
       8.7,
       9.49,
-      11.39,
-      12.27,
-      13.17,
-      13.65,
-      13.96,
+      10.01,
+      11.91,
+      13.95,
       16.92
     ],
     "fuel_system": [
-      2.06,
-      4.93,
-      6.92,
-      9.16,
+      4.99,
+      5.35,
       10.26,
-      10.67,
-      11.59,
-      11.7,
-      15.73,
-      20.89
+      11.52,
+      11.62,
+      13.29,
+      16.92,
+      24.36
     ],
     "lubrication": [
-      8.11,
       14.03,
       16.11,
-      17.63,
       18.03,
-      20.47,
+      20.45,
       22.05,
       27.69,
       29.57
@@ -64,38 +108,38 @@
   },
   "headroom_imminent": 0.25,
   "evaluation_unseen_generators": {
-    "test_alert_readings": 6291,
-    "test_alert_episodes": 13,
-    "shutdown_after_cautious_date": 0.85,
-    "typical_mean_error_days": 3.71,
+    "test_alert_readings": 5615,
+    "test_alert_episodes": 12,
+    "shutdown_after_cautious_date": 0.853,
+    "typical_mean_error_days": 4.03,
     "headroom_rule": {
-      "share_of_last_3_days_flagged": 0.424,
-      "flags_that_were_within_3_days": 0.813,
+      "share_of_last_3_days_flagged": 0.431,
+      "flags_that_were_within_3_days": 0.962,
       "flags_that_were_within_7_days": 0.999
     },
     "by_true_days_left": {
       "0-3": {
-        "readings": 1646,
-        "cautious_shown_mean": 0.9,
-        "typical_mean": 4.6,
-        "shutdown_after_cautious_date": 0.8
+        "readings": 1514,
+        "cautious_shown_mean": 1.0,
+        "typical_mean": 5.1,
+        "shutdown_after_cautious_date": 0.86
       },
       "3-7": {
-        "readings": 2292,
-        "cautious_shown_mean": 2.5,
-        "typical_mean": 6.1,
-        "shutdown_after_cautious_date": 0.87
+        "readings": 1991,
+        "cautious_shown_mean": 3.5,
+        "typical_mean": 7.7,
+        "shutdown_after_cautious_date": 0.84
       },
       "7-14": {
-        "readings": 2044,
-        "cautious_shown_mean": 4.1,
-        "typical_mean": 7.5,
-        "shutdown_after_cautious_date": 0.85
+        "readings": 1773,
+        "cautious_shown_mean": 4.8,
+        "typical_mean": 8.8,
+        "shutdown_after_cautious_date": 0.83
       },
       "14-99": {
-        "readings": 309,
-        "cautious_shown_mean": 3.2,
-        "typical_mean": 7.5,
+        "readings": 337,
+        "cautious_shown_mean": 3.3,
+        "typical_mean": 8.4,
         "shutdown_after_cautious_date": 1.0
       }
     }

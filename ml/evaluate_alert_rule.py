@@ -15,6 +15,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import generator_health as H  # noqa: E402
+import generator_split as SPLIT  # noqa: E402
 import train_generator_twin as T  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -27,14 +28,10 @@ def evaluate(df):
     hs = st[healthy.index]
     started = (hs != "none") & (hs.ne(hs.groupby(healthy.unit).shift()))
     hours = len(healthy) * 5 / 60
-    ep = (df.fault_type.ne(df.fault_type.shift()) | df.unit.ne(df.unit.shift())).cumsum()
-    eps = []
-    for _, e in df[df.fault_type != "none"].groupby(ep[df.fault_type != "none"]):
-        hit = e[st[e.index] == e.fault_type.iloc[0]]
-        eps.append({"caught": not hit.empty, "warning_days": float(hit.days_to_failure.iloc[0]) if not hit.empty else np.nan})
-    eps = pd.DataFrame(eps)
+    eps = SPLIT.warning_episodes(df, st, named=True)     # the one warning-time definition
     return {
         "false_alerts_per_1000_h": round(1000 * started.sum() / hours, 2),
+        "false_alert_starts": int(started.sum()), "healthy_running_hours": round(hours, 1),
         "healthy_readings_with_alert": f"{(hs != 'none').mean():.2%}",
         "faults_caught_right_type": f"{int(eps.caught.sum())}/{len(eps)}",
         "median_warning_days": round(float(eps.warning_days.median()), 1),
@@ -44,8 +41,9 @@ def evaluate(df):
 def main():
     print("Step 1: load the scored fleet and keep the 8 unseen test generators", flush=True)
     df = pd.read_pickle(os.path.join(ROOT, "data", "processed", "generator_scored.pkl"))
-    units = sorted(df.unit.unique())
-    test_units = set(np.random.default_rng(0).choice(units, T.N_TEST_UNITS, replace=False))
+    split = SPLIT.get_generator_split(df.unit.unique())
+    SPLIT.print_split(split, SPLIT.check_split(split, df.unit.unique()))
+    test_units = set(split["test"])
     base = df[df.unit.isin(test_units)].sort_values(["unit", "time"]).reset_index(drop=True)
     settings = H.load_settings()
     results = {}
@@ -61,6 +59,12 @@ def main():
     better = (new["faults_caught_right_type"] == old["faults_caught_right_type"]
               and new["false_alerts_per_1000_h"] < old["false_alerts_per_1000_h"])
     print("\nnew rule is better (fewer false alerts, same faults caught):", better)
+    out = os.path.join(ROOT, "ml", "reports", "generator_alert_rule.json")
+    with open(out, "w") as fh:
+        json.dump({"test_units": split["test"], "settings_confirm_with_part": bool(settings.get("confirm_with_part", False)),
+                   "results": results, "warning_definition": "first CORRECT alert to shutdown, median over caught test episodes"},
+                  fh, indent=2, default=SPLIT.to_jsonable)
+    print("saved", out)
     if "--save" in sys.argv and better:
         settings["confirm_with_part"] = True
         settings.setdefault("evaluation_confirm_with_part", {}).update(results)

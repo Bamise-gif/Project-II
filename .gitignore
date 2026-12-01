@@ -60,3 +60,6 @@ ml/models/generator/-mobile_diesel_generator_set.glb
 *.crdownload
 # uploaded live readings and the saved normal sound stay on this laptop
 data/live/
+ml/_backup_before_claude_code/
+*.db
+.env

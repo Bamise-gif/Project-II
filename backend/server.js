@@ -574,7 +574,7 @@ const csvRow = (cells) => cells.map((v) => {
   return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t
 }).join(",") + "\n"
 
-app.get("/api/reports/download/:type", (req, res) => {
+app.get("/api/reports/download/:type", requireRole(...STAFF_ROLES), (req, res) => {   // help-desk and work-order data: staff only
   const type = req.params.type
   let csv = ""
   let filename = ""

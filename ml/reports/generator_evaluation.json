@@ -1,54 +1,275 @@
 {
   "asset": "GEN-001 (Mikano SP-20 class)",
   "data": "SIMULATED fleet (ml/simulate_generator.py), physics anchored to the SP-20 datasheet, DSE alarm limits and the real Marine Engine Fault dataset; NOT readings from the university generator",
-  "test_set": "8 held-out generators never used for training, tuning or calibration: [np.str_('SIM-00'), np.str_('SIM-01'), np.str_('SIM-02'), np.str_('SIM-09'), np.str_('SIM-11'), np.str_('SIM-17'), np.str_('SIM-21'), np.str_('SIM-28')]",
+  "test_set": "8 held-out generators never used for training, tuning or calibration: ['SIM-00', 'SIM-01', 'SIM-02', 'SIM-09', 'SIM-11', 'SIM-17', 'SIM-21', 'SIM-28']",
+  "split": {
+    "train": [
+      "SIM-03",
+      "SIM-05",
+      "SIM-06",
+      "SIM-08",
+      "SIM-10",
+      "SIM-12",
+      "SIM-13",
+      "SIM-14",
+      "SIM-15",
+      "SIM-18",
+      "SIM-20",
+      "SIM-22",
+      "SIM-23",
+      "SIM-24",
+      "SIM-25",
+      "SIM-26",
+      "SIM-29",
+      "SIM-30",
+      "SIM-31",
+      "SIM-32",
+      "SIM-35",
+      "SIM-36",
+      "SIM-37",
+      "SIM-39"
+    ],
+    "calibration": [
+      "SIM-04",
+      "SIM-07",
+      "SIM-16",
+      "SIM-19",
+      "SIM-27",
+      "SIM-33",
+      "SIM-34",
+      "SIM-38"
+    ],
+    "test": [
+      "SIM-00",
+      "SIM-01",
+      "SIM-02",
+      "SIM-09",
+      "SIM-11",
+      "SIM-17",
+      "SIM-21",
+      "SIM-28"
+    ]
+  },
+  "warning_definition": "days_to_failure at the first reading with the CORRECT alert (alert_state == fault type; for the unnamed Isolation Forest any alert); median over caught test episodes",
+  "alert_rule_used": {
+    "confirm_with_part": true,
+    "alarm_prob": 0.6,
+    "alarm_rows": 6,
+    "red_part_for_alarm_rows": true
+  },
   "anomaly_per_reading": {
     "Baseline: Isolation Forest": {
-      "precision": 0.453,
-      "recall": 0.015,
-      "f1": 0.029,
+      "precision": 0.267,
+      "recall": 0.006,
+      "f1": 0.012,
       "confusion": {
-        "healthy_ok": 125629,
-        "false_alarm": 116,
-        "missed_fault": 6227,
-        "fault_caught": 96
+        "healthy_ok": 125638,
+        "false_alarm": 107,
+        "missed_fault": 6284,
+        "fault_caught": 39
       }
     },
     "Our model: digital twin + classifier": {
-      "precision": 0.974,
-      "recall": 0.978,
+      "precision": 0.978,
+      "recall": 0.974,
       "f1": 0.976,
       "confusion": {
-        "healthy_ok": 125579,
-        "false_alarm": 166,
-        "missed_fault": 141,
-        "fault_caught": 6182
+        "healthy_ok": 125609,
+        "false_alarm": 136,
+        "missed_fault": 166,
+        "fault_caught": 6157
       }
     }
   },
   "anomaly_per_episode": {
     "Baseline: Isolation Forest": {
-      "faults_caught": "5/13",
-      "median_warning_hours": 193.3,
-      "median_warning_days": 8.1,
-      "false_alerts_per_1000_running_hours": 1.15
+      "faults_caught": "3/13",
+      "caught_requires_correct_fault_type": false,
+      "median_warning_hours": 139.6,
+      "median_warning_days": 5.8,
+      "false_alerts_per_1000_running_hours": 0.86,
+      "false_alert_starts": 9,
+      "healthy_running_hours": 10478.8,
+      "episodes": [
+        {
+          "unit": "SIM-00",
+          "fault": "charging_alternator",
+          "caught": false,
+          "warning_days": null
+        },
+        {
+          "unit": "SIM-00",
+          "fault": "fuel_system",
+          "caught": false,
+          "warning_days": null
+        },
+        {
+          "unit": "SIM-01",
+          "fault": "lubrication",
+          "caught": true,
+          "warning_days": 1.9479166666666667
+        },
+        {
+          "unit": "SIM-01",
+          "fault": "charging_alternator",
+          "caught": false,
+          "warning_days": null
+        },
+        {
+          "unit": "SIM-01",
+          "fault": "fuel_system",
+          "caught": false,
+          "warning_days": null
+        },
+        {
+          "unit": "SIM-11",
+          "fault": "fuel_system",
+          "caught": true,
+          "warning_days": 5.815972222222222
+        },
+        {
+          "unit": "SIM-11",
+          "fault": "avr_voltage",
+          "caught": true,
+          "warning_days": 8.288194444444445
+        },
+        {
+          "unit": "SIM-11",
+          "fault": "cooling_system",
+          "caught": false,
+          "warning_days": null
+        },
+        {
+          "unit": "SIM-17",
+          "fault": "avr_voltage",
+          "caught": false,
+          "warning_days": null
+        },
+        {
+          "unit": "SIM-21",
+          "fault": "fuel_system",
+          "caught": false,
+          "warning_days": null
+        },
+        {
+          "unit": "SIM-21",
+          "fault": "charging_alternator",
+          "caught": false,
+          "warning_days": null
+        },
+        {
+          "unit": "SIM-28",
+          "fault": "fuel_system",
+          "caught": false,
+          "warning_days": null
+        },
+        {
+          "unit": "SIM-28",
+          "fault": "cooling_system",
+          "caught": false,
+          "warning_days": null
+        }
+      ]
     },
     "Our model: digital twin + classifier": {
-      "faults_caught": "13/13",
-      "median_warning_hours": 297.2,
-      "median_warning_days": 12.4,
-      "false_alerts_per_1000_running_hours": 0.86
+      "faults_caught": "12/13",
+      "caught_requires_correct_fault_type": true,
+      "median_warning_hours": 253.2,
+      "median_warning_days": 10.6,
+      "false_alerts_per_1000_running_hours": 0.76,
+      "false_alert_starts": 8,
+      "healthy_running_hours": 10478.8,
+      "episodes": [
+        {
+          "unit": "SIM-00",
+          "fault": "charging_alternator",
+          "caught": true,
+          "warning_days": 10.73263888888889
+        },
+        {
+          "unit": "SIM-00",
+          "fault": "fuel_system",
+          "caught": true,
+          "warning_days": 10.5625
+        },
+        {
+          "unit": "SIM-01",
+          "fault": "lubrication",
+          "caught": true,
+          "warning_days": 9.864583333333334
+        },
+        {
+          "unit": "SIM-01",
+          "fault": "charging_alternator",
+          "caught": true,
+          "warning_days": 8.958333333333334
+        },
+        {
+          "unit": "SIM-01",
+          "fault": "fuel_system",
+          "caught": true,
+          "warning_days": 19.416666666666668
+        },
+        {
+          "unit": "SIM-11",
+          "fault": "fuel_system",
+          "caught": false,
+          "warning_days": null
+        },
+        {
+          "unit": "SIM-11",
+          "fault": "avr_voltage",
+          "caught": true,
+          "warning_days": 14.083333333333334
+        },
+        {
+          "unit": "SIM-11",
+          "fault": "cooling_system",
+          "caught": true,
+          "warning_days": 6.934027777777778
+        },
+        {
+          "unit": "SIM-17",
+          "fault": "avr_voltage",
+          "caught": true,
+          "warning_days": 12.836805555555555
+        },
+        {
+          "unit": "SIM-21",
+          "fault": "fuel_system",
+          "caught": true,
+          "warning_days": 0.0763888888888889
+        },
+        {
+          "unit": "SIM-21",
+          "fault": "charging_alternator",
+          "caught": true,
+          "warning_days": 5.204861111111111
+        },
+        {
+          "unit": "SIM-28",
+          "fault": "fuel_system",
+          "caught": true,
+          "warning_days": 12.628472222222221
+        },
+        {
+          "unit": "SIM-28",
+          "fault": "cooling_system",
+          "caught": true,
+          "warning_days": 10.541666666666655
+        }
+      ]
     }
   },
   "remaining_life_hours": {
-    "readings_with_alert": 6291,
+    "readings_with_alert": 5615,
     "baseline_always_training_median": {
-      "mae_hours": 123.8,
-      "rmse_hours": 144.0
+      "mae_hours": 134.2,
+      "rmse_hours": 154.1
     },
     "our_model_survival_typical": {
-      "mae_hours": 89.0,
-      "rmse_hours": 110.9
+      "mae_hours": 96.8,
+      "rmse_hours": 130.3
     },
     "our_cautious_date_held_pct": 75.8,
     "note": "RUL is calendar hours until the controller shutdown; the generator only runs during outages"

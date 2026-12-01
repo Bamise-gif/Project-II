@@ -19,11 +19,16 @@ faults are recognised.
 import json
 import os
 
+import sys
+
 import joblib
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
 from sklearn.metrics import classification_report, mean_absolute_error
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import generator_split as SPLIT  # noqa: E402  (the one 24/8/8 split, shared by every GEN-001 script)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIM = os.path.join(ROOT, "data", "processed", "generator_sim.csv.gz")
@@ -110,16 +115,21 @@ def episodes_report(test, alarm):
 
 def main():
     sim = add_basic(pd.read_csv(SIM, parse_dates=["time"]).sort_values(["unit", "time"]).reset_index(drop=True))
-    units = sorted(sim.unit.unique())
-    rng = np.random.default_rng(0)
-    test_units = set(rng.choice(units, N_TEST_UNITS, replace=False))
-    is_test = sim.unit.isin(test_units)
-    print(f"simulated rows {len(sim):,} | train units {len(units) - len(test_units)} | test units {len(test_units)}")
+    split = SPLIT.get_generator_split(sim.unit.unique())
+    checks = SPLIT.check_split(split, sim.unit.unique())
+    SPLIT.print_split(split, checks)
+    train_units, test_units = set(split["train"]), set(split["test"])
+    is_train = sim.unit.isin(train_units)
+    print(f"simulated rows {len(sim):,} | train units {len(train_units)} | calibration units {len(split['calibration'])} "
+          f"(not used here) | test units {len(test_units)}")
+    fit_checks = {}
 
-    # ---------- 1. twin on healthy training rows ----------
-    healthy_train = sim[~is_test & (sim.fault_type == "none")]
+    # ---------- 1. twin on healthy TRAINING rows (24 units) ----------
+    healthy_train = sim[is_train & (sim.fault_type == "none")]
     fit_part = healthy_train.sample(frac=0.8, random_state=1)
     check_part = healthy_train.drop(fit_part.index)
+    fit_checks["twin_fit_frame"] = SPLIT.assert_only_training(fit_part.unit, split, "twin training frame")
+    fit_checks["twin_resid_frame"] = SPLIT.assert_only_training(check_part.unit, split, "twin residual-spread frame")
     twin = fit_twin(fit_part)
     resid_std = {s: float((check_part[s] - twin[s].predict(check_part[CONDITIONS])).std()) for s in SIGNALS}
     twin_err = {s: round(float(np.abs(check_part[s] - twin[s].predict(check_part[CONDITIONS])).mean()), 3) for s in SIGNALS}
@@ -127,11 +137,12 @@ def main():
 
     sim, feats = residual_features(sim, twin, resid_std)
     sim = sim.dropna(subset=feats)
-    train, test = sim[~sim.unit.isin(test_units)], sim[sim.unit.isin(test_units)]
+    train, test = sim[sim.unit.isin(train_units)], sim[sim.unit.isin(test_units)]
 
-    # ---------- 2. fault classifier ----------
+    # ---------- 2. fault classifier (24 training units) ----------
     lab = lambda d: np.where(d.severity >= EARLY_SEVERITY, d.fault_type, "none")
     tr = train[(train.fault_type == "none") | (train.severity >= EARLY_SEVERITY)]
+    fit_checks["classifier_fit_frame"] = SPLIT.assert_only_training(tr.unit, split, "classifier training frame")
     clf = HistGradientBoostingClassifier(max_iter=400, learning_rate=0.05, max_leaf_nodes=31,
                                          l2_regularization=1.0, class_weight="balanced", random_state=42)
     clf.fit(tr[feats], lab(tr))
@@ -145,7 +156,10 @@ def main():
 
     alarm = sustained_alarm(pred, pmax, test.unit.values, test.run_segment.values)
     ep, false_alarms, healthy_hours = episodes_report(test.reset_index(drop=True), alarm)
-    print("fault episodes on unseen generators (alarm = same fault for 30 minutes):")
+    print("LEGACY CHECK, NOT THE REPORTED RESULT: classifier-only alarm (p >= 0.6 for 30 min), no part agreement,")
+    print("no red-part rule, no per-generator normal. The reported alert results come from evaluate_generator.py /")
+    print("evaluate_alert_rule.py with the deployed rule in generator_health.py.")
+    print("fault episodes on unseen generators (LEGACY alarm = same fault for 30 minutes):")
     print(ep.to_string(index=False))
     caught = ep.detected.mean() if len(ep) else float("nan")
     print(f"\ncaught before failure: {ep.detected.sum()}/{len(ep)} ({caught:.0%}); median warning {ep.lead_days.median()} days")
@@ -158,6 +172,7 @@ def main():
         p = clf.predict_proba(d[feats])
         return d.assign(**{f"p_{c}": p[:, k] for k, c in enumerate(clf.classes_)})
     tr_f = with_probs(train[train.severity >= EARLY_SEVERITY])
+    fit_checks["legacy_rul_fit_frame"] = SPLIT.assert_only_training(tr_f.unit, split, "legacy RUL regressor training frame")
     te_f = with_probs(test[test.severity >= EARLY_SEVERITY])
     rul = HistGradientBoostingRegressor(max_iter=400, learning_rate=0.05, max_leaf_nodes=31, random_state=42)
     rul.fit(tr_f[rul_feats], tr_f.days_to_failure.clip(upper=RUL_CAP_DAYS))
@@ -203,15 +218,19 @@ def main():
         "readings_used": "DSE controller: coolant temperature, oil pressure, battery voltage, frequency, 3-phase voltage and current, kW; "
                          "ambient temperature from a weather service",
         "training_data": "SIMULATED fleet (ml/simulate_generator.py); real data used only for the sim-to-real check",
+        "split": {"train_units": split["train"], "calibration_units": split["calibration"], "test_units": split["test"],
+                  "method": "strict 24/8/8 by machine (ml/generator_split.py)", "checks": checks, "fit_frame_checks": fit_checks},
         "windows": {"short_minutes": SHORT * 5, "long_minutes": LONG * 5},
         "alarm_rule": f"same fault predicted with probability >= {ALARM_PROB} for {ALARM_ROWS * 5} minutes",
         "resid_std": resid_std,
         "evaluation_unseen_generators": {
+            "twin_mean_abs_error_note": "on the held-out 20 % of healthy TRAINING-unit rows (the test-unit twin error is in ml/reports/dissertation_results.json)",
             "twin_mean_abs_error": twin_err,
             "classifier_report": report,
-            "episodes_caught": f"{int(ep.detected.sum())}/{len(ep)}",
-            "median_warning_days": None if ep.lead_days.dropna().empty else float(ep.lead_days.median()),
-            "false_alarms_per_1000_h": round(1000 * false_alarms / healthy_hours, 2),
+            "legacy_alarm_note": "LEGACY classifier-only alarm (p >= 0.6 for 30 min); NOT the reported alert result",
+            "legacy_episodes_caught": f"{int(ep.detected.sum())}/{len(ep)}",
+            "legacy_median_warning_days": None if ep.lead_days.dropna().empty else float(ep.lead_days.median()),
+            "legacy_false_alarms_per_1000_h": round(1000 * false_alarms / healthy_hours, 2),
             "rul_mae_days": round(mae, 2),
             "rul_mae_by_true_days_remaining": {str(k): v for k, v in by_band.to_dict().items()},
             "episodes": ep.to_dict("records"),
@@ -219,7 +238,7 @@ def main():
         "sim_to_real_check": real_check,
     }
     with open(os.path.join(OUT, "twin_metadata.json"), "w") as fh:
-        json.dump(meta, fh, indent=2, default=str)
+        json.dump(meta, fh, indent=2, default=SPLIT.to_jsonable)
     print("\nsaved twin.joblib, fault_classifier.joblib, rul.joblib, twin_metadata.json")
 
 

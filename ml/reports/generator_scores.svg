@@ -11,18 +11,18 @@
 <text x="52" y="124.0" text-anchor="end" fill="#6B7280">0.75</text>
 <line x1="60" x2="620" y1="60.0" y2="60.0" stroke="#E5E7EB"/>
 <text x="52" y="64.0" text-anchor="end" fill="#6B7280">1.00</text>
-<rect x="80.0" y="191.28" width="60" height="108.72" rx="4" fill="#9CA3AF"/>
-<text x="110.0" y="185.28" text-anchor="middle" font-weight="600">0.45</text>
-<rect x="150.0" y="66.24000000000001" width="60" height="233.76" rx="4" fill="#2563EB"/>
-<text x="180.0" y="60.24000000000001" text-anchor="middle" font-weight="600">0.97</text>
+<rect x="80.0" y="235.92000000000002" width="60" height="64.08" rx="4" fill="#9CA3AF"/>
+<text x="110.0" y="229.92000000000002" text-anchor="middle" font-weight="600">0.27</text>
+<rect x="150.0" y="65.28" width="60" height="234.72" rx="4" fill="#2563EB"/>
+<text x="180.0" y="59.28" text-anchor="middle" font-weight="600">0.98</text>
 <text x="145.0" y="320" text-anchor="middle">Precision</text>
-<rect x="260.0" y="296.4" width="60" height="3.5999999999999996" rx="4" fill="#9CA3AF"/>
-<text x="290.0" y="290.4" text-anchor="middle" font-weight="600">0.01</text>
-<rect x="330.0" y="65.28" width="60" height="234.72" rx="4" fill="#2563EB"/>
-<text x="360.0" y="59.28" text-anchor="middle" font-weight="600">0.98</text>
+<rect x="260.0" y="298.56" width="60" height="1.44" rx="4" fill="#9CA3AF"/>
+<text x="290.0" y="292.56" text-anchor="middle" font-weight="600">0.01</text>
+<rect x="330.0" y="66.24000000000001" width="60" height="233.76" rx="4" fill="#2563EB"/>
+<text x="360.0" y="60.24000000000001" text-anchor="middle" font-weight="600">0.97</text>
 <text x="325.0" y="320" text-anchor="middle">Recall</text>
-<rect x="440.0" y="293.04" width="60" height="6.96" rx="4" fill="#9CA3AF"/>
-<text x="470.0" y="287.04" text-anchor="middle" font-weight="600">0.03</text>
+<rect x="440.0" y="297.12" width="60" height="2.88" rx="4" fill="#9CA3AF"/>
+<text x="470.0" y="291.12" text-anchor="middle" font-weight="600">0.01</text>
 <rect x="510.0" y="65.75999999999999" width="60" height="234.24" rx="4" fill="#2563EB"/>
 <text x="540.0" y="59.75999999999999" text-anchor="middle" font-weight="600">0.98</text>
 <text x="505.0" y="320" text-anchor="middle">F1</text>

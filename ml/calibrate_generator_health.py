@@ -19,6 +19,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import generator_health as H  # noqa: E402
+import generator_split as SPLIT  # noqa: E402
 import train_generator_twin as T  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -65,14 +66,19 @@ def main():
     clf, feats = cb["model"], cb["features"]
     classes = list(clf.classes_)
     sim = pd.read_csv(SIM, parse_dates=["time"])
-    units = sorted(sim.unit.unique())
-    test_units = sorted(np.random.default_rng(0).choice(units, T.N_TEST_UNITS, replace=False))  # same split as training
-    train_units = [u for u in units if u not in test_units]
-    calib_units = sorted(np.random.default_rng(1).choice(train_units, 8, replace=False))
+    split = SPLIT.get_generator_split(sim.unit.unique())
+    SPLIT.print_split(split, SPLIT.check_split(split, sim.unit.unique()))
+    test_units, calib_units = split["test"], split["calibration"]
+    # the alert rule is NOT changed here: keep the deployed confirm_with_part setting from the existing file
+    prev = H.load_settings() if os.path.exists(H.SETTINGS_PATH) else {}
+    keep_rule = {"confirm_with_part": bool(prev.get("confirm_with_part", False))}
+    print("alert rule kept from the existing health_settings.json:", keep_rule, flush=True)
 
     calib = score(sim[sim.unit.isin(calib_units)], twin, clf, feats)
     test = score(sim[sim.unit.isin(test_units)], twin, clf, feats)
-    print(f"scored calibration ({len(calib_units)} training units) and test ({len(test_units)} unseen units) in {time.time() - t0:.0f}s")
+    assert set(calib.unit.unique()) <= set(calib_units) and set(test.unit.unique()) <= set(test_units)
+    print(f"scored calibration ({len(calib_units)} calibration units, not used for training) and test "
+          f"({len(test_units)} unseen units) in {time.time() - t0:.0f}s")
 
     H.add_baseline_deviation(calib, BASELINE_ROWS)
     healthy = calib[calib.fault_type == "none"]
@@ -81,7 +87,7 @@ def main():
         amber = float(np.percentile(healthy[f"d_{s}"].abs(), PCT))
         limits[s] = {"amber": round(amber, 2), "red": round(RED_FACTOR * amber, 2)}
     settings = {"limits": limits, "alarm_prob": ALARM_PROB, "alarm_rows": ALARM_ROWS, "clear_p_none": 0.9,
-                "baseline_rows": BASELINE_ROWS}
+                "baseline_rows": BASELINE_ROWS, **keep_rule}
     print("limits (healthy spreads):", limits)
 
     test = H.add_health(test, settings, classes)
@@ -110,24 +116,25 @@ def main():
             "developed_fault_median_health": dev.groupby("fault_type").health.median().to_dict(),
         },
     }
-    ep_new = episodes(test, test.alert)
+    ep_new = SPLIT.warning_episodes(test, test.alert_state, named=True)     # the one warning-time definition
     ep_old = episodes(test, pd.Series(old_anomaly, index=test.index))
     ev["new"]["episodes_caught"] = f"{int(ep_new.caught.sum())}/{len(ep_new)}"
     ev["new"]["median_warning_days"] = float(ep_new.warning_days.median())
+    ev["new"]["warning_definition"] = "days_to_failure at the first reading with the CORRECT alert (alert_state == fault type); median over caught test episodes"
     ev["new"]["episodes"] = ep_new.to_dict("records")
     ev["old"]["episodes_caught"] = f"{int(ep_old.caught.sum())}/{len(ep_old)}"
     # where the remaining healthy alerts come from
     ha = h[h.alert]
     ev["new"]["healthy_alert_sources"] = ha.alert_state.value_counts().to_dict()
 
-    print(json.dumps(ev, indent=1, default=str))
+    print(json.dumps(ev, indent=1, default=SPLIT.to_jsonable))
     settings["evaluation"] = ev
     settings["method"] = (f"deviation = 30-minute twin deviation minus the generator's own median over its first "
                           f"{BASELINE_ROWS} running readings; amber = {PCT}th percentile of healthy deviation on calibration units, red = "
                           f"{RED_FACTOR} x amber; alert = same fault p >= {ALARM_PROB} for {ALARM_ROWS * 5} min, "
                           f"or a part red for {ALARM_ROWS * 5} min")
     with open(H.SETTINGS_PATH, "w") as fh:
-        json.dump(settings, fh, indent=2, default=str)
+        json.dump(settings, fh, indent=2, default=SPLIT.to_jsonable)
     print(f"\nwrote {H.SETTINGS_PATH} in {time.time() - t0:.0f}s")
 
 

@@ -37,6 +37,7 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import generator_health as H  # noqa: E402
+import generator_split as SPLIT  # noqa: E402
 import train_generator_twin as T  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -91,17 +92,18 @@ def main():
     df = H.add_health(df.sort_values(["unit", "time"]).reset_index(drop=True), H.load_settings(), classes)
     print("alerts recomputed with the current rules (confirm_with_part =", H.load_settings().get("confirm_with_part", False), ")")
 
-    step(2, "split: 32 training generators, 8 test generators the model never sees")
-    units = sorted(df.unit.unique())
-    test_units = set(np.random.default_rng(0).choice(units, T.N_TEST_UNITS, replace=False))
-    print("test generators:", sorted(test_units))
+    step(2, "split: 24 training, 8 calibration, 8 test generators (ml/generator_split.py)")
+    split = SPLIT.get_generator_split(df.unit.unique())
+    SPLIT.print_split(split, SPLIT.check_split(split, df.unit.unique()))
+    train_units, test_units = set(split["train"]), set(split["test"])
 
     step(3, "find each alert on the training generators and how many days it lasted until shutdown")
     df["headroom"] = H.shutdown_headroom(df, df.fault_type)   # over every reading, as the live service does
     a = alert_rows(df)
     first = a.groupby("episode").agg(unit=("unit", "first"), fault=("fault_type", "first"),
                                      days=("days_to_failure", "first"), shutdown=("failure_event", "max"))
-    train_eps = first[~first.unit.isin(test_units)]
+    train_eps = first[first.unit.isin(train_units)]          # survival table from the 24 TRAINING units only
+    survival_check = SPLIT.assert_only_training(train_eps.unit, split, "survival-table source episodes")
     table = {f: sorted(round(float(x), 2) for x in g.days) for f, g in train_eps.groupby("fault")}
     print(train_eps.groupby("fault").days.describe()[["count", "min", "50%", "max"]].round(1).to_string())
 
@@ -130,19 +132,21 @@ def main():
             "readings": int(len(s)), "cautious_shown_mean": round(float(s.shown_cautious.mean()), 1),
             "typical_mean": round(float(s.typical.mean()), 1),
             "shutdown_after_cautious_date": round(float((s.days_to_failure >= s.shown_cautious).mean()), 2)}
-    print(json.dumps(ev, indent=2))
+    print(json.dumps(ev, indent=2, default=SPLIT.to_jsonable))
 
     step(5, "save the survival table and the evaluation")
     out = {
         "method": "survival range from past alerts of the same fault + shutdown headroom rule",
-        "data": "SIMULATED fleet (ml/simulate_generator.py); 32 training generators, 8 test generators",
+        "data": "SIMULATED fleet (ml/simulate_generator.py); survival table from the 24 training generators; "
+                "evaluated on the 8 test generators (calibration generators not used)",
+        "split": split, "survival_source_check": survival_check,
         "alert_to_shutdown_days": table,
         "headroom_imminent": H.HEADROOM_IMMINENT,
         "evaluation_unseen_generators": ev,
         "earlier_versions": "v1/v2 regression models were tested and rejected: see docstring",
     }
     with open(OUT, "w") as fh:
-        json.dump(out, fh, indent=2)
+        json.dump(out, fh, indent=2, default=SPLIT.to_jsonable)
     print(f"saved {OUT} in {time.time() - t0:.0f}s")
 
 

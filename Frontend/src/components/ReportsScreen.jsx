@@ -22,6 +22,14 @@ function saveFile(name, text) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
+// backend CSVs need the login token, so they are fetched (the token is added by auth.js), not opened as a plain link
+function downloadFromBackend(url, name) {
+  return fetch(url)
+    .then((r) => { if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? "Sign in as staff to download this report" : "Download failed"); return r.text() })
+    .then((text) => saveFile(name, text))
+    .catch((e) => alert(e.message === "Failed to fetch" ? "Backend on port 3000 is not reachable" : e.message))
+}
+
 function healthCsv(predictions) {
   const head = ["Equipment ID", "Name", "Location", "Monitored", "Status", "Health score", "Fault risk %", "Remaining life (days)", "Model's reason", "Data", "Reading time"]
   const rows = predictions.map((p) => [p.id, p.name, p.location, p.monitored === false ? "no" : "yes", p.status,
@@ -54,9 +62,9 @@ function ReportsScreen({ predictions, equipmentStatus, workOrders, reports }) {
     { name: "Equipment health report", what: "Every machine: status, health score, fault risk, remaining life and the model's reason, as of now.",
       type: "Equipment", run: () => saveFile(`equipment_health_${stamp()}.csv`, healthCsv(predictions)) },
     { name: "Maintenance work orders", what: `All ${workOrders.length} work orders with status, priority, due date and outcome.`,
-      type: "Maintenance", href: API + "/api/reports/download/maintenance" },
+      type: "Maintenance", run: () => downloadFromBackend(API + "/api/reports/download/maintenance", `maintenance_work_orders_${stamp()}.csv`) },
     { name: "Help desk reports", what: `All ${(reports || []).length} problems reported by students and staff, with urgency and status.`,
-      type: "Help desk", href: API + "/api/reports/download/performance" },
+      type: "Help desk", run: () => downloadFromBackend(API + "/api/reports/download/performance", `helpdesk_reports_${stamp()}.csv`) },
   ]
 
   return (
