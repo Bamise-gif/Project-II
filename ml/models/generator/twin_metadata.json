@@ -1,0 +1,319 @@
+{
+  "equipment": "Main Generator (GEN-001, Mikano SP-20, 20 kVA / 16 kW)",
+  "readings_used": "DSE controller: coolant temperature, oil pressure, battery voltage, frequency, 3-phase voltage and current, kW; ambient temperature from a weather service",
+  "training_data": "SIMULATED fleet (ml/simulate_generator.py); real data used only for the sim-to-real check",
+  "split": {
+    "train_units": [
+      "SIM-03",
+      "SIM-05",
+      "SIM-06",
+      "SIM-08",
+      "SIM-10",
+      "SIM-12",
+      "SIM-13",
+      "SIM-14",
+      "SIM-15",
+      "SIM-18",
+      "SIM-20",
+      "SIM-22",
+      "SIM-23",
+      "SIM-24",
+      "SIM-25",
+      "SIM-26",
+      "SIM-29",
+      "SIM-30",
+      "SIM-31",
+      "SIM-32",
+      "SIM-35",
+      "SIM-36",
+      "SIM-37",
+      "SIM-39"
+    ],
+    "calibration_units": [
+      "SIM-04",
+      "SIM-07",
+      "SIM-16",
+      "SIM-19",
+      "SIM-27",
+      "SIM-33",
+      "SIM-34",
+      "SIM-38"
+    ],
+    "test_units": [
+      "SIM-00",
+      "SIM-01",
+      "SIM-02",
+      "SIM-09",
+      "SIM-11",
+      "SIM-17",
+      "SIM-21",
+      "SIM-28"
+    ],
+    "method": "strict 24/8/8 by machine (ml/generator_split.py)",
+    "checks": {
+      "n_units": 40,
+      "n_train": 24,
+      "n_calibration": 8,
+      "n_test": 8,
+      "train_calibration_disjoint": true,
+      "train_test_disjoint": true,
+      "calibration_test_disjoint": true,
+      "union_is_all_units": true,
+      "test_equals_expected": true,
+      "calibration_equals_expected": true
+    },
+    "fit_frame_checks": {
+      "twin_fit_frame": {
+        "frame": "twin training frame",
+        "units_present": 24,
+        "calibration_or_test_units_present": [],
+        "all_training": true
+      },
+      "twin_resid_frame": {
+        "frame": "twin residual-spread frame",
+        "units_present": 24,
+        "calibration_or_test_units_present": [],
+        "all_training": true
+      },
+      "classifier_fit_frame": {
+        "frame": "classifier training frame",
+        "units_present": 24,
+        "calibration_or_test_units_present": [],
+        "all_training": true
+      },
+      "legacy_rul_fit_frame": {
+        "frame": "legacy RUL regressor training frame",
+        "units_present": 19,
+        "calibration_or_test_units_present": [],
+        "all_training": true
+      }
+    }
+  },
+  "windows": {
+    "short_minutes": 30,
+    "long_minutes": 180
+  },
+  "alarm_rule": "same fault predicted with probability >= 0.6 for 30 minutes",
+  "resid_std": {
+    "coolant_c": 1.68984904294918,
+    "oil_bar": 0.1903205054698821,
+    "battery_v": 0.14373621341503343,
+    "freq_hz": 0.12830368547412038,
+    "v_avg": 0.5439921511048277
+  },
+  "evaluation_unseen_generators": {
+    "twin_mean_abs_error_note": "on the held-out 20 % of healthy TRAINING-unit rows (the test-unit twin error is in ml/reports/dissertation_results.json)",
+    "twin_mean_abs_error": {
+      "coolant_c": 1.209,
+      "oil_bar": 0.159,
+      "battery_v": 0.123,
+      "freq_hz": 0.106,
+      "v_avg": 0.433
+    },
+    "classifier_report": {
+      "avr_voltage": {
+        "precision": 0.9866117404737385,
+        "recall": 0.9364613880742912,
+        "f1-score": 0.9608826479438315,
+        "support": 1023.0
+      },
+      "charging_alternator": {
+        "precision": 0.8547120418848168,
+        "recall": 0.9797449362340586,
+        "f1-score": 0.9129674938832576,
+        "support": 1333.0
+      },
+      "cooling_system": {
+        "precision": 0.9247787610619469,
+        "recall": 0.8351648351648352,
+        "f1-score": 0.8776902887139107,
+        "support": 1001.0
+      },
+      "fuel_system": {
+        "precision": 1.0,
+        "recall": 0.6473586654309545,
+        "f1-score": 0.7859353023909986,
+        "support": 2158.0
+      },
+      "lubrication": {
+        "precision": 0.12668548134211352,
+        "recall": 1.0,
+        "f1-score": 0.2248817144447537,
+        "support": 808.0
+      },
+      "none": {
+        "precision": 0.9982215236992307,
+        "recall": 0.9596803053799355,
+        "f1-score": 0.9785715733776633,
+        "support": 125745.0
+      },
+      "accuracy": 0.9539025350576975,
+      "macro avg": {
+        "precision": 0.8151682580769745,
+        "recall": 0.8930683550473457,
+        "f1-score": 0.7901548367924026,
+        "support": 132068.0
+      },
+      "weighted avg": {
+        "precision": 0.990823408158254,
+        "recall": 0.9539025350576975,
+        "f1-score": 0.96924896189388,
+        "support": 132068.0
+      }
+    },
+    "legacy_alarm_note": "LEGACY classifier-only alarm (p >= 0.6 for 30 min); NOT the reported alert result",
+    "legacy_episodes_caught": "12/13",
+    "legacy_median_warning_days": 10.55,
+    "legacy_false_alarms_per_1000_h": 21.57,
+    "rul_mae_days": 6.56,
+    "rul_mae_by_true_days_remaining": {
+      "(-0.001, 3.0]": 6.6,
+      "(3.0, 7.0]": 6.8,
+      "(7.0, 14.0]": 6.1,
+      "(14.0, 30.0]": 7.1
+    },
+    "episodes": [
+      {
+        "unit": "SIM-00",
+        "fault": "charging_alternator",
+        "detected": true,
+        "lead_days": 11.8,
+        "severity_at_detection": 0.08,
+        "wrong_type_alarm_rows": 0
+      },
+      {
+        "unit": "SIM-00",
+        "fault": "fuel_system",
+        "detected": true,
+        "lead_days": 10.6,
+        "severity_at_detection": 0.12,
+        "wrong_type_alarm_rows": 0
+      },
+      {
+        "unit": "SIM-01",
+        "fault": "lubrication",
+        "detected": true,
+        "lead_days": 9.9,
+        "severity_at_detection": 0.17,
+        "wrong_type_alarm_rows": 0
+      },
+      {
+        "unit": "SIM-01",
+        "fault": "charging_alternator",
+        "detected": true,
+        "lead_days": 9.0,
+        "severity_at_detection": 0.15,
+        "wrong_type_alarm_rows": 0
+      },
+      {
+        "unit": "SIM-01",
+        "fault": "fuel_system",
+        "detected": true,
+        "lead_days": 19.4,
+        "severity_at_detection": 0.06,
+        "wrong_type_alarm_rows": 0
+      },
+      {
+        "unit": "SIM-11",
+        "fault": "fuel_system",
+        "detected": false,
+        "lead_days": NaN,
+        "severity_at_detection": NaN,
+        "wrong_type_alarm_rows": 357
+      },
+      {
+        "unit": "SIM-11",
+        "fault": "avr_voltage",
+        "detected": true,
+        "lead_days": 14.1,
+        "severity_at_detection": 0.05,
+        "wrong_type_alarm_rows": 0
+      },
+      {
+        "unit": "SIM-11",
+        "fault": "cooling_system",
+        "detected": true,
+        "lead_days": 6.9,
+        "severity_at_detection": 0.18,
+        "wrong_type_alarm_rows": 14
+      },
+      {
+        "unit": "SIM-17",
+        "fault": "avr_voltage",
+        "detected": true,
+        "lead_days": 12.8,
+        "severity_at_detection": 0.14,
+        "wrong_type_alarm_rows": 0
+      },
+      {
+        "unit": "SIM-21",
+        "fault": "fuel_system",
+        "detected": true,
+        "lead_days": 0.1,
+        "severity_at_detection": 0.33,
+        "wrong_type_alarm_rows": 717
+      },
+      {
+        "unit": "SIM-21",
+        "fault": "charging_alternator",
+        "detected": true,
+        "lead_days": 5.2,
+        "severity_at_detection": 0.21,
+        "wrong_type_alarm_rows": 79
+      },
+      {
+        "unit": "SIM-28",
+        "fault": "fuel_system",
+        "detected": true,
+        "lead_days": 12.6,
+        "severity_at_detection": 0.04,
+        "wrong_type_alarm_rows": 0
+      },
+      {
+        "unit": "SIM-28",
+        "fault": "cooling_system",
+        "detected": true,
+        "lead_days": 10.5,
+        "severity_at_detection": 0.2,
+        "wrong_type_alarm_rows": 0
+      }
+    ]
+  },
+  "sim_to_real_check": {
+    "air_filter_clogging (developed)": {
+      "none": 0.855,
+      "lubrication": 0.145
+    },
+    "air_filter_clogging (early)": {
+      "none": 0.995,
+      "lubrication": 0.005
+    },
+    "charge_air_cooler_fouling (developed)": {
+      "none": 1.0
+    },
+    "charge_air_cooler_fouling (early)": {
+      "none": 1.0
+    },
+    "coolant_pump_cavitation (developed)": {
+      "lubrication": 0.513,
+      "none": 0.256,
+      "cooling_system": 0.231
+    },
+    "coolant_pump_cavitation (early)": {
+      "none": 0.613,
+      "lubrication": 0.387
+    },
+    "none (healthy)": {
+      "none": 0.982,
+      "cooling_system": 0.01,
+      "lubrication": 0.007
+    },
+    "turbocharger_degradation (developed)": {
+      "none": 0.955,
+      "cooling_system": 0.045
+    },
+    "turbocharger_degradation (early)": {
+      "none": 1.0
+    }
+  }
+}

@@ -1,0 +1,510 @@
+{
+  "4.1_roles": {
+    "tokens_ok": {
+      "admin": true,
+      "manager": true,
+      "technician": true,
+      "executive": true,
+      "student": true
+    },
+    "allowed_means": "status other than 401/403",
+    "rows": [
+      {
+        "route": "GET /api/reports",
+        "intended": "admin, manager, technician, executive, student",
+        "admin": 200,
+        "manager": 200,
+        "technician": 200,
+        "executive": 200,
+        "student": 200,
+        "unauthenticated": 401,
+        "mismatches": []
+      },
+      {
+        "route": "POST /api/reports",
+        "intended": "admin, manager, technician, executive, student",
+        "admin": 400,
+        "manager": 400,
+        "technician": 400,
+        "executive": 400,
+        "student": 400,
+        "unauthenticated": 401,
+        "mismatches": []
+      },
+      {
+        "route": "PATCH /api/reports/999999",
+        "intended": "admin, manager, technician",
+        "admin": 200,
+        "manager": 200,
+        "technician": 200,
+        "executive": 403,
+        "student": 403,
+        "unauthenticated": 401,
+        "mismatches": []
+      },
+      {
+        "route": "GET /api/workorders",
+        "intended": "admin, manager, technician, executive",
+        "admin": 200,
+        "manager": 200,
+        "technician": 200,
+        "executive": 200,
+        "student": 403,
+        "unauthenticated": 401,
+        "mismatches": []
+      },
+      {
+        "route": "POST /api/workorders",
+        "intended": "admin, manager, technician",
+        "admin": 200,
+        "manager": 200,
+        "technician": 200,
+        "executive": 403,
+        "student": 403,
+        "unauthenticated": 401,
+        "mismatches": []
+      },
+      {
+        "route": "PATCH /api/workorders/999999",
+        "intended": "admin, manager, technician",
+        "admin": 200,
+        "manager": 200,
+        "technician": 200,
+        "executive": 403,
+        "student": 403,
+        "unauthenticated": 401,
+        "mismatches": []
+      },
+      {
+        "route": "POST /api/messages/report/999999",
+        "intended": "admin, manager, technician, executive, student",
+        "admin": 404,
+        "manager": 404,
+        "technician": 404,
+        "executive": 404,
+        "student": 404,
+        "unauthenticated": 401,
+        "mismatches": []
+      },
+      {
+        "route": "GET /api/users",
+        "intended": "admin",
+        "admin": 200,
+        "manager": 403,
+        "technician": 403,
+        "executive": 403,
+        "student": 403,
+        "unauthenticated": 401,
+        "mismatches": []
+      },
+      {
+        "route": "PATCH /api/users/999999",
+        "intended": "admin",
+        "admin": 404,
+        "manager": 403,
+        "technician": 403,
+        "executive": 403,
+        "student": 403,
+        "unauthenticated": 401,
+        "mismatches": []
+      },
+      {
+        "route": "GET /api/staff-codes",
+        "intended": "admin",
+        "admin": 200,
+        "manager": 403,
+        "technician": 403,
+        "executive": 403,
+        "student": 403,
+        "unauthenticated": 401,
+        "mismatches": []
+      },
+      {
+        "route": "PATCH /api/settings",
+        "intended": "admin, manager",
+        "admin": 200,
+        "manager": 200,
+        "technician": 403,
+        "executive": 403,
+        "student": 403,
+        "unauthenticated": 401,
+        "mismatches": []
+      },
+      {
+        "route": "POST /api/demo/fault",
+        "intended": "admin",
+        "admin": 200,
+        "manager": 403,
+        "technician": 403,
+        "executive": 403,
+        "student": 403,
+        "unauthenticated": 401,
+        "mismatches": []
+      },
+      {
+        "route": "POST /api/assets/PUMP-001/live/upload",
+        "intended": "admin, manager, technician",
+        "admin": 400,
+        "manager": 400,
+        "technician": 400,
+        "executive": 403,
+        "student": 403,
+        "unauthenticated": 401,
+        "mismatches": []
+      },
+      {
+        "route": "GET /api/reports/download/maintenance",
+        "intended": "admin, manager, technician, executive",
+        "admin": 200,
+        "manager": 200,
+        "technician": 200,
+        "executive": 200,
+        "student": 403,
+        "unauthenticated": 401,
+        "mismatches": []
+      },
+      {
+        "route": "POST /api/predict",
+        "intended": "admin, manager, technician, executive, student",
+        "admin": 502,
+        "manager": 502,
+        "technician": 502,
+        "executive": 502,
+        "student": 502,
+        "unauthenticated": 502,
+        "mismatches": [
+          "unauthenticated ALLOWED (502)"
+        ]
+      },
+      {
+        "route": "GET /api/settings",
+        "intended": "admin, manager, technician, executive, student",
+        "admin": 200,
+        "manager": 200,
+        "technician": 200,
+        "executive": 200,
+        "student": 200,
+        "unauthenticated": 200,
+        "mismatches": [
+          "unauthenticated ALLOWED (200)"
+        ]
+      }
+    ],
+    "note": "exec1 is 'rejected' in the live database; for this test it was set to 'active' on the database, which was then restored from ml/_backup_before_claude_code/campuspulse_before_part4.db"
+  },
+  "4.2_timing": {
+    "backend_generator_health": {
+      "url": "http://127.0.0.1:3000/api/generator/health",
+      "calls": 100,
+      "median_ms": 9.3,
+      "p95_ms": 19.2,
+      "max_ms": 33.3
+    },
+    "model_service_direct": {
+      "url": "http://127.0.0.1:5000/generator/state",
+      "calls": 100,
+      "median_ms": 7,
+      "p95_ms": 16.3,
+      "max_ms": 22
+    }
+  },
+  "4.3_screenshots": {
+    "shots": [
+      {
+        "width": 360,
+        "page": "landing",
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 360,
+        "page": "sign-in",
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 360,
+        "page": "dashboard",
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 360,
+        "page": "equipment",
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 360,
+        "page": "alerts",
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 360,
+        "page": "predictions",
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 360,
+        "page": "live-monitoring",
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 360,
+        "page": "digital-twin",
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 360,
+        "page": "main-generator",
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 360,
+        "page": "maintenance",
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 360,
+        "page": "help-desk",
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 360,
+        "page": "reports",
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 360,
+        "page": "settings",
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 360,
+        "page": "users",
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 768,
+        "page": "landing",
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 768,
+        "page": "sign-in",
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 768,
+        "page": "dashboard",
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 768,
+        "page": "equipment",
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 768,
+        "page": "alerts",
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 768,
+        "page": "predictions",
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 768,
+        "page": "live-monitoring",
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 768,
+        "page": "digital-twin",
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 768,
+        "page": "main-generator",
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 768,
+        "page": "maintenance",
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 768,
+        "page": "help-desk",
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 768,
+        "page": "reports",
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 768,
+        "page": "settings",
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 768,
+        "page": "users",
+        "scrollWidth": 768,
+        "clientWidth": 768,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 1920,
+        "page": "landing",
+        "scrollWidth": 1920,
+        "clientWidth": 1920,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 1920,
+        "page": "sign-in",
+        "scrollWidth": 1920,
+        "clientWidth": 1920,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 1920,
+        "page": "dashboard",
+        "scrollWidth": 1920,
+        "clientWidth": 1920,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 1920,
+        "page": "equipment",
+        "scrollWidth": 1920,
+        "clientWidth": 1920,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 1920,
+        "page": "alerts",
+        "scrollWidth": 1920,
+        "clientWidth": 1920,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 1920,
+        "page": "predictions",
+        "scrollWidth": 1920,
+        "clientWidth": 1920,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 1920,
+        "page": "live-monitoring",
+        "scrollWidth": 1920,
+        "clientWidth": 1920,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 1920,
+        "page": "digital-twin",
+        "scrollWidth": 1920,
+        "clientWidth": 1920,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 1920,
+        "page": "main-generator",
+        "scrollWidth": 1920,
+        "clientWidth": 1920,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 1920,
+        "page": "maintenance",
+        "scrollWidth": 1920,
+        "clientWidth": 1920,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 1920,
+        "page": "help-desk",
+        "scrollWidth": 1920,
+        "clientWidth": 1920,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 1920,
+        "page": "reports",
+        "scrollWidth": 1920,
+        "clientWidth": 1920,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 1920,
+        "page": "settings",
+        "scrollWidth": 1920,
+        "clientWidth": 1920,
+        "horizontal_scroll": false
+      },
+      {
+        "width": 1920,
+        "page": "users",
+        "scrollWidth": 1920,
+        "clientWidth": 1920,
+        "horizontal_scroll": false
+      }
+    ],
+    "horizontal_scroll_at_360": []
+  }
+}

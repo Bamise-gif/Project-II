@@ -2,15 +2,15 @@ const Database = require("better-sqlite3")
 const fs = require("fs")
 const path = require("path")
 
-const db = new Database("campuspulse.db")
+const db = new Database(require("path").join(__dirname, "campuspulse.db"))  // fixed path: works from any folder
 
 // Map CSV asset_id (1-5) to our equipment IDs
 const equipmentMap = {
-  1: { id: "AC-001", name: "Library AC Unit" },
+  1: { id: "AC-001", name: "Server AC" },
   2: { id: "GEN-001", name: "Main Generator" },
-  3: { id: "PUMP-001", name: "Water Pump - Block A" },
-  4: { id: "AC-002", name: "Science Lab AC" },
-  5: { id: "LIFT-001", name: "Main Elevator" }
+  3: { id: "PUMP-001", name: "Water Pump" },
+  4: { id: "FC-001", name: "Ceiling Fans" },
+  5: { id: "LIFT-001", name: "Elevator" }
 }
 
 // Clear existing sensor readings
@@ -18,7 +18,7 @@ db.exec("DELETE FROM sensor_readings")
 console.log("Cleared existing sensor readings.")
 
 // Read CSV
-const csvPath = path.join(__dirname, "../ml/sensor_data.csv")
+const csvPath = path.join(__dirname, "../data/sensor_data.csv")
 const lines = fs.readFileSync(csvPath, "utf8").split("\n")
 const headers = lines[0].split(",")
 

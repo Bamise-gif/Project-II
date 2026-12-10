@@ -1,0 +1,312 @@
+{
+  "asset": {
+    "id": "AC-001",
+    "name": "Server AC",
+    "location": "Comp. Sci Annex",
+    "model": "Haier Thermocool split unit, 2 HP (about 5 kW cooling), R410A"
+  },
+  "data_origin": "simulated",
+  "origin_note": "Simulated split-AC readings. The low-refrigerant fault is sized on real LBNL field data (a rooftop unit measured normal and 40 % undercharged); other fault sizes are engineering estimates",
+  "signals": {
+    "supply_c": {
+      "label": "Supply air temperature",
+      "unit": "\u00b0C"
+    },
+    "return_c": {
+      "label": "Return air temperature",
+      "unit": "\u00b0C"
+    },
+    "comp_current_a": {
+      "label": "Compressor current",
+      "unit": "A"
+    },
+    "suction_bar": {
+      "label": "Suction pressure",
+      "unit": "bar"
+    },
+    "discharge_bar": {
+      "label": "Discharge pressure",
+      "unit": "bar"
+    },
+    "fan_current_a": {
+      "label": "Condenser fan current",
+      "unit": "A"
+    }
+  },
+  "parts": {
+    "compressor": {
+      "label": "Compressor",
+      "signals": [
+        "comp_current_a"
+      ]
+    },
+    "condenser_fan": {
+      "label": "Condenser fan",
+      "signals": [
+        "fan_current_a",
+        "discharge_bar"
+      ]
+    },
+    "evaporator": {
+      "label": "Evaporator / filter",
+      "signals": [
+        "supply_c",
+        "return_c"
+      ]
+    },
+    "refrigerant": {
+      "label": "Refrigerant circuit",
+      "signals": [
+        "suction_bar"
+      ]
+    }
+  },
+  "conditions": [
+    "outdoor_c",
+    "it_load",
+    "minutes_running"
+  ],
+  "split": {
+    "train": [
+      "AC-SIM-00",
+      "AC-SIM-01",
+      "AC-SIM-05",
+      "AC-SIM-07",
+      "AC-SIM-09",
+      "AC-SIM-12",
+      "AC-SIM-13",
+      "AC-SIM-14",
+      "AC-SIM-15",
+      "AC-SIM-16",
+      "AC-SIM-17",
+      "AC-SIM-19"
+    ],
+    "calibration": [
+      "AC-SIM-03",
+      "AC-SIM-06",
+      "AC-SIM-08",
+      "AC-SIM-20",
+      "AC-SIM-22",
+      "AC-SIM-23"
+    ],
+    "test": [
+      "AC-SIM-02",
+      "AC-SIM-04",
+      "AC-SIM-10",
+      "AC-SIM-11",
+      "AC-SIM-18",
+      "AC-SIM-21"
+    ]
+  },
+  "limits": {
+    "supply_c": {
+      "amber": 0.767,
+      "red": 1.533
+    },
+    "return_c": {
+      "amber": 0.709,
+      "red": 1.418
+    },
+    "comp_current_a": {
+      "amber": 0.814,
+      "red": 1.629
+    },
+    "suction_bar": {
+      "amber": 0.528,
+      "red": 1.056
+    },
+    "discharge_bar": {
+      "amber": 0.59,
+      "red": 1.18
+    },
+    "fan_current_a": {
+      "amber": 0.681,
+      "red": 1.361
+    }
+  },
+  "evaluation_test_units": {
+    "test_readings": 402643,
+    "healthy_readings": 207546,
+    "healthy_wrongly_flagged_pct": 0.08,
+    "healthy_any_part_not_green_pct": 2.32,
+    "false_alerts_per_1000_h": 0.52,
+    "fault_episodes": 22,
+    "caught_right_type": "19/22",
+    "caught_any_alert": "19/22",
+    "median_warning_days": 15.3,
+    "classifier_macro_f1": 0.908,
+    "episodes": [
+      {
+        "unit": "AC-SIM-02",
+        "fault": "low_refrigerant",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 13.87
+      },
+      {
+        "unit": "AC-SIM-02",
+        "fault": "condenser_fan_failure",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 8.71
+      },
+      {
+        "unit": "AC-SIM-02",
+        "fault": "low_refrigerant",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 24.54
+      },
+      {
+        "unit": "AC-SIM-02",
+        "fault": "condenser_fan_failure",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 8.09
+      },
+      {
+        "unit": "AC-SIM-04",
+        "fault": "low_refrigerant",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 15.29
+      },
+      {
+        "unit": "AC-SIM-04",
+        "fault": "compressor_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 17.89
+      },
+      {
+        "unit": "AC-SIM-04",
+        "fault": "low_refrigerant",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 23.76
+      },
+      {
+        "unit": "AC-SIM-10",
+        "fault": "dirty_filter",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 23.11
+      },
+      {
+        "unit": "AC-SIM-10",
+        "fault": "compressor_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 13.14
+      },
+      {
+        "unit": "AC-SIM-10",
+        "fault": "compressor_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 15.01
+      },
+      {
+        "unit": "AC-SIM-10",
+        "fault": "compressor_wear",
+        "caught_right_type": false,
+        "caught_any_alert": false,
+        "warning_days": NaN
+      },
+      {
+        "unit": "AC-SIM-11",
+        "fault": "condenser_fan_failure",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 2.5
+      },
+      {
+        "unit": "AC-SIM-11",
+        "fault": "low_refrigerant",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 24.59
+      },
+      {
+        "unit": "AC-SIM-11",
+        "fault": "dirty_filter",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 19.49
+      },
+      {
+        "unit": "AC-SIM-11",
+        "fault": "low_refrigerant",
+        "caught_right_type": false,
+        "caught_any_alert": false,
+        "warning_days": NaN
+      },
+      {
+        "unit": "AC-SIM-18",
+        "fault": "dirty_filter",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 25.68
+      },
+      {
+        "unit": "AC-SIM-18",
+        "fault": "compressor_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 26.17
+      },
+      {
+        "unit": "AC-SIM-18",
+        "fault": "low_refrigerant",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 10.81
+      },
+      {
+        "unit": "AC-SIM-21",
+        "fault": "condenser_fan_failure",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 7.01
+      },
+      {
+        "unit": "AC-SIM-21",
+        "fault": "low_refrigerant",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 15.19
+      },
+      {
+        "unit": "AC-SIM-21",
+        "fault": "dirty_filter",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 31.68
+      },
+      {
+        "unit": "AC-SIM-21",
+        "fault": "low_refrigerant",
+        "caught_right_type": false,
+        "caught_any_alert": false,
+        "warning_days": NaN
+      }
+    ],
+    "twin_mean_error": {
+      "supply_c": 0.332,
+      "return_c": 0.381,
+      "comp_current_a": 0.151,
+      "suction_bar": 0.187,
+      "discharge_bar": 0.682,
+      "fan_current_a": 0.019
+    },
+    "remaining_life_shutdown_after_cautious_pct": 78.9,
+    "replay_unit": "AC-SIM-11",
+    "demo_first_alert_reading": {
+      "low_refrigerant": 32,
+      "dirty_filter": 25,
+      "compressor_wear": 27,
+      "condenser_fan_failure": 25
+    }
+  },
+  "seconds": 727
+}

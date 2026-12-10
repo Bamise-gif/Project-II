@@ -1,0 +1,7 @@
+# Python packages for the model services and training scripts (ml/)
+# install: pip install -r requirements.txt
+flask
+joblib
+numpy
+pandas
+scikit-learn

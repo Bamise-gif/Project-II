@@ -1,0 +1,163 @@
+{
+  "limits": {
+    "coolant_c": {
+      "amber": 1.47,
+      "red": 2.94
+    },
+    "oil_bar": {
+      "amber": 0.64,
+      "red": 1.28
+    },
+    "battery_v": {
+      "amber": 0.62,
+      "red": 1.24
+    },
+    "freq_hz": {
+      "amber": 0.98,
+      "red": 1.96
+    },
+    "v_avg": {
+      "amber": 1.15,
+      "red": 2.29
+    }
+  },
+  "alarm_prob": 0.6,
+  "alarm_rows": 6,
+  "clear_p_none": 0.9,
+  "baseline_rows": 288,
+  "confirm_with_part": true,
+  "evaluation": {
+    "test_units": [
+      "SIM-00",
+      "SIM-01",
+      "SIM-02",
+      "SIM-09",
+      "SIM-11",
+      "SIM-17",
+      "SIM-21",
+      "SIM-28"
+    ],
+    "calibration_units": [
+      "SIM-04",
+      "SIM-07",
+      "SIM-16",
+      "SIM-19",
+      "SIM-27",
+      "SIM-33",
+      "SIM-34",
+      "SIM-38"
+    ],
+    "healthy_running_hours": 10479,
+    "old": {
+      "healthy_rows_flagged": 0.7703,
+      "healthy_rows_health_below_80": 0.77,
+      "alerts_per_1000h_healthy": 121.29,
+      "episodes_caught": "13/13"
+    },
+    "new": {
+      "healthy_rows_flagged": 0.0011,
+      "healthy_rows_health_below_80": 0.0538,
+      "healthy_rows_health_below_50": 0.0403,
+      "healthy_median_health": 100.0,
+      "healthy_rows_all_green": 0.9214,
+      "alerts_per_1000h_healthy": 0.76,
+      "developed_fault_rows_flagged": 1.0,
+      "developed_fault_median_health": {
+        "avr_voltage": 0.0,
+        "charging_alternator": 0.0,
+        "cooling_system": 0.0,
+        "fuel_system": 0.0,
+        "lubrication": 0.0
+      },
+      "episodes_caught": "12/13",
+      "median_warning_days": 10.552083333333329,
+      "warning_definition": "days_to_failure at the first reading with the CORRECT alert (alert_state == fault type); median over caught test episodes",
+      "episodes": [
+        {
+          "unit": "SIM-00",
+          "fault": "charging_alternator",
+          "caught": true,
+          "warning_days": 10.73263888888889
+        },
+        {
+          "unit": "SIM-00",
+          "fault": "fuel_system",
+          "caught": true,
+          "warning_days": 10.5625
+        },
+        {
+          "unit": "SIM-01",
+          "fault": "lubrication",
+          "caught": true,
+          "warning_days": 9.864583333333334
+        },
+        {
+          "unit": "SIM-01",
+          "fault": "charging_alternator",
+          "caught": true,
+          "warning_days": 8.958333333333334
+        },
+        {
+          "unit": "SIM-01",
+          "fault": "fuel_system",
+          "caught": true,
+          "warning_days": 19.416666666666668
+        },
+        {
+          "unit": "SIM-11",
+          "fault": "fuel_system",
+          "caught": false,
+          "warning_days": NaN
+        },
+        {
+          "unit": "SIM-11",
+          "fault": "avr_voltage",
+          "caught": true,
+          "warning_days": 14.083333333333334
+        },
+        {
+          "unit": "SIM-11",
+          "fault": "cooling_system",
+          "caught": true,
+          "warning_days": 6.934027777777778
+        },
+        {
+          "unit": "SIM-17",
+          "fault": "avr_voltage",
+          "caught": true,
+          "warning_days": 12.836805555555555
+        },
+        {
+          "unit": "SIM-21",
+          "fault": "fuel_system",
+          "caught": true,
+          "warning_days": 0.0763888888888889
+        },
+        {
+          "unit": "SIM-21",
+          "fault": "charging_alternator",
+          "caught": true,
+          "warning_days": 5.204861111111111
+        },
+        {
+          "unit": "SIM-28",
+          "fault": "fuel_system",
+          "caught": true,
+          "warning_days": 12.628472222222221
+        },
+        {
+          "unit": "SIM-28",
+          "fault": "cooling_system",
+          "caught": true,
+          "warning_days": 10.541666666666655
+        }
+      ],
+      "healthy_alert_sources": {
+        "part:battery": 77,
+        "part:oil": 49,
+        "charging_alternator": 10
+      }
+    }
+  },
+  "method": "deviation = 30-minute twin deviation minus the generator's own median over its first 288 running readings; amber = 99.5th percentile of healthy deviation on calibration units, red = 2.0 x amber; alert = same fault p >= 0.6 for 30 min, or a part red for 30 min"
+}

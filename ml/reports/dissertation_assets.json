@@ -1,0 +1,1643 @@
+{
+  "pump": {
+    "split_method": "asset_pipeline.main step 3: np.random.default_rng(0).permutation(sorted units); first 25 % test, next 25 % calibration, rest train",
+    "split": {
+      "test": [
+        "PUMP-SIM-01",
+        "PUMP-SIM-02",
+        "PUMP-SIM-03",
+        "PUMP-SIM-04",
+        "PUMP-SIM-11",
+        "PUMP-SIM-18",
+        "PUMP-SIM-23",
+        "PUMP-SIM-24",
+        "PUMP-SIM-27",
+        "PUMP-SIM-34"
+      ],
+      "calibration": [
+        "PUMP-SIM-00",
+        "PUMP-SIM-10",
+        "PUMP-SIM-17",
+        "PUMP-SIM-20",
+        "PUMP-SIM-22",
+        "PUMP-SIM-26",
+        "PUMP-SIM-28",
+        "PUMP-SIM-30",
+        "PUMP-SIM-37",
+        "PUMP-SIM-38"
+      ],
+      "train": [
+        "PUMP-SIM-05",
+        "PUMP-SIM-06",
+        "PUMP-SIM-07",
+        "PUMP-SIM-08",
+        "PUMP-SIM-09",
+        "PUMP-SIM-12",
+        "PUMP-SIM-13",
+        "PUMP-SIM-14",
+        "PUMP-SIM-15",
+        "PUMP-SIM-16",
+        "PUMP-SIM-19",
+        "PUMP-SIM-21",
+        "PUMP-SIM-25",
+        "PUMP-SIM-29",
+        "PUMP-SIM-31",
+        "PUMP-SIM-32",
+        "PUMP-SIM-33",
+        "PUMP-SIM-35",
+        "PUMP-SIM-36",
+        "PUMP-SIM-39"
+      ]
+    },
+    "split_matches_saved": {
+      "train": true,
+      "calibration": true,
+      "test": true
+    },
+    "fitted_on": {
+      "twin": "healthy readings of TRAIN units only (80 % fit, 20 % residual spread)",
+      "classifier": "TRAIN units only",
+      "part_limits": "healthy readings of CALIBRATION units",
+      "survival_table": "alerts on TRAIN + CALIBRATION units (score(df[unit in calib_u + train_u]))"
+    },
+    "hyperparameters": {
+      "twin": "HistGradientBoostingRegressor(max_iter=300, learning_rate=0.05, max_leaf_nodes=31, random_state=42)",
+      "classifier": "HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, max_leaf_nodes=31, l2_regularization=1.0, class_weight='balanced', random_state=42)",
+      "baseline_rows": 60,
+      "alarm_rows": 3
+    },
+    "reproduced_vs_saved": {
+      "caught_right_type": [
+        "80/84",
+        "80/84"
+      ],
+      "false_alerts_per_1000_h": [
+        0.0,
+        0.0
+      ],
+      "median_warning_days": [
+        16.8,
+        16.8
+      ]
+    },
+    "summary": {
+      "test_readings": 24393,
+      "healthy_readings": 14619,
+      "healthy_wrongly_flagged_pct": 0.0,
+      "healthy_any_part_not_green_pct": 2.73,
+      "false_alerts_per_1000_h": 0.0,
+      "fault_episodes": 84,
+      "caught_right_type": "80/84",
+      "caught_any_alert": "80/84",
+      "median_warning_days": 16.8,
+      "classifier_macro_f1": 0.848
+    },
+    "per_fault": [
+      {
+        "fault": "bearing_wear",
+        "episodes": 17,
+        "caught_right_type": 17,
+        "caught_any_alert": 17,
+        "median_warning_days": 32.6,
+        "missed_units": []
+      },
+      {
+        "fault": "dry_running",
+        "episodes": 23,
+        "caught_right_type": 21,
+        "caught_any_alert": 21,
+        "median_warning_days": 0.9,
+        "missed_units": [
+          "PUMP-SIM-18",
+          "PUMP-SIM-34"
+        ]
+      },
+      {
+        "fault": "impeller_blockage",
+        "episodes": 30,
+        "caught_right_type": 29,
+        "caught_any_alert": 29,
+        "median_warning_days": 17.3,
+        "missed_units": [
+          "PUMP-SIM-27"
+        ]
+      },
+      {
+        "fault": "seal_leak",
+        "episodes": 14,
+        "caught_right_type": 13,
+        "caught_any_alert": 13,
+        "median_warning_days": 24.0,
+        "missed_units": [
+          "PUMP-SIM-04"
+        ]
+      }
+    ],
+    "confusion_matrix": {
+      "labels": [
+        "bearing_wear",
+        "dry_running",
+        "impeller_blockage",
+        "none",
+        "seal_leak"
+      ],
+      "rows_true_cols_predicted": [
+        [
+          2470,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          162,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          2162,
+          71,
+          15
+        ],
+        [
+          0,
+          0,
+          1362,
+          11818,
+          1439
+        ],
+        [
+          0,
+          0,
+          10,
+          41,
+          1129
+        ]
+      ]
+    },
+    "per_class": {
+      "bearing_wear": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 2471
+      },
+      "dry_running": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 162
+      },
+      "impeller_blockage": {
+        "precision": 0.612,
+        "recall": 0.962,
+        "f1": 0.748,
+        "support": 2248
+      },
+      "none": {
+        "precision": 0.991,
+        "recall": 0.808,
+        "f1": 0.89,
+        "support": 14619
+      },
+      "seal_leak": {
+        "precision": 0.437,
+        "recall": 0.957,
+        "f1": 0.6,
+        "support": 1180
+      }
+    },
+    "twin_error_healthy_test": {
+      "flow_m3h": {
+        "mae": 0.8139,
+        "unit": "m\u00b3/h",
+        "healthy_spread_resid_std": 0.6077,
+        "mae_pct_of_healthy_spread": 133.9,
+        "signal_std_on_healthy_test": 1.2544
+      },
+      "discharge_bar": {
+        "mae": 0.0638,
+        "unit": "bar",
+        "healthy_spread_resid_std": 0.1097,
+        "mae_pct_of_healthy_spread": 58.2,
+        "signal_std_on_healthy_test": 0.0803
+      },
+      "current_a": {
+        "mae": 0.2465,
+        "unit": "A",
+        "healthy_spread_resid_std": 0.2315,
+        "mae_pct_of_healthy_spread": 106.5,
+        "signal_std_on_healthy_test": 0.3005
+      },
+      "motor_temp_c": {
+        "mae": 0.4816,
+        "unit": "\u00b0C",
+        "healthy_spread_resid_std": 0.5856,
+        "mae_pct_of_healthy_spread": 82.2,
+        "signal_std_on_healthy_test": 2.8515
+      },
+      "vibration_mms": {
+        "mae": 0.0634,
+        "unit": "mm/s",
+        "healthy_spread_resid_std": 0.0702,
+        "mae_pct_of_healthy_spread": 90.3,
+        "signal_std_on_healthy_test": 0.0715
+      }
+    },
+    "healthy_burden": {
+      "healthy_test_readings": 14619,
+      "share_with_any_alert_pct": 0.0,
+      "share_any_part_not_green_pct": 2.729,
+      "false_alert_starts": 0,
+      "healthy_running_hours": 1218.2
+    },
+    "episodes": [
+      {
+        "unit": "PUMP-SIM-01",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 1.25
+      },
+      {
+        "unit": "PUMP-SIM-01",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.0
+      },
+      {
+        "unit": "PUMP-SIM-01",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 1.43
+      },
+      {
+        "unit": "PUMP-SIM-01",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 25.21
+      },
+      {
+        "unit": "PUMP-SIM-01",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 2.01
+      },
+      {
+        "unit": "PUMP-SIM-01",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.9
+      },
+      {
+        "unit": "PUMP-SIM-01",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 32.12
+      },
+      {
+        "unit": "PUMP-SIM-01",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 49.29
+      },
+      {
+        "unit": "PUMP-SIM-01",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 2.13
+      },
+      {
+        "unit": "PUMP-SIM-01",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.21
+      },
+      {
+        "unit": "PUMP-SIM-02",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 18.24
+      },
+      {
+        "unit": "PUMP-SIM-02",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 40.55
+      },
+      {
+        "unit": "PUMP-SIM-02",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 7.29
+      },
+      {
+        "unit": "PUMP-SIM-02",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 17.26
+      },
+      {
+        "unit": "PUMP-SIM-02",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 45.98
+      },
+      {
+        "unit": "PUMP-SIM-02",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 4.46
+      },
+      {
+        "unit": "PUMP-SIM-02",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 18.38
+      },
+      {
+        "unit": "PUMP-SIM-03",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 32.62
+      },
+      {
+        "unit": "PUMP-SIM-03",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.85
+      },
+      {
+        "unit": "PUMP-SIM-03",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 16.34
+      },
+      {
+        "unit": "PUMP-SIM-03",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 6.33
+      },
+      {
+        "unit": "PUMP-SIM-03",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 15.1
+      },
+      {
+        "unit": "PUMP-SIM-03",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.93
+      },
+      {
+        "unit": "PUMP-SIM-03",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 21.65
+      },
+      {
+        "unit": "PUMP-SIM-03",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 19.44
+      },
+      {
+        "unit": "PUMP-SIM-04",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 26.22
+      },
+      {
+        "unit": "PUMP-SIM-04",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 12.75
+      },
+      {
+        "unit": "PUMP-SIM-04",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 34.87
+      },
+      {
+        "unit": "PUMP-SIM-04",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 37.6
+      },
+      {
+        "unit": "PUMP-SIM-04",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 7.57
+      },
+      {
+        "unit": "PUMP-SIM-04",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 19.45
+      },
+      {
+        "unit": "PUMP-SIM-04",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.33
+      },
+      {
+        "unit": "PUMP-SIM-04",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 1.54
+      },
+      {
+        "unit": "PUMP-SIM-04",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.24
+      },
+      {
+        "unit": "PUMP-SIM-04",
+        "fault": "seal_leak",
+        "caught_right_type": false,
+        "caught_any_alert": false,
+        "warning_days": null
+      },
+      {
+        "unit": "PUMP-SIM-11",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 7.9
+      },
+      {
+        "unit": "PUMP-SIM-11",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 49.17
+      },
+      {
+        "unit": "PUMP-SIM-11",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 13.17
+      },
+      {
+        "unit": "PUMP-SIM-11",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 59.22
+      },
+      {
+        "unit": "PUMP-SIM-11",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 25.12
+      },
+      {
+        "unit": "PUMP-SIM-11",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 22.51
+      },
+      {
+        "unit": "PUMP-SIM-11",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 8.95
+      },
+      {
+        "unit": "PUMP-SIM-11",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 1.13
+      },
+      {
+        "unit": "PUMP-SIM-18",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 15.28
+      },
+      {
+        "unit": "PUMP-SIM-18",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.76
+      },
+      {
+        "unit": "PUMP-SIM-18",
+        "fault": "dry_running",
+        "caught_right_type": false,
+        "caught_any_alert": false,
+        "warning_days": null
+      },
+      {
+        "unit": "PUMP-SIM-18",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 1.27
+      },
+      {
+        "unit": "PUMP-SIM-18",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 56.3
+      },
+      {
+        "unit": "PUMP-SIM-18",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 6.21
+      },
+      {
+        "unit": "PUMP-SIM-18",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 10.2
+      },
+      {
+        "unit": "PUMP-SIM-18",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.17
+      },
+      {
+        "unit": "PUMP-SIM-23",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 23.96
+      },
+      {
+        "unit": "PUMP-SIM-23",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 31.78
+      },
+      {
+        "unit": "PUMP-SIM-23",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 20.3
+      },
+      {
+        "unit": "PUMP-SIM-23",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.53
+      },
+      {
+        "unit": "PUMP-SIM-23",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 31.26
+      },
+      {
+        "unit": "PUMP-SIM-23",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 20.9
+      },
+      {
+        "unit": "PUMP-SIM-23",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.0
+      },
+      {
+        "unit": "PUMP-SIM-23",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 11.56
+      },
+      {
+        "unit": "PUMP-SIM-24",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 17.94
+      },
+      {
+        "unit": "PUMP-SIM-24",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 8.18
+      },
+      {
+        "unit": "PUMP-SIM-24",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 13.27
+      },
+      {
+        "unit": "PUMP-SIM-24",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 18.3
+      },
+      {
+        "unit": "PUMP-SIM-24",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 24.35
+      },
+      {
+        "unit": "PUMP-SIM-24",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 26.26
+      },
+      {
+        "unit": "PUMP-SIM-24",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.8
+      },
+      {
+        "unit": "PUMP-SIM-24",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 57.01
+      },
+      {
+        "unit": "PUMP-SIM-27",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 25.36
+      },
+      {
+        "unit": "PUMP-SIM-27",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 2.26
+      },
+      {
+        "unit": "PUMP-SIM-27",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 27.17
+      },
+      {
+        "unit": "PUMP-SIM-27",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 1.83
+      },
+      {
+        "unit": "PUMP-SIM-27",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 17.8
+      },
+      {
+        "unit": "PUMP-SIM-27",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 15.29
+      },
+      {
+        "unit": "PUMP-SIM-27",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.0
+      },
+      {
+        "unit": "PUMP-SIM-27",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 26.43
+      },
+      {
+        "unit": "PUMP-SIM-27",
+        "fault": "dry_running",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 0.29
+      },
+      {
+        "unit": "PUMP-SIM-27",
+        "fault": "impeller_blockage",
+        "caught_right_type": false,
+        "caught_any_alert": false,
+        "warning_days": null
+      },
+      {
+        "unit": "PUMP-SIM-34",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 23.22
+      },
+      {
+        "unit": "PUMP-SIM-34",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 27.84
+      },
+      {
+        "unit": "PUMP-SIM-34",
+        "fault": "dry_running",
+        "caught_right_type": false,
+        "caught_any_alert": false,
+        "warning_days": null
+      },
+      {
+        "unit": "PUMP-SIM-34",
+        "fault": "seal_leak",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 26.16
+      },
+      {
+        "unit": "PUMP-SIM-34",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 50.31
+      },
+      {
+        "unit": "PUMP-SIM-34",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 18.78
+      },
+      {
+        "unit": "PUMP-SIM-34",
+        "fault": "impeller_blockage",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 19.99
+      }
+    ]
+  },
+  "ac": {
+    "split_method": "asset_pipeline.main step 3: np.random.default_rng(0).permutation(sorted units); first 25 % test, next 25 % calibration, rest train",
+    "split": {
+      "test": [
+        "AC-SIM-02",
+        "AC-SIM-04",
+        "AC-SIM-10",
+        "AC-SIM-11",
+        "AC-SIM-18",
+        "AC-SIM-21"
+      ],
+      "calibration": [
+        "AC-SIM-03",
+        "AC-SIM-06",
+        "AC-SIM-08",
+        "AC-SIM-20",
+        "AC-SIM-22",
+        "AC-SIM-23"
+      ],
+      "train": [
+        "AC-SIM-00",
+        "AC-SIM-01",
+        "AC-SIM-05",
+        "AC-SIM-07",
+        "AC-SIM-09",
+        "AC-SIM-12",
+        "AC-SIM-13",
+        "AC-SIM-14",
+        "AC-SIM-15",
+        "AC-SIM-16",
+        "AC-SIM-17",
+        "AC-SIM-19"
+      ]
+    },
+    "split_matches_saved": {
+      "train": true,
+      "calibration": true,
+      "test": true
+    },
+    "fitted_on": {
+      "twin": "healthy readings of TRAIN units only (80 % fit, 20 % residual spread)",
+      "classifier": "TRAIN units only",
+      "part_limits": "healthy readings of CALIBRATION units",
+      "survival_table": "alerts on TRAIN + CALIBRATION units (score(df[unit in calib_u + train_u]))"
+    },
+    "hyperparameters": {
+      "twin": "HistGradientBoostingRegressor(max_iter=300, learning_rate=0.05, max_leaf_nodes=31, random_state=42)",
+      "classifier": "HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, max_leaf_nodes=31, l2_regularization=1.0, class_weight='balanced', random_state=42)",
+      "baseline_rows": 288,
+      "alarm_rows": 6
+    },
+    "reproduced_vs_saved": {
+      "caught_right_type": [
+        "19/22",
+        "19/22"
+      ],
+      "false_alerts_per_1000_h": [
+        0.52,
+        0.52
+      ],
+      "median_warning_days": [
+        15.3,
+        15.3
+      ]
+    },
+    "summary": {
+      "test_readings": 402643,
+      "healthy_readings": 207546,
+      "healthy_wrongly_flagged_pct": 0.08,
+      "healthy_any_part_not_green_pct": 2.32,
+      "false_alerts_per_1000_h": 0.52,
+      "fault_episodes": 22,
+      "caught_right_type": "19/22",
+      "caught_any_alert": "19/22",
+      "median_warning_days": 15.3,
+      "classifier_macro_f1": 0.908
+    },
+    "per_fault": [
+      {
+        "fault": "compressor_wear",
+        "episodes": 5,
+        "caught_right_type": 4,
+        "caught_any_alert": 4,
+        "median_warning_days": 16.4,
+        "missed_units": [
+          "AC-SIM-10"
+        ]
+      },
+      {
+        "fault": "condenser_fan_failure",
+        "episodes": 4,
+        "caught_right_type": 4,
+        "caught_any_alert": 4,
+        "median_warning_days": 7.5,
+        "missed_units": []
+      },
+      {
+        "fault": "dirty_filter",
+        "episodes": 4,
+        "caught_right_type": 4,
+        "caught_any_alert": 4,
+        "median_warning_days": 24.4,
+        "missed_units": []
+      },
+      {
+        "fault": "low_refrigerant",
+        "episodes": 9,
+        "caught_right_type": 7,
+        "caught_any_alert": 7,
+        "median_warning_days": 15.3,
+        "missed_units": [
+          "AC-SIM-11",
+          "AC-SIM-21"
+        ]
+      }
+    ],
+    "confusion_matrix": {
+      "labels": [
+        "compressor_wear",
+        "condenser_fan_failure",
+        "dirty_filter",
+        "low_refrigerant",
+        "none"
+      ],
+      "rows_true_cols_predicted": [
+        [
+          17722,
+          0,
+          0,
+          0,
+          239
+        ],
+        [
+          0,
+          6275,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          24143,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          37916,
+          16709
+        ],
+        [
+          76,
+          0,
+          3,
+          24047,
+          183420
+        ]
+      ]
+    },
+    "per_class": {
+      "compressor_wear": {
+        "precision": 0.996,
+        "recall": 0.987,
+        "f1": 0.991,
+        "support": 17961
+      },
+      "condenser_fan_failure": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 6275
+      },
+      "dirty_filter": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 24143
+      },
+      "low_refrigerant": {
+        "precision": 0.612,
+        "recall": 0.694,
+        "f1": 0.65,
+        "support": 54625
+      },
+      "none": {
+        "precision": 0.915,
+        "recall": 0.884,
+        "f1": 0.899,
+        "support": 207546
+      }
+    },
+    "twin_error_healthy_test": {
+      "supply_c": {
+        "mae": 0.4849,
+        "unit": "\u00b0C",
+        "healthy_spread_resid_std": 0.4265,
+        "mae_pct_of_healthy_spread": 113.7,
+        "signal_std_on_healthy_test": 0.7265
+      },
+      "return_c": {
+        "mae": 0.751,
+        "unit": "\u00b0C",
+        "healthy_spread_resid_std": 0.4735,
+        "mae_pct_of_healthy_spread": 158.6,
+        "signal_std_on_healthy_test": 0.859
+      },
+      "comp_current_a": {
+        "mae": 0.1902,
+        "unit": "A",
+        "healthy_spread_resid_std": 0.1879,
+        "mae_pct_of_healthy_spread": 101.2,
+        "signal_std_on_healthy_test": 0.6457
+      },
+      "suction_bar": {
+        "mae": 0.1908,
+        "unit": "bar",
+        "healthy_spread_resid_std": 0.2496,
+        "mae_pct_of_healthy_spread": 76.5,
+        "signal_std_on_healthy_test": 0.4898
+      },
+      "discharge_bar": {
+        "mae": 0.4914,
+        "unit": "bar",
+        "healthy_spread_resid_std": 0.8364,
+        "mae_pct_of_healthy_spread": 58.8,
+        "signal_std_on_healthy_test": 2.4028
+      },
+      "fan_current_a": {
+        "mae": 0.0152,
+        "unit": "A",
+        "healthy_spread_resid_std": 0.024,
+        "mae_pct_of_healthy_spread": 63.5,
+        "signal_std_on_healthy_test": 0.0179
+      }
+    },
+    "healthy_burden": {
+      "healthy_test_readings": 207546,
+      "share_with_any_alert_pct": 0.082,
+      "share_any_part_not_green_pct": 2.318,
+      "false_alert_starts": 9,
+      "healthy_running_hours": 17295.5
+    },
+    "episodes": [
+      {
+        "unit": "AC-SIM-02",
+        "fault": "low_refrigerant",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 13.87
+      },
+      {
+        "unit": "AC-SIM-02",
+        "fault": "condenser_fan_failure",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 8.71
+      },
+      {
+        "unit": "AC-SIM-02",
+        "fault": "low_refrigerant",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 24.54
+      },
+      {
+        "unit": "AC-SIM-02",
+        "fault": "condenser_fan_failure",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 8.09
+      },
+      {
+        "unit": "AC-SIM-04",
+        "fault": "low_refrigerant",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 15.29
+      },
+      {
+        "unit": "AC-SIM-04",
+        "fault": "compressor_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 17.89
+      },
+      {
+        "unit": "AC-SIM-04",
+        "fault": "low_refrigerant",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 23.76
+      },
+      {
+        "unit": "AC-SIM-10",
+        "fault": "dirty_filter",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 23.11
+      },
+      {
+        "unit": "AC-SIM-10",
+        "fault": "compressor_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 13.14
+      },
+      {
+        "unit": "AC-SIM-10",
+        "fault": "compressor_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 15.01
+      },
+      {
+        "unit": "AC-SIM-10",
+        "fault": "compressor_wear",
+        "caught_right_type": false,
+        "caught_any_alert": false,
+        "warning_days": null
+      },
+      {
+        "unit": "AC-SIM-11",
+        "fault": "condenser_fan_failure",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 2.5
+      },
+      {
+        "unit": "AC-SIM-11",
+        "fault": "low_refrigerant",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 24.59
+      },
+      {
+        "unit": "AC-SIM-11",
+        "fault": "dirty_filter",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 19.49
+      },
+      {
+        "unit": "AC-SIM-11",
+        "fault": "low_refrigerant",
+        "caught_right_type": false,
+        "caught_any_alert": false,
+        "warning_days": null
+      },
+      {
+        "unit": "AC-SIM-18",
+        "fault": "dirty_filter",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 25.68
+      },
+      {
+        "unit": "AC-SIM-18",
+        "fault": "compressor_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 26.17
+      },
+      {
+        "unit": "AC-SIM-18",
+        "fault": "low_refrigerant",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 10.81
+      },
+      {
+        "unit": "AC-SIM-21",
+        "fault": "condenser_fan_failure",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 7.01
+      },
+      {
+        "unit": "AC-SIM-21",
+        "fault": "low_refrigerant",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 15.19
+      },
+      {
+        "unit": "AC-SIM-21",
+        "fault": "dirty_filter",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 31.68
+      },
+      {
+        "unit": "AC-SIM-21",
+        "fault": "low_refrigerant",
+        "caught_right_type": false,
+        "caught_any_alert": false,
+        "warning_days": null
+      }
+    ]
+  },
+  "fan": {
+    "split_method": "asset_pipeline.main step 3: np.random.default_rng(0).permutation(sorted units); first 25 % test, next 25 % calibration, rest train",
+    "split": {
+      "test": [
+        "FAN-SIM-02",
+        "FAN-SIM-04",
+        "FAN-SIM-10",
+        "FAN-SIM-11",
+        "FAN-SIM-18",
+        "FAN-SIM-21"
+      ],
+      "calibration": [
+        "FAN-SIM-03",
+        "FAN-SIM-06",
+        "FAN-SIM-08",
+        "FAN-SIM-20",
+        "FAN-SIM-22",
+        "FAN-SIM-23"
+      ],
+      "train": [
+        "FAN-SIM-00",
+        "FAN-SIM-01",
+        "FAN-SIM-05",
+        "FAN-SIM-07",
+        "FAN-SIM-09",
+        "FAN-SIM-12",
+        "FAN-SIM-13",
+        "FAN-SIM-14",
+        "FAN-SIM-15",
+        "FAN-SIM-16",
+        "FAN-SIM-17",
+        "FAN-SIM-19"
+      ]
+    },
+    "split_matches_saved": {
+      "train": true,
+      "calibration": true,
+      "test": true
+    },
+    "fitted_on": {
+      "twin": "healthy readings of TRAIN units only (80 % fit, 20 % residual spread)",
+      "classifier": "TRAIN units only",
+      "part_limits": "healthy readings of CALIBRATION units",
+      "survival_table": "alerts on TRAIN + CALIBRATION units (score(df[unit in calib_u + train_u]))"
+    },
+    "hyperparameters": {
+      "twin": "HistGradientBoostingRegressor(max_iter=300, learning_rate=0.05, max_leaf_nodes=31, random_state=42)",
+      "classifier": "HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, max_leaf_nodes=31, l2_regularization=1.0, class_weight='balanced', random_state=42)",
+      "baseline_rows": 240,
+      "alarm_rows": 6
+    },
+    "reproduced_vs_saved": {
+      "caught_right_type": [
+        "26/26",
+        "26/26"
+      ],
+      "false_alerts_per_1000_h": [
+        0.0,
+        0.0
+      ],
+      "median_warning_days": [
+        17.0,
+        17.0
+      ]
+    },
+    "summary": {
+      "test_readings": 134793,
+      "healthy_readings": 80611,
+      "healthy_wrongly_flagged_pct": 0.0,
+      "healthy_any_part_not_green_pct": 2.15,
+      "false_alerts_per_1000_h": 0.0,
+      "fault_episodes": 26,
+      "caught_right_type": "26/26",
+      "caught_any_alert": "26/26",
+      "median_warning_days": 17.0,
+      "classifier_macro_f1": 0.995
+    },
+    "per_fault": [
+      {
+        "fault": "bearing_wear",
+        "episodes": 8,
+        "caught_right_type": 8,
+        "caught_any_alert": 8,
+        "median_warning_days": 17.5,
+        "missed_units": []
+      },
+      {
+        "fault": "imbalance",
+        "episodes": 7,
+        "caught_right_type": 7,
+        "caught_any_alert": 7,
+        "median_warning_days": 26.2,
+        "missed_units": []
+      },
+      {
+        "fault": "motor_overheating",
+        "episodes": 11,
+        "caught_right_type": 11,
+        "caught_any_alert": 11,
+        "median_warning_days": 13.2,
+        "missed_units": []
+      }
+    ],
+    "confusion_matrix": {
+      "labels": [
+        "bearing_wear",
+        "imbalance",
+        "motor_overheating",
+        "none"
+      ],
+      "rows_true_cols_predicted": [
+        [
+          7793,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          12354,
+          0,
+          416
+        ],
+        [
+          0,
+          0,
+          9212,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          80611
+        ]
+      ]
+    },
+    "per_class": {
+      "bearing_wear": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 7793
+      },
+      "imbalance": {
+        "precision": 1.0,
+        "recall": 0.967,
+        "f1": 0.983,
+        "support": 12770
+      },
+      "motor_overheating": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9212
+      },
+      "none": {
+        "precision": 0.995,
+        "recall": 1.0,
+        "f1": 0.997,
+        "support": 80611
+      }
+    },
+    "twin_error_healthy_test": {
+      "current_a": {
+        "mae": 0.0086,
+        "unit": "A",
+        "healthy_spread_resid_std": 0.0149,
+        "mae_pct_of_healthy_spread": 57.2,
+        "signal_std_on_healthy_test": 0.0413
+      },
+      "speed_rpm": {
+        "mae": 4.8712,
+        "unit": "rpm",
+        "healthy_spread_resid_std": 6.4257,
+        "mae_pct_of_healthy_spread": 75.8,
+        "signal_std_on_healthy_test": 44.5429
+      },
+      "motor_temp_c": {
+        "mae": 0.9102,
+        "unit": "\u00b0C",
+        "healthy_spread_resid_std": 1.024,
+        "mae_pct_of_healthy_spread": 88.9,
+        "signal_std_on_healthy_test": 2.7314
+      },
+      "vib_1x_mms": {
+        "mae": 0.0431,
+        "unit": "mm/s",
+        "healthy_spread_resid_std": 0.0605,
+        "mae_pct_of_healthy_spread": 71.2,
+        "signal_std_on_healthy_test": 0.1731
+      },
+      "vib_hf_g": {
+        "mae": 0.0032,
+        "unit": "g",
+        "healthy_spread_resid_std": 0.0047,
+        "mae_pct_of_healthy_spread": 67.4,
+        "signal_std_on_healthy_test": 0.0057
+      }
+    },
+    "healthy_burden": {
+      "healthy_test_readings": 80611,
+      "share_with_any_alert_pct": 0.0,
+      "share_any_part_not_green_pct": 2.149,
+      "false_alert_starts": 0,
+      "healthy_running_hours": 6717.6
+    },
+    "episodes": [
+      {
+        "unit": "FAN-SIM-02",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 24.74
+      },
+      {
+        "unit": "FAN-SIM-02",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 16.85
+      },
+      {
+        "unit": "FAN-SIM-02",
+        "fault": "imbalance",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 27.26
+      },
+      {
+        "unit": "FAN-SIM-02",
+        "fault": "motor_overheating",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 13.17
+      },
+      {
+        "unit": "FAN-SIM-04",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 14.13
+      },
+      {
+        "unit": "FAN-SIM-04",
+        "fault": "imbalance",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 17.16
+      },
+      {
+        "unit": "FAN-SIM-04",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 26.09
+      },
+      {
+        "unit": "FAN-SIM-04",
+        "fault": "imbalance",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 20.29
+      },
+      {
+        "unit": "FAN-SIM-10",
+        "fault": "motor_overheating",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 7.05
+      },
+      {
+        "unit": "FAN-SIM-10",
+        "fault": "motor_overheating",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 17.99
+      },
+      {
+        "unit": "FAN-SIM-10",
+        "fault": "motor_overheating",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 20.91
+      },
+      {
+        "unit": "FAN-SIM-10",
+        "fault": "imbalance",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 14.99
+      },
+      {
+        "unit": "FAN-SIM-10",
+        "fault": "motor_overheating",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 7.1
+      },
+      {
+        "unit": "FAN-SIM-10",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 11.15
+      },
+      {
+        "unit": "FAN-SIM-11",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 37.78
+      },
+      {
+        "unit": "FAN-SIM-11",
+        "fault": "imbalance",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 37.16
+      },
+      {
+        "unit": "FAN-SIM-11",
+        "fault": "imbalance",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 26.25
+      },
+      {
+        "unit": "FAN-SIM-18",
+        "fault": "motor_overheating",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 11.05
+      },
+      {
+        "unit": "FAN-SIM-18",
+        "fault": "motor_overheating",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 10.0
+      },
+      {
+        "unit": "FAN-SIM-18",
+        "fault": "motor_overheating",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 15.9
+      },
+      {
+        "unit": "FAN-SIM-18",
+        "fault": "motor_overheating",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 9.0
+      },
+      {
+        "unit": "FAN-SIM-18",
+        "fault": "motor_overheating",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 21.15
+      },
+      {
+        "unit": "FAN-SIM-21",
+        "fault": "imbalance",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 27.24
+      },
+      {
+        "unit": "FAN-SIM-21",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 15.23
+      },
+      {
+        "unit": "FAN-SIM-21",
+        "fault": "motor_overheating",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 16.12
+      },
+      {
+        "unit": "FAN-SIM-21",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 18.14
+      }
+    ]
+  }
+}

@@ -1,0 +1,264 @@
+{
+  "source": "LBNL FDD data sets, Field RTU Site 2 (real field data), 40 % refrigerant undercharge vs normal",
+  "bins": [
+    {
+      "outdoor_c": 9.0,
+      "suction_pressure": {
+        "undercharged": 4.733,
+        "normal": 5.009
+      },
+      "discharge_pressure": {
+        "undercharged": 12.952,
+        "normal": 14.166
+      },
+      "compressor_power_w": {
+        "undercharged": 3715.0,
+        "normal": 3979.0
+      },
+      "supply_air_c": {
+        "undercharged": 16.428,
+        "normal": 17.871
+      },
+      "return_air_c": {
+        "undercharged": 23.953,
+        "normal": 24.4
+      },
+      "suction_line_c": {
+        "undercharged": 18.5,
+        "normal": 19.735
+      }
+    },
+    {
+      "outdoor_c": 12.0,
+      "suction_pressure": {
+        "undercharged": 4.975,
+        "normal": 5.155
+      },
+      "discharge_pressure": {
+        "undercharged": 13.847,
+        "normal": 15.285
+      },
+      "compressor_power_w": {
+        "undercharged": 3911.0,
+        "normal": 4225.0
+      },
+      "supply_air_c": {
+        "undercharged": 16.692,
+        "normal": 17.844
+      },
+      "return_air_c": {
+        "undercharged": 24.512,
+        "normal": 25.071
+      },
+      "suction_line_c": {
+        "undercharged": 18.989,
+        "normal": 19.723
+      }
+    },
+    {
+      "outdoor_c": 15.0,
+      "suction_pressure": {
+        "undercharged": 5.205,
+        "normal": 5.174
+      },
+      "discharge_pressure": {
+        "undercharged": 15.84,
+        "normal": 15.947
+      },
+      "compressor_power_w": {
+        "undercharged": 4368.5,
+        "normal": 4409.0
+      },
+      "supply_air_c": {
+        "undercharged": 17.368,
+        "normal": 16.469
+      },
+      "return_air_c": {
+        "undercharged": 25.518,
+        "normal": 25.501
+      },
+      "suction_line_c": {
+        "undercharged": 18.835,
+        "normal": 18.654
+      }
+    },
+    {
+      "outdoor_c": 18.0,
+      "suction_pressure": {
+        "undercharged": 5.206,
+        "normal": 5.116
+      },
+      "discharge_pressure": {
+        "undercharged": 16.288,
+        "normal": 14.862
+      },
+      "compressor_power_w": {
+        "undercharged": 4465.0,
+        "normal": 4088.0
+      },
+      "supply_air_c": {
+        "undercharged": 16.916,
+        "normal": 16.849
+      },
+      "return_air_c": {
+        "undercharged": 26.375,
+        "normal": 25.012
+      },
+      "suction_line_c": {
+        "undercharged": 18.071,
+        "normal": 18.727
+      }
+    },
+    {
+      "outdoor_c": 21.0,
+      "suction_pressure": {
+        "undercharged": 5.113,
+        "normal": 4.995
+      },
+      "discharge_pressure": {
+        "undercharged": 14.262,
+        "normal": 14.667
+      },
+      "compressor_power_w": {
+        "undercharged": 3996.0,
+        "normal": 4069.0
+      },
+      "supply_air_c": {
+        "undercharged": 17.826,
+        "normal": 16.946
+      },
+      "return_air_c": {
+        "undercharged": 25.535,
+        "normal": 24.959
+      },
+      "suction_line_c": {
+        "undercharged": 18.632,
+        "normal": 18.738
+      }
+    },
+    {
+      "outdoor_c": 24.0,
+      "suction_pressure": {
+        "undercharged": 5.082,
+        "normal": 5.101
+      },
+      "discharge_pressure": {
+        "undercharged": 15.527,
+        "normal": 15.661
+      },
+      "compressor_power_w": {
+        "undercharged": 4289.0,
+        "normal": 4306.0
+      },
+      "supply_air_c": {
+        "undercharged": 17.139,
+        "normal": 16.145
+      },
+      "return_air_c": {
+        "undercharged": 25.785,
+        "normal": 25.571
+      },
+      "suction_line_c": {
+        "undercharged": 17.715,
+        "normal": 17.332
+      }
+    },
+    {
+      "outdoor_c": 27.0,
+      "suction_pressure": {
+        "undercharged": 5.204,
+        "normal": 5.235
+      },
+      "discharge_pressure": {
+        "undercharged": 16.704,
+        "normal": 17.148
+      },
+      "compressor_power_w": {
+        "undercharged": 4561.0,
+        "normal": 4699.0
+      },
+      "supply_air_c": {
+        "undercharged": 16.804,
+        "normal": 15.428
+      },
+      "return_air_c": {
+        "undercharged": 26.512,
+        "normal": 26.207
+      },
+      "suction_line_c": {
+        "undercharged": 15.575,
+        "normal": 16.374
+      }
+    },
+    {
+      "outdoor_c": 30.0,
+      "suction_pressure": {
+        "undercharged": 5.347,
+        "normal": 5.526
+      },
+      "discharge_pressure": {
+        "undercharged": 17.61,
+        "normal": 18.202
+      },
+      "compressor_power_w": {
+        "undercharged": 4776.0,
+        "normal": 5052.0
+      },
+      "supply_air_c": {
+        "undercharged": 17.123,
+        "normal": 16.82
+      },
+      "return_air_c": {
+        "undercharged": 27.523,
+        "normal": 27.502
+      },
+      "suction_line_c": {
+        "undercharged": 16.156,
+        "normal": 17.551
+      }
+    },
+    {
+      "outdoor_c": 33.0,
+      "suction_pressure": {
+        "undercharged": 5.684,
+        "normal": 5.693
+      },
+      "discharge_pressure": {
+        "undercharged": 18.775,
+        "normal": 19.33
+      },
+      "compressor_power_w": {
+        "undercharged": 5062.0,
+        "normal": 5244.0
+      },
+      "supply_air_c": {
+        "undercharged": 19.388,
+        "normal": 18.115
+      },
+      "return_air_c": {
+        "undercharged": 29.063,
+        "normal": 28.871
+      },
+      "suction_line_c": {
+        "undercharged": 19.252,
+        "normal": 20.574
+      }
+    }
+  ],
+  "ratio_median": {
+    "suction_pressure": 0.996,
+    "discharge_pressure": 0.972,
+    "compressor_power_w": 0.971,
+    "supply_air_c": 1.052,
+    "return_air_c": 1.007,
+    "suction_line_c": 0.963
+  },
+  "difference_median": {
+    "suction_pressure": -0.02,
+    "discharge_pressure": -0.44,
+    "compressor_power_w": -138.0,
+    "supply_air_c": 0.88,
+    "return_air_c": 0.19,
+    "suction_line_c": -0.73
+  }
+}

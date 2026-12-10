@@ -1,0 +1,324 @@
+{
+  "asset": {
+    "id": "FAN-001",
+    "name": "Ceiling Fans",
+    "location": "NLT 450(A)",
+    "model": "Thermocool 56-inch ceiling fan, about 75 W, 5 speeds"
+  },
+  "data_origin": "simulated",
+  "origin_note": "Simulated ceiling-fan readings; vibration fault sizes follow the VBL-VA001 lab vibration data set",
+  "signals": {
+    "current_a": {
+      "label": "Motor current",
+      "unit": "A"
+    },
+    "speed_rpm": {
+      "label": "Speed",
+      "unit": "rpm"
+    },
+    "motor_temp_c": {
+      "label": "Motor temperature",
+      "unit": "\u00b0C"
+    },
+    "vib_1x_mms": {
+      "label": "Vibration at running speed",
+      "unit": "mm/s"
+    },
+    "vib_hf_g": {
+      "label": "High-frequency vibration",
+      "unit": "g"
+    }
+  },
+  "parts": {
+    "motor": {
+      "label": "Motor",
+      "signals": [
+        "current_a",
+        "motor_temp_c",
+        "speed_rpm"
+      ]
+    },
+    "blades": {
+      "label": "Blades",
+      "signals": [
+        "vib_1x_mms"
+      ]
+    },
+    "bearings": {
+      "label": "Bearings",
+      "signals": [
+        "vib_hf_g"
+      ]
+    }
+  },
+  "conditions": [
+    "speed_setting",
+    "ambient_c",
+    "minutes_running"
+  ],
+  "split": {
+    "train": [
+      "FAN-SIM-00",
+      "FAN-SIM-01",
+      "FAN-SIM-05",
+      "FAN-SIM-07",
+      "FAN-SIM-09",
+      "FAN-SIM-12",
+      "FAN-SIM-13",
+      "FAN-SIM-14",
+      "FAN-SIM-15",
+      "FAN-SIM-16",
+      "FAN-SIM-17",
+      "FAN-SIM-19"
+    ],
+    "calibration": [
+      "FAN-SIM-03",
+      "FAN-SIM-06",
+      "FAN-SIM-08",
+      "FAN-SIM-20",
+      "FAN-SIM-22",
+      "FAN-SIM-23"
+    ],
+    "test": [
+      "FAN-SIM-02",
+      "FAN-SIM-04",
+      "FAN-SIM-10",
+      "FAN-SIM-11",
+      "FAN-SIM-18",
+      "FAN-SIM-21"
+    ]
+  },
+  "limits": {
+    "current_a": {
+      "amber": 0.586,
+      "red": 1.173
+    },
+    "speed_rpm": {
+      "amber": 0.842,
+      "red": 1.684
+    },
+    "motor_temp_c": {
+      "amber": 0.69,
+      "red": 1.379
+    },
+    "vib_1x_mms": {
+      "amber": 1.669,
+      "red": 3.339
+    },
+    "vib_hf_g": {
+      "amber": 0.616,
+      "red": 1.231
+    }
+  },
+  "evaluation_test_units": {
+    "test_readings": 134793,
+    "healthy_readings": 80611,
+    "healthy_wrongly_flagged_pct": 0.0,
+    "healthy_any_part_not_green_pct": 2.15,
+    "false_alerts_per_1000_h": 0.0,
+    "fault_episodes": 26,
+    "caught_right_type": "26/26",
+    "caught_any_alert": "26/26",
+    "median_warning_days": 17.0,
+    "classifier_macro_f1": 0.995,
+    "episodes": [
+      {
+        "unit": "FAN-SIM-02",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 24.74
+      },
+      {
+        "unit": "FAN-SIM-02",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 16.85
+      },
+      {
+        "unit": "FAN-SIM-02",
+        "fault": "imbalance",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 27.26
+      },
+      {
+        "unit": "FAN-SIM-02",
+        "fault": "motor_overheating",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 13.17
+      },
+      {
+        "unit": "FAN-SIM-04",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 14.13
+      },
+      {
+        "unit": "FAN-SIM-04",
+        "fault": "imbalance",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 17.16
+      },
+      {
+        "unit": "FAN-SIM-04",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 26.09
+      },
+      {
+        "unit": "FAN-SIM-04",
+        "fault": "imbalance",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 20.29
+      },
+      {
+        "unit": "FAN-SIM-10",
+        "fault": "motor_overheating",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 7.05
+      },
+      {
+        "unit": "FAN-SIM-10",
+        "fault": "motor_overheating",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 17.99
+      },
+      {
+        "unit": "FAN-SIM-10",
+        "fault": "motor_overheating",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 20.91
+      },
+      {
+        "unit": "FAN-SIM-10",
+        "fault": "imbalance",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 14.99
+      },
+      {
+        "unit": "FAN-SIM-10",
+        "fault": "motor_overheating",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 7.1
+      },
+      {
+        "unit": "FAN-SIM-10",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 11.15
+      },
+      {
+        "unit": "FAN-SIM-11",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 37.78
+      },
+      {
+        "unit": "FAN-SIM-11",
+        "fault": "imbalance",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 37.16
+      },
+      {
+        "unit": "FAN-SIM-11",
+        "fault": "imbalance",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 26.25
+      },
+      {
+        "unit": "FAN-SIM-18",
+        "fault": "motor_overheating",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 11.05
+      },
+      {
+        "unit": "FAN-SIM-18",
+        "fault": "motor_overheating",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 10.0
+      },
+      {
+        "unit": "FAN-SIM-18",
+        "fault": "motor_overheating",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 15.9
+      },
+      {
+        "unit": "FAN-SIM-18",
+        "fault": "motor_overheating",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 9.0
+      },
+      {
+        "unit": "FAN-SIM-18",
+        "fault": "motor_overheating",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 21.15
+      },
+      {
+        "unit": "FAN-SIM-21",
+        "fault": "imbalance",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 27.24
+      },
+      {
+        "unit": "FAN-SIM-21",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 15.23
+      },
+      {
+        "unit": "FAN-SIM-21",
+        "fault": "motor_overheating",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 16.12
+      },
+      {
+        "unit": "FAN-SIM-21",
+        "fault": "bearing_wear",
+        "caught_right_type": true,
+        "caught_any_alert": true,
+        "warning_days": 18.14
+      }
+    ],
+    "twin_mean_error": {
+      "current_a": 0.011,
+      "speed_rpm": 5.074,
+      "motor_temp_c": 0.81,
+      "vib_1x_mms": 0.048,
+      "vib_hf_g": 0.004
+    },
+    "remaining_life_shutdown_after_cautious_pct": 88.9,
+    "replay_unit": "FAN-SIM-02",
+    "demo_first_alert_reading": {
+      "bearing_wear": 21,
+      "imbalance": 25,
+      "motor_overheating": 21
+    }
+  },
+  "seconds": 191
+}

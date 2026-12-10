@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AAUA Keeper: Showcase Brief</title>
+<style>
+  body { font-family: "Segoe UI", system-ui, sans-serif; color: #1f2937; background: #fff; max-width: 980px; margin: 0 auto; padding: 32px 20px 60px; line-height: 1.55; font-size: 15px; }
+  h1 { color: #113E2C; margin-bottom: 4px; }
+  h2 { color: #113E2C; border-bottom: 2px solid #E2E8F0; padding-bottom: 4px; margin-top: 36px; }
+  .byline { color: #64748B; font-size: 13px; margin-bottom: 24px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 18px; font-size: 13.5px; }
+  th, td { border: 1px solid #E2E8F0; padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #F1F5F9; }
+  tr.total td { font-weight: 700; background: #F8FAFC; }
+  code { background: #F1F5F9; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  .open { color: #B45309; }
+  li { margin-bottom: 4px; }
+  @media print { body { padding: 0; } h2 { break-after: avoid; } table { break-inside: auto; } }
+</style>
+</head>
+<body>
+<h1>AAUA Keeper: Showcase Brief</h1>
+<div class="byline">18 Nov 2026</div>
+
+<h2>Summary</h2>
+<p>AAUA Keeper predicts when the university's machines will fail, so they are fixed before an outage, not after. It monitors four machines today: the main generator (GEN-001, Comp. Sci Annex), the water pump (PUMP-001, Glass House), the server AC (AC-001) and the ceiling fans (FAN-001, NLT 450(A)). Each has a digital twin that predicts what every reading should be, a health score, a fault classifier, a remaining-life estimate and a 3D view. Staff get alerts and work orders; students report problems through the help desk.</p>
+<p><b>What is real and what is simulated.</b> The water pump readings are real (NeWater university pump, published dataset). The generator vibration was recorded on the school's own generator with a phone. Training data for the generator, AC and fan is simulated, anchored to real datasets and manufacturer limits. Every screen labels which is which.</p>
+
+<h2>Requirement elicitation</h2>
+<p>Requirements came from five methods: site observation, document analysis, dataset study, prototyping with feedback rounds, and stakeholder input.</p>
+<table>
+<tr><th>Method</th><th>What we did</th><th>What it gave us</th></tr>
+<tr><td>Site observation</td><td>Visited GEN-001 (Comp. Sci Annex); read the DSE controller screen; recorded 5 min of engine vibration with a phone on the canopy</td><td>GEN-001 already reports coolant, oil, battery, frequency, voltage, current; no vibration or extra sensors exist; engine signature at 24.9 Hz (1,500 rpm)</td></tr>
+<tr><td>Document analysis</td><td>Mikano SP-20 datasheet, DSE controller alarm limits, ISO 10816 vibration zones</td><td>Rated 20 kVA / 16 kW, 50 Hz; coolant alarm 95 °C, shutdown 98 °C; pump vibration amber 1.8, red 4.5 mm/s</td></tr>
+<tr><td>Dataset study</td><td>Marine Engine Fault (Zenodo 19857425), NeWater university water pump (Zenodo 13808085), LBNL rooftop AC fault data, VBL-VA001 fan vibration</td><td>Real fault sizes and real healthy behaviour to anchor the simulators; one real pump to test on</td></tr>
+<tr><td>Prototyping</td><td>Working dashboard shown after each round; PRD section "Things to still work on" collected the feedback</td><td>Help desk for students, alert-all technicians, voice and photo reports, online technicians, 3D twin, what-if scenarios</td></tr>
+<tr><td>Stakeholder input</td><td>Facilities staff (admins, managers, technicians) and students as the four user roles</td><td>Role-based screens; work orders; students only see the help desk</td></tr>
+</table>
+<p><b>Stakeholders.</b> Facilities admin and manager (decide and assign), technicians (fix), students and staff (report problems), the university (fewer outages, lower repair cost).</p>
+<p class="open">Open question: add the names, dates and number of people interviewed or surveyed, if any interviews were held.</p>
+
+<h2>Requirement analysis</h2>
+<p>The system has 14 functional and 8 non-functional requirements; all Must requirements are built and running. Priorities use MoSCoW (Must, Should, Could).</p>
+<p><b>Functional requirements</b></p>
+<table>
+<tr><th>ID</th><th>Requirement</th><th>Priority</th><th>Where it is in the app</th></tr>
+<tr><td>FR1</td><td>Read machine readings (DSE controller, sensors, CSV upload)</td><td>Must</td><td>Predictions → Upload readings</td></tr>
+<tr><td>FR2</td><td>Digital twin predicts the expected value of each reading from load, weather and run time</td><td>Must</td><td>Digital Twin, Live Monitoring</td></tr>
+<tr><td>FR3</td><td>Health score per part and per machine (0–100)</td><td>Must</td><td>Dashboard, Equipment</td></tr>
+<tr><td>FR4</td><td>Detect and name the fault before shutdown</td><td>Must</td><td>Alerts, machine pages</td></tr>
+<tr><td>FR5</td><td>Estimate remaining life as a range (act within / typically)</td><td>Must</td><td>Predictions, machine pages</td></tr>
+<tr><td>FR6</td><td>Raise alerts only after a fault persists (no single-spike alarms)</td><td>Must</td><td>Alerts</td></tr>
+<tr><td>FR7</td><td>Suggest a fix: likely causes, steps, parts to have ready</td><td>Must</td><td>Digital Twin → Decision</td></tr>
+<tr><td>FR8</td><td>Create, assign and close work orders; show which technicians are online</td><td>Must</td><td>Maintenance</td></tr>
+<tr><td>FR9</td><td>Students report problems with photo or voice, and can alert all technicians</td><td>Must</td><td>Help desk</td></tr>
+<tr><td>FR10</td><td>Role-based access: admin, manager, technician, student</td><td>Must</td><td>Sign in</td></tr>
+<tr><td>FR11</td><td>What-if scenarios: load, heat, service hours</td><td>Should</td><td>Digital Twin</td></tr>
+<tr><td>FR12</td><td>3D twin with part-health markers, sound and alarm</td><td>Should</td><td>Digital Twin, machine pages</td></tr>
+<tr><td>FR13</td><td>Reports downloadable as CSV</td><td>Should</td><td>Reports</td></tr>
+<tr><td>FR14</td><td>Fault simulation for demos and training</td><td>Could</td><td>Dashboard</td></tr>
+</table>
+<p><b>Non-functional requirements</b></p>
+<table>
+<tr><th>ID</th><th>Requirement</th><th>Target</th><th>Status</th></tr>
+<tr><td>NFR1</td><td>Few false alarms</td><td>≤ 1 per 1,000 running hours</td><td>Met: 0–0.86 on test machines</td></tr>
+<tr><td>NFR2</td><td>Early warning</td><td>Days, not minutes</td><td>Met: 11–17 days median</td></tr>
+<tr><td>NFR3</td><td>Honesty</td><td>Every screen says if data is real, sample or simulated</td><td>Met</td></tr>
+<tr><td>NFR4</td><td>Explainability</td><td>Each alert names the reading and part that caused it</td><td>Met</td></tr>
+<tr><td>NFR5</td><td>Security</td><td>Hashed passwords, signed login tokens, role checks on every API</td><td>Met</td></tr>
+<tr><td>NFR6</td><td>Usability</td><td>Works on phone, tablet and laptop (360–1920 px)</td><td>Met: tested on all pages</td></tr>
+<tr><td>NFR7</td><td>Responsiveness</td><td>Dashboard refreshes every 2 s; model reply in about 15 ms</td><td>Met</td></tr>
+<tr><td>NFR8</td><td>Portability</td><td>New sensor = new data source, no screen changes</td><td>Met: one data layer</td></tr>
+</table>
+
+<h2>Data sources and cleaning</h2>
+<p>Every source is cleaned into one shape: one row per 5 minutes of running, with the same column names, a data-origin label (real, simulated, sample) and fault labels where known.</p>
+<table>
+<tr><th>Machine</th><th>Source</th><th>Real or simulated</th></tr>
+<tr><td>GEN-001 generator</td><td>Simulated fleet of 40 SP-20-class generators, anchored to the SP-20 datasheet, DSE alarm limits and the real Marine Engine Fault dataset; plus the phone vibration recording from the school generator</td><td>Simulated (training); real (vibration recording)</td></tr>
+<tr><td>PUMP-001 water pump</td><td>NeWater university pump, 112,026 one-minute readings, Jul 2023 – Jan 2024</td><td>Real; simulated fleet for fault training</td></tr>
+<tr><td>AC-001 server AC</td><td>Simulated, anchored to LBNL field rooftop-unit data (normal vs 40 % undercharged)</td><td>Simulated</td></tr>
+<tr><td>FAN-001 ceiling fans</td><td>Simulated, fault sizes from the VBL-VA001 lab vibration dataset</td><td>Simulated</td></tr>
+</table>
+<p><b>Cleaning steps</b></p>
+<ol>
+<li><b>Fix the file format.</b> Strip the Excel "sep=," line and units inside values ("0.29 A" → 0.29); parse dates as YYYY-MM-DD; map different column names to one name (vibration, vib, velocity → vibration_mms).</li>
+<li><b>Drop bad rows.</b> Rows with no time or no readings are rejected and counted.</li>
+<li><b>Correct mislabelled units.</b> Pump power was labelled W but only fits as kW; kept as recorded and not used. Current is used instead.</li>
+<li><b>Keep running time only.</b> Rows where the machine is off are removed (pump: vibration below 0.3 mm/s), and the first 2 minutes of every start are dropped as start-up transient.</li>
+<li><b>Resample to 5 minutes.</b> Average readings into 5-minute rows; interpolate only short gaps, drop long ones (the pump's 97-day gap is left out, not filled).</li>
+<li><b>Remove abnormal periods from "normal".</b> Documented failure days (40 days, Aug – Oct 2023) and the unusual June 2024 are kept out of the healthy reference.</li>
+<li><b>Normalise to the machine's own normal.</b> Each reading becomes a deviation: (value − machine's healthy median) ÷ healthy spread. This removes size differences between machines.</li>
+<li><b>Convert phone vibration.</b> Phone acceleration → remove gravity → keep 10 Hz and above (ISO 10816 band) → divide by 2πf → 1-second velocity RMS in mm/s.</li>
+<li><b>Label origin.</b> A data_origin column marks synthetic files so the app never shows them as live sensors.</li>
+</ol>
+
+<h2>Model training</h2>
+<p>Each machine runs the same four-layer pipeline; the layers are trained in order, each on data the next never sees.</p>
+<ol>
+<li><b>Digital twin (expected values).</b> One gradient-boosted tree regressor per reading (scikit-learn HistGradientBoosting). Inputs: load, outdoor temperature, minutes running, hours since service. Output: what the reading should be right now if the machine were healthy. Trained on healthy rows of training machines only.</li>
+<li><b>Deviation and part limits.</b> Deviation = (actual − expected) ÷ normal spread, averaged over 30 minutes. Amber limit = 99.5th percentile of healthy deviation on calibration machines; red = 2 × amber. Health = lowest part score.</li>
+<li><b>Fault classifier.</b> A classifier on the deviation windows (30 minutes and 3 hours) names the fault: cooling, lubrication, fuel, charging alternator, AVR (generator); bearing wear, impeller blockage, seal leak, dry running (pump). An alert fires only when the same fault holds for 30 minutes and its part agrees.</li>
+<li><b>Remaining life.</b> Not one exact number, because a worn part trips on the day a heavy load or hot afternoon pushes it over. From past machines with the same fault: cautious = 10th percentile ("act within N days"), typical = median. Plus a headroom rule: under a quarter of room left before the shutdown limit → "act now".</li>
+</ol>
+<p><b>Live uploads</b> use a lighter version: the first 4 running hours teach the machine's normal, then each 5-minute row is scored against it, with ISO and controller hard limits on top.</p>
+<p><b>Why rules plus models, not one big model:</b> the real fault dataset has only 1–4 runs per fault, and the same fault looks very different at different loads. Comparing each machine with its own normal carries over between machines; a model fitted on raw values does not.</p>
+
+<h2>Testing and evaluation</h2>
+<p>On machines it never saw, the system caught 138 of 145 faults (95 %) with a median of 11–17 days' warning and at most 0.86 false alerts per 1,000 running hours.</p>
+<p><b>How we split.</b> By whole machine, never by random row, so no machine is in both training and testing. Generator: 40 simulated generators, 32 for training and calibration, 8 held out for testing. Pump, AC, fan: 50 % of units for training, 25 % for calibrating limits, 25 % for testing. Scalers and limits are fitted on training data only.</p>
+<table>
+<tr><th>Machine</th><th>Test readings</th><th>Faults caught (right type)</th><th>Median warning</th><th>False alerts / 1,000 h</th><th>Classifier F1</th></tr>
+<tr><td>GEN-001 generator</td><td>132,068</td><td>13 / 13</td><td>12.4 days</td><td>0.86</td><td>0.976 (per reading)</td></tr>
+<tr><td>PUMP-001 water pump</td><td>24,393</td><td>80 / 84</td><td>16.8 days</td><td>0</td><td>0.848</td></tr>
+<tr><td>AC-001 server AC</td><td>402,643</td><td>19 / 22</td><td>15.3 days</td><td>0.52</td><td>0.908</td></tr>
+<tr><td>FAN-001 ceiling fans</td><td>134,793</td><td>26 / 26</td><td>17.0 days</td><td>0</td><td>0.995</td></tr>
+</table>
+<p><b>Against a simple baseline (generator).</b> An Isolation Forest on raw readings, given the same false-alarm budget, caught 5 of 13 faults (F1 0.03). Our twin-based model caught 13 of 13 (F1 0.976, precision 0.974, recall 0.978).</p>
+<p><b>Remaining life (generator).</b> Mean error 89 hours vs 124 hours for the baseline (always say the training median); RMSE 111 vs 144 hours. The shutdown came after our cautious "act within" date in 76 % of cases.</p>
+<p><b>Real-data checks.</b> The real NeWater pump: during its documented failure month the system marks it "attention" (health 75) almost throughout; in the healthy Nov – Dec 2023 period it stays healthy (health ≥ 97, no alerts). The generator vibration recording was confirmed as the real engine by its 24.9 Hz peak (1,500 rpm).</p>
+<p><b>Honest limits.</b> Training data for the generator, AC and fan is simulated. The generator has no vibration or extra temperature sensors yet, so the "with vs without vibration" comparison is still to do. Evaluation files: <code>ml/reports/generator_evaluation.json</code> and <code>ml/models/&lt;asset&gt;/metrics.json</code>.</p>
+
+<h2>Sensors needed for live integration</h2>
+<p>Connecting all four machines live needs 31 sensors and 7 small controllers, about ₦835,000 including 10 % contingency. The generator needs the fewest new sensors because its DSE controller already measures six readings; we only need to read them out.</p>
+<table>
+<tr><th>Machine</th><th>Sensor / device</th><th>Measures (feeds which part)</th><th>Qty</th><th>Unit price (₦)</th><th>Total (₦)</th></tr>
+<tr><td>GEN-001</td><td>Raspberry Pi 4 + USB-RS485 adapter</td><td>Reads DSE: coolant, oil, battery, frequency, voltage, current (all parts)</td><td>1</td><td>118,000</td><td>118,000</td></tr>
+<tr><td>GEN-001</td><td>Industrial vibration + temperature transmitter (RS485)</td><td>Engine block and alternator bearing vibration (engine, alternator)</td><td>2</td><td>120,000</td><td>240,000</td></tr>
+<tr><td>GEN-001</td><td>K-type thermocouple + MAX6675</td><td>Exhaust temperature (fuel, combustion)</td><td>1</td><td>8,000</td><td>8,000</td></tr>
+<tr><td>PUMP-001</td><td>ADXL345 accelerometer</td><td>Motor vibration (bearings)</td><td>1</td><td>6,000</td><td>6,000</td></tr>
+<tr><td>PUMP-001</td><td>DS18B20 waterproof probe</td><td>Motor surface temperature (motor)</td><td>1</td><td>3,500</td><td>3,500</td></tr>
+<tr><td>PUMP-001</td><td>SCT-013 current clamp</td><td>Motor current (motor)</td><td>1</td><td>12,000</td><td>12,000</td></tr>
+<tr><td>PUMP-001</td><td>Pressure transducer 0–12 bar</td><td>Discharge pressure (seal)</td><td>1</td><td>15,000</td><td>15,000</td></tr>
+<tr><td>PUMP-001</td><td>Water flow meter (DN50)</td><td>Flow (impeller)</td><td>1</td><td>35,000</td><td>35,000</td></tr>
+<tr><td>PUMP-001</td><td>JSN-SR04T ultrasonic</td><td>Tank level (operating condition)</td><td>1</td><td>12,000</td><td>12,000</td></tr>
+<tr><td>AC-001</td><td>Refrigerant pressure transducer</td><td>Suction and discharge pressure (refrigerant)</td><td>2</td><td>25,000</td><td>50,000</td></tr>
+<tr><td>AC-001</td><td>SCT-013 current clamp</td><td>Compressor and condenser-fan current</td><td>2</td><td>12,000</td><td>24,000</td></tr>
+<tr><td>AC-001</td><td>DS18B20 probe</td><td>Supply and return air temperature (cooling)</td><td>2</td><td>3,500</td><td>7,000</td></tr>
+<tr><td>FAN-001 (per fan, ×4)</td><td>ACS712 + MPU6050 + DS18B20 + Hall speed sensor</td><td>Current, vibration, motor temperature, speed (motor, blades, bearings)</td><td>16</td><td>—</td><td>52,000</td></tr>
+<tr><td>All</td><td>ESP32 Wi-Fi board</td><td>Sends readings to the backend (pump 1, AC 1, fans 4)</td><td>6</td><td>12,000</td><td>72,000</td></tr>
+<tr><td>All</td><td>Enclosures, power supplies, cabling, mounts</td><td></td><td>7 sets</td><td>15,000</td><td>105,000</td></tr>
+<tr class="total"><td></td><td>Subtotal</td><td></td><td></td><td></td><td>759,500</td></tr>
+<tr><td></td><td>Contingency 10 %</td><td></td><td></td><td></td><td>75,950</td></tr>
+<tr class="total"><td></td><td>Estimated total</td><td></td><td></td><td></td><td>about ₦835,000</td></tr>
+</table>
+<p>Outdoor temperature for every machine comes from a free weather service, so it needs no sensor. Prices are approximate Nigerian retail (Lagos/online, Nov 2026), not supplier quotes; confirm before buying.</p>
+<p><b>Cheaper first step (about ₦150,000):</b> Raspberry Pi + RS485 link on GEN-001 only, plus one ADXL345 vibration sensor. That makes the generator fully live using what the DSE already measures.</p>
+<p class="open">Open question: how many fans are in NLT 450(A)? The table assumes 4 instrumented fans.</p>
+
+<h2>Showcase run sheet</h2>
+<p>Start at 9:30, demo in about 12 minutes, then questions.</p>
+<p><b>Before people arrive</b></p>
+<ul>
+<li>Open four VS Code terminal tabs in Project-II and start: <code>python ml/serve_generator.py</code>, <code>python ml/serve_assets.py</code>, <code>cd backend; node server.js</code>, <code>cd Frontend; npx vite</code></li>
+<li>Open http://localhost:5173, sign in as admin, open Digital Twin once so the 3D loads</li>
+<li>Predictions → Main Generator → Show replay (so the fault simulation shows everywhere)</li>
+<li>Laptop sleep off, volume up, charger in</li>
+</ul>
+<p><b>The demo</b></p>
+<ol>
+<li>Landing page → sign in: the problem (generators fail without warning) and the four machines.</li>
+<li>Dashboard: health of every machine, one glance.</li>
+<li>Digital Twin: the 3D generator, See inside, Sound on; the engine shakes with the real recording from our generator; the twin loop S–O–D–Q–U–R.</li>
+<li>Predictions → Water Pump: upload the real NeWater failure-month file (attention), then the healthy file (healthy).</li>
+<li>Dashboard → Fault simulation → Lubrication → Start. Back to Digital Twin: oil and engine turn red, alarm beeps, the Decision card gives the fix.</li>
+<li>Alerts: the alert with its reason, create a work order; Maintenance: assign an online technician.</li>
+<li>Help desk (view as student): report with photo or voice, alert all technicians.</li>
+<li>Water Pump and Ceiling Fans pages: 3D, see inside the pump, fan turning at its real speed.</li>
+<li>Reports: download the health report. Close with the test results and the sensor plan.</li>
+</ol>
+<p><b>Likely questions</b></p>
+<table>
+<tr><th>Question</th><th>Answer</th></tr>
+<tr><td>Is this real data?</td><td>The pump data is real (university pump, published dataset); the generator vibration was recorded on our generator. Generator, AC and fan training data is simulated, anchored to real datasets. Every screen labels it.</td></tr>
+<tr><td>Why simulated data?</td><td>No public run-to-failure data exists for small standby generators, and we cannot break the university's generator to collect it.</td></tr>
+<tr><td>How accurate is it?</td><td>138 of 145 faults caught on machines it never saw, 11–17 days early, under 1 false alarm per 1,000 hours.</td></tr>
+<tr><td>What does it cost to go live?</td><td>About ₦835,000 for all four machines; about ₦150,000 to make the generator live first.</td></tr>
+<tr><td>Why not one big AI model?</td><td>Too few real fault examples; comparing each machine with its own normal transfers between machines and explains every alert.</td></tr>
+<tr><td>Is the 3D model our generator?</td><td>No, a stand-in model; the health on the markers is the real model output. The pump internals are drawn, not scanned.</td></tr>
+<tr><td>What is next?</td><td>Fit the generator sensors, record a month of real readings, retrain on them, then add pump and fans.</td></tr>
+</table>
+</body>
+</html>
